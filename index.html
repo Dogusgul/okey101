@@ -39,7 +39,7 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 
 .home .logo{height:104px;filter:drop-shadow(0 5px 0 rgba(40,28,18,.35))}
 .home .logo text{font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif}
-.home .col{display:flex;flex-direction:column;gap:14px;align-items:center}.home .row{display:flex;gap:12px}.home .row .btn{min-width:146px}.home .col>.btn{width:300px;font-size:23px}.home .col .btn{padding:8px}
+.home .col{display:flex;flex-direction:column;gap:14px;align-items:center}.home .row{display:flex;gap:12px}.home .row .btn{min-width:132px;font-size:17px;padding:9px 12px}.home .col>.btn{width:300px;font-size:23px}.home .col .btn{padding:8px}
 .home .low{display:flex;align-items:center;gap:10px;font-size:12.500px;color:var(--cream);background:rgba(51,36,26,.82);border-radius:14px;padding:5px 6px 5px 12px}
 .home .low .btn{border-width:2px;box-shadow:0 2px 0 #1d130c}
 .home .tip{font-size:12.500px;background:var(--cream);border:2px solid var(--k);border-radius:12px;padding:4px 12px;text-align:center}
@@ -55,7 +55,7 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 .slot.full{border-style:solid;border-color:var(--gold)}.slot small{display:block;color:#d9bf94;font-size:11.500px}
 .slot .av,.slot i{width:38px;height:38px;flex:none;border-radius:50%}.slot i{background:#3c291d}
 .chars{display:flex;gap:7px;justify-content:center}
-.char{white-space:nowrap;flex:1 1 0;min-width:0;max-width:88px;width:88px;padding:6px 2px 6px;border-radius:16px;background:var(--cream);color:var(--k);border:3px solid var(--k);box-shadow:0 4px 0 var(--k);font-weight:800;font-size:12px;letter-spacing:-.035em;position:relative}
+.char{white-space:nowrap;flex:1 1 0;min-width:0;max-width:88px;width:88px;padding:6px 2px 6px;border-radius:16px;background:var(--cream);color:var(--k);border:3px solid var(--k);box-shadow:0 4px 0 var(--k);font-weight:800;font-size:12px;font-size:clamp(10px,1.45vmax,12.500px);letter-spacing:-.035em;position:relative}
 .char .av{width:58px;height:58px;display:block;margin:0 auto 3px}.char.on{background:var(--gold);transform:translateY(3px);box-shadow:0 1px 0 var(--k)}
 .char b{position:absolute;top:-9px;right:-7px;background:var(--red);color:#fff;border:2.500px solid var(--k);border-radius:10px;font-size:11px;padding:1px 6px}
 
@@ -147,6 +147,7 @@ td .av{width:26px;height:26px;vertical-align:middle;margin-right:7px}tr.w td{bac
 .char b.sen{background:#4c8f3a}.char b.es{background:#2f73c4}
 th .av{width:22px;height:22px;vertical-align:middle;margin-right:5px}.btn.red:disabled{background:#8d6a62;color:#e2cfc6}
 .sifir{display:flex;justify-content:center;padding:14px 0 5px}
+.gold{color:var(--gold)}.note{font-size:12.500px;font-weight:500;color:#d9c7a5;margin-top:10px;text-align:center}
 </style>
 </head>
 <body>
@@ -1112,7 +1113,7 @@ ${s}::before,${s}::after,${g}::before,${g}::after{background:linear-gradient(tra
   return { TILES, RACKS, css };
 })();
 
-const VERSION = '1.7.0';
+const VERSION = '1.8.0';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -1120,7 +1121,7 @@ const app = $('#app');
 const Store = (() => {
   const K = ['okey101.a', 'okey101.b'];
   const def = () => ({
-    v: 1, seq: 0, match: null, sound: 2, look: { tile: 'beyaz', rack: 'ahsap' }, picks: null,
+    v: 1, seq: 0, match: null, sound: 2, main: null, look: { tile: 'beyaz', rack: 'ahsap' }, picks: null,
     cfg: { esli: false, katlamali: false, eseKatlama: false, eller: 5, islek: true, yardimli: true, tasBitti: 'tekrar' },
     stats: { elK: 0, elY: 0, macK: 0, macY: 0, yenen: 0, yedirilen: 0, ciftAc: 0, esliK: 0, dostEl: 0, metinEl: 0 }, ach: {},
   });
@@ -1250,10 +1251,26 @@ const head = t => `<div class="hd"><button class="btn sm" data-a="back">Geri</bu
 
 function home() {
   screen('home', `<div class="screen home">${ART.logo()}
-  <div class="col"><button class="btn pri" data-a="play">Oyna</button><div class="row"><button class="btn" data-a="coll">Koleksiyon</button><button class="btn" data-a="ach">Başarımlar</button><button class="btn" data-a="stats">İstatistikler</button></div></div>
+  <div class="col"><button class="btn pri" data-a="play">Oyna</button><div class="row"><button class="btn" data-a="coll">Koleksiyon</button><button class="btn" data-a="ach">Başarımlar</button><button class="btn" data-a="stats">İstatistikler</button><button class="btn" data-a="pref">Ayarlar</button></div></div>
   ${isIOS && !standalone() ? '<div class="tip">Safari\'de <b>Paylaş</b> → <b>Ana Ekrana Ekle</b> de ve oyunu hep oradan aç.</div>' : ''}
   <div class="low">Sürüm ${VERSION} <button class="btn sm" data-a="upd">${Upd.ready() ? 'Yeni sürümü yükle' : 'Güncellemeleri kontrol et'}</button></div></div>`,
-  { play: settings, coll: collection, ach: achievements, stats, upd: Upd.check });
+  { play: settings, coll: collection, ach: achievements, pref: prefs, stats, upd: Upd.check });
+}
+// genel ayarlar: ses ve ana karakter
+const SES = ['Kapalı', 'Kısık', 'Orta', 'Yüksek'];
+function prefs() {
+  screen('prefs', `<div class="screen"><div class="panel">${head('Ayarlar')}<div class="bd">
+  <div class="opt">Ses<div class="seg" style="max-width:420px">${SES.map((t, i) => `<button data-a="s" data-v="${i}" class="${D.sound === i ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+  <div class="opt" style="margin-top:14px"><div>Ana karakter: <b class="gold">${D.main || 'Seçilmedi'}</b></div><div class="chars" style="margin-top:9px">${E.NAMES.map(n => `<button class="char ${D.main === n ? 'on' : ''}" data-a="m" data-v="${n}">${ART.avatar(n)}${n}${D.main === n ? '<b class="sen">Sen</b>' : ''}</button>`).join('')}</div>
+  <div class="note">Karakter seçme ekranında bu karakter kendiliğinden senin olur. Kaldırmak için tekrar dokun.</div></div></div></div></div>`, {
+    back: home, s: v => { D.sound = +v; save(); Snd.wake(); prefs(); Snd.play('place'); },
+    m: v => { D.main = D.main === v ? null : v; if (!D.main) picks[0] = null; save(); prefs(); },
+  });
+}
+function fillMain() { // ana karakter hep "Sen" yerine oturur
+  if (!D.main) return;
+  const i = picks.indexOf(D.main); if (i > 0) picks[i] = null;
+  picks[0] = D.main;
 }
 function seg(key, opts, cur) { return `<div class="seg">${opts.map(([v, t]) => `<button data-a="set" data-v="${key}:${v}" class="${String(cur) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`; }
 function settings() {
@@ -1267,7 +1284,7 @@ function settings() {
   ${o('Yardım', seg('yardimli', [[true, 'Yardımlı'], [false, 'Yardımsız']], c.yardimli))}
   ${o('Ortadaki taş biterse', seg('tasBitti', [['tekrar', 'El tekrarlanır'], ['yaz', 'Puan yazılır']], c.tasBitti))}
   </div></div><div class="ft"><button class="btn pri" data-a="next">Karakter seç</button></div></div></div>`, {
-    back: home, next: pickChars,
+    back: home, next: () => { fillMain(); pickChars(); },
     set: v => { const [k, x] = v.split(':'); D.cfg[k] = x === 'true' ? true : x === 'false' ? false : isNaN(x) ? x : +x; save(); settings(); },
   });
 }
@@ -1306,7 +1323,7 @@ const ITEMS = {
   rack: [
     { id: 'ahsap', name: 'Ahşap', cls: 'ahsap', need: [] },
     { id: 'metal', name: 'Metal', cls: 'metal', need: ['kasparov'] },
-    dr('kamui', ['asker']), dr('koi', ['dost']), dr('synth', ['yoldas']), dr('osmanli', ['yoldas']), dr('istanbul', ['masal']),
+    dr('kamui', ['asker']), dr('koi', ['dost']), dr('synth', ['doymadin']), dr('osmanli', ['yoldas']), dr('istanbul', ['salon']),
   ],
 };
 ITEMS.rack.forEach(r => { r.show = () => `<div class="rackbox ${r.cls}"></div>`; });
@@ -1850,7 +1867,7 @@ function matchOver() {
 }
 function menu() {
   over(`<div class="panel"><div class="hd"><span>Menü</span></div><div class="bd"><div class="menu"><button class="btn pri" data-a="c">Devam et</button>
-  <div class="opt">Ses<div class="seg">${['Kapalı', 'Kısık', 'Orta', 'Yüksek'].map((t, i) => `<button data-a="s" data-v="${i}" class="${D.sound === i ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+  <div class="opt">Ses<div class="seg">${SES.map((t, i) => `<button data-a="s" data-v="${i}" class="${D.sound === i ? 'on' : ''}">${t}</button>`).join('')}</div></div>
   <button class="btn" data-a="p">Puan tablosu</button><button class="btn" data-a="k">Kurallar</button><button class="btn red" data-a="x">Çık</button></div></div></div>`, {
     c: closeOver, s: v => { D.sound = +v; save(); Snd.wake(); menu(); Snd.play('place'); }, p: scores, k: rules, x: quit,
   });
