@@ -163,6 +163,7 @@ th .av{width:22px;height:22px;vertical-align:middle;margin-right:5px}.btn.red:di
 .home .row .btn,.tabs .btn{position:relative}
 .bild{position:absolute;top:-11px;right:-10px;min-width:25px;height:25px;padding:0 6px;border-radius:13px;background:#e0261b;color:#fff;border:2.500px solid var(--k);font-size:13.500px;font-weight:900;line-height:20px;text-align:center;letter-spacing:0;z-index:2;animation:bild .9s ease-in-out infinite alternate}
 @keyframes bild{to{transform:scale(1.13)}}.items{padding-top:4px}
+.ach small{display:block;font-size:11px;color:#e6c98f;margin-top:2px}
 </style>
 </head>
 <body>
@@ -1029,6 +1030,39 @@ ${P('M0 7L30 9Q28 19 12 19Q-4 19 -10 9Z', '#23805a', st(2.8))}${P('M4 10L8 15L12
   }
   const kamu = () => camo(100, 136, 41, 34, 5);
 
+  function cini() {
+    const N = '#123f78', T = '#1fa3a0', B = '#1d5db0', M = '#d8432f';
+    let s = '<rect width="100" height="136" fill="#1a4f9c"/>';
+    // kenar suyu
+    for (let i = 0; i < 9; i++) for (const y of [6.5, 129.5]) s += P(`M${i * 12.5 - 6} ${y}q6.200 -6 12.500 0q-6.200 6 -12.500 0Z`, '#e9f6fb') + `<circle cx="${i * 12.5 + 0.2}" cy="${y}" r="1.600" fill="${M}"/>`;
+    for (let i = 0; i < 11; i++) for (const x of [6.5, 93.5]) s += P(`M${x} ${i * 12.5 - 1}q6 6.200 0 12.500q-6 -6.200 0 -12.500Z`, '#e9f6fb') + `<circle cx="${x}" cy="${i * 12.5 + 5.2}" r="1.600" fill="${M}"/>`;
+    s += `<rect x="13" y="13" width="74" height="110" rx="9" fill="#fbfdff" stroke="${T}" stroke-width="2.600"/>`;
+    // köşe laleleri ve dallar
+    const lale = (x, y, a, k) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})">${P('M0 4Q-12 0 -10 -13Q-6 -11 -4 -7Q-3 -15 0 -19Q3 -15 4 -7Q6 -11 10 -13Q12 0 0 4Z', M, st(1.900, N))}</g>`;
+    s += L('M50 122Q22 118 20 88Q19 66 27 50M50 122Q78 118 80 88Q81 66 73 50', T, 3);
+    [[21, 96, -60], [79, 96, 60], [20, 74, -20], [80, 74, 20], [30, 113, -100], [70, 113, 100]].forEach(([x, y, a]) => { s += `<g transform="translate(${x} ${y}) rotate(${a})">${P('M0 0Q-7 -7 0 -17Q7 -7 0 0Z', T, st(1.600, N))}</g>`; });
+    s += lale(25, 33, -22, .82) + lale(75, 33, 22, .82) + lale(24, 118, -140, .55) + lale(76, 118, 140, .55);
+    // rakamın altındaki nokta bu çiçeğin göbeği olur
+    s += [...Array(8)].map((_, i) => `<ellipse cx="50" cy="87" rx="7.500" ry="10" fill="${i % 2 ? '#4fa8e0' : B}" ${st(1.900, N)} transform="rotate(${i * 45} 50 104)"/>`).join('') + `<circle cx="50" cy="104" r="13.500" fill="#fff" ${st(1.900, N)}/>`;
+    return s;
+  }
+  function retro() {
+    // 25 x 34 piksel, her piksel 4 birim
+    const q = (x, y, w, h, c) => `<rect x="${x * 4}" y="${y * 4}" width="${w * 4}" height="${h * 4}" fill="${c}"/>`;
+    const px = (x, y, rows, pal) => rows.map((l, j) => [...l].map((c, i) => c === '.' ? '' : q(x + i, y + j, 1, 1, pal[c])).join('')).join('');
+    let s = '<g shape-rendering="crispEdges">';
+    ['#5b3fa8', '#7b4cc0', '#a85fcd', '#d978c8', '#f594b6', '#ffb79e', '#ffd89a'].forEach((c, i) => { s += q(0, i * 4, 25, 4, c); if (i) for (let x = i % 2; x < 25; x += 2) s += q(x, i * 4 - 1, 1, 1, c); });
+    s += q(0, 27, 25, 7, '#2b7f8f'); for (let y = 27; y < 34; y++) for (let x = (y * 3) % 5; x < 25; x += 5) s += q(x, y, 2, 1, y % 2 ? '#57b8b4' : '#1f6076');
+    s += px(8, 20, ['..aaaaa..', '.aaaaaaa.', 'aaaaaaaaa', 'aaaaaaaaa', 'bbbbbbbbb', 'aaaaaaaaa', 'bbbbbbbbb'], { a: '#fff0a8', b: '#ffb79e' });
+    const bulut = ['...ww....', '.wwwwww..', 'wwwwwwwww', '.gggggg..'], P2 = { w: '#fff', g: '#d9c8f2' };
+    s += px(-3, 12, bulut, P2) + px(18, 8, bulut, P2) + px(17, 21, bulut, P2);
+    const kalp = ['.aa.aa.', 'abbabba', 'awbbbba', 'abbbbba', '.abbba.', '..aba..', '...a...'], P3 = { a: '#5a1030', b: '#ff3f5f', w: '#ffd3da' };
+    s += px(1, 1, kalp, P3) + px(17, 1, kalp, P3);
+    s += px(1, 28, ['..a..', '.aba.', 'abwba', '.aba.', '..a..'], { a: '#6b4300', b: '#ffcf3f', w: '#fff6c8' }) + px(19, 28, ['..a..', '.aba.', 'abwba', '.aba.', '..a..'], { a: '#6b4300', b: '#ffcf3f', w: '#fff6c8' });
+    [[10, 2], [14, 5], [3, 10], [21, 14], [12, 1]].forEach(([x, y]) => { s += q(x, y, 1, 1, '#fff'); });
+    return s + '</g>';
+  }
+
   // ==== ISTAKALAR (820 x 150). Raflar y=75 ve y=150'de biter
   function koi() {
     const r = rng(23);
@@ -1105,6 +1139,77 @@ ${P('M0 7L30 9Q28 19 12 19Q-4 19 -10 9Z', '#23805a', st(2.8))}${P('M4 10L8 15L12
     return s;
   }
 
+  function kurye() {
+    const r = rng(19);
+    let s = '<defs><linearGradient id="a" x2="0" y2="1"><stop offset="0" stop-color="#16204f"/><stop offset=".55" stop-color="#3a3f86"/><stop offset="1" stop-color="#8a5a94"/></linearGradient><linearGradient id="b"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".85"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></linearGradient></defs><rect width="820" height="112" fill="url(#a)"/>';
+    for (let i = 0; i < 34; i++) s += `<circle cx="${f1(r() * 820)}" cy="${f1(r() * 34)}" r="${f1(.7 + r())}" fill="#fff" opacity=".8"/>`;
+    s += `<path d="M712 8A17 17 0 1 0 731 33A15 15 0 0 1 712 8Z" fill="#fff3c4"/>`;
+    // uzak silüet, sonra ışıklı apartmanlar
+    let x = -4; while (x < 824) { const w = 22 + r() * 30, h = 52 + r() * 34; s += `<rect x="${f1(x)}" y="${f1(112 - h)}" width="${f1(w)}" height="${f1(h)}" fill="#2b2f6b"/>`; x += w; }
+    x = -10; let k = 0; const ren = ['#a34f45', '#4a6a8f', '#c08a4e', '#5d4a80', '#3f7a70'];
+    while (x < 826) {
+      const w = 54 + r() * 34, h = 44 + r() * 40, X = f1(x), Y = f1(112 - h), c = ren[k++ % 5];
+      s += `<rect x="${X}" y="${Y}" width="${f1(w)}" height="${f1(h)}" fill="${c}" ${st(2.600)}/><rect x="${f1(x - 2)}" y="${f1(112 - h - 4)}" width="${f1(w + 4)}" height="6" fill="#e6d3b0" ${st(2.200)}/>`;
+      for (let a = x + 8; a < x + w - 12; a += 15) for (let b = 112 - h + 9; b < 78; b += 16) s += `<rect x="${f1(a)}" y="${f1(b)}" width="8.500" height="10" rx="1.500" fill="${r() > .36 ? '#ffdf7a' : '#2a2f55'}" ${st(1.800)}/>`;
+      // dükkân tentesi
+      const m = x + 5, tw = w - 10, n = Math.round(tw / 9), t = tw / n; s += `<rect x="${f1(m + 2)}" y="93" width="${f1(tw - 4)}" height="20" fill="#ffd98a" ${st(2.200)}/>`;
+      for (let i = 0; i < n; i++) s += P(`M${f1(m + i * t)} 82h${f1(t)}v9q${f1(-t / 2)} 6 ${f1(-t)} 0Z`, i % 2 ? '#fff' : ['#d8432f', '#2f9e6e', '#2f73c4'][k % 3], st(1.500));
+      x += w + 3;
+    }
+    // kaldırım ve yol
+    s += '<rect y="110" width="820" height="8" fill="#a9a6ad"/><path d="M0 110H820M0 118H820" stroke="#17100c" stroke-width="2.200"/><rect y="118" width="820" height="32" fill="#3c3d49"/>';
+    for (let i = 0; i < 14; i++) s += `<rect x="${i * 62 + 8}" y="131" width="32" height="3.600" rx="1.500" fill="#f4e9c4"/>`;
+    // sokak lambaları
+    [96, 300, 492, 772].forEach(q => { s += P(`M${q + 18} 86L${q - 8} 118H${q + 44}Z`, '#ffe9a0', 'opacity=".28"') + L(`M${q} 113V84Q${q} 79 ${q + 6} 79H${q + 17}`, K, 5.500) + L(`M${q} 113V84Q${q} 79 ${q + 6} 79H${q + 17}`, '#6a7285', 2.600) + `<ellipse cx="${q + 18}" cy="82" rx="7" ry="3.600" fill="#ffe27a" ${st(1.900)}/>`; });
+    // park etmiş araba ve kedi
+    s += `<g transform="translate(196 124)">${P('M-40 0V-10Q-38 -14 -26 -15L-14 -26H14L26 -15Q40 -14 42 -8V0Z', '#d9a13a', st(2.600))}${P('M-20 -15L-11 -23H-2V-15ZM3 -15V-23H12L20 -15Z', '#bfe3f2', st(1.900))}<circle cx="-22" cy="1" r="8" fill="#23232b" ${st(2.200)}/><circle cx="24" cy="1" r="8" fill="#23232b" ${st(2.200)}/><circle cx="-22" cy="1" r="3" fill="#c9ced8"/><circle cx="24" cy="1" r="3" fill="#c9ced8"/><rect x="37" y="-10" width="5" height="4" rx="1.500" fill="#fff3b0"/></g>`;
+    s += `<g transform="translate(424 117)">${P('M-8 0Q-10 -12 -2 -13L-3 -20L1 -17H5L9 -20L8 -12Q9 -8 5 -7V0Z', '#2a2a35', st(2))}${L('M-8 -1Q-17 -2 -15 -11', K, 3)}<circle cx="1.500" cy="-13" r="1.200" fill="#ffe45c"/><circle cx="6" cy="-13" r="1.200" fill="#ffe45c"/></g>`;
+    // kurye: yandan, sağa gidiyor
+    const teker = q => `<circle cx="${q}" cy="0" r="15" fill="#23232b" ${st(3.400)}/><circle cx="${q}" cy="0" r="7.500" fill="#cfd6e0" ${st(2.200)}/>${L(`M${q - 6} 0H${q + 6}M${q} -6V6`, '#7d8696', 1.900)}`;
+    s += `<g transform="translate(612 134) scale(.445)"><ellipse cx="0" cy="17" rx="78" ry="6" fill="#0c0c14" opacity=".45"/>${P('M54 -52L170 -34V14L54 -44Z', 'url(#b)')}
+${L('M-92 -62H-122M-86 -36H-134M-80 -10H-116', '#fff', 4, 'opacity=".55"')}
+${L('M42 -44L52 0', K, 9)}${L('M42 -44L52 0', '#aab3c2', 4.500)}${teker(-44)}${teker(52)}
+${P('M36 -13Q44 -24 60 -17L68 -8L62 -7Q52 -16 40 -7Z', '#f2f4f7', st(3))}
+${P('M-70 -32Q-50 -44 -14 -39L-6 -11H-24Q-30 -21 -44 -21Q-56 -21 -62 -11L-72 -20Z', '#f2f4f7', st(3.400))}${P('M-66 -28Q-42 -36 -16 -30L-13 -21Q-34 -28 -62 -21Z', '#e0503a')}
+${P('M-18 -13H26L31 -5Q8 2 -20 -4Z', '#4a4f5e', st(3.200))}${P('M20 -9L29 -50Q37 -56 45 -49L40 -20Q35 -7 22 -5Z', '#f2f4f7', st(3.400))}${P('M29 -14L36 -46L41 -44L36 -20Z', '#e0503a')}
+${P('M-72 -20H-79V-27H-71Z', '#e8352a', st(2.200))}${P('M-68 -34Q-40 -50 -8 -42L-10 -35Q-42 -39 -66 -29Z', '#23232b', st(3))}
+${L('M-24 -46L12 -42L13 -15', K, 19)}${L('M-24 -46L12 -42L13 -15', '#39508a', 13)}${P('M4 -17H20Q29 -15 29 -9H4Z', '#e9ebef', st(2.800))}
+${P('M-38 -44Q-38 -78 -20 -86Q-6 -88 0 -78L-6 -42Q-20 -37 -38 -44Z', '#2f8f86', st(3.400))}
+<g transform="translate(-55 -80) rotate(-7)"><rect x="-27" y="-25" width="50" height="50" rx="6" fill="#ffb52e" ${st(3.600)}/><path d="M-27 -13H23" ${st(3)}/><rect x="-25.500" y="13" width="47" height="6" fill="#f4f6f8"/><rect x="-11" y="-9" width="17" height="20" rx="3.500" fill="#fff" ${st(2.400)}/><path d="M-2.500 -5.500l1.900 3.900 4.200.600-3 3 .700 4.200-3.800-2-3.800 2 .700-4.200-3-3 4.200-.600z" fill="#d8352a"/></g>
+${P('M26 -52Q28 -68 44 -64Q56 -58 50 -46L34 -44Z', '#f2f4f7', st(3.200))}<ellipse cx="50" cy="-54" rx="5" ry="6.500" fill="#fff0a0" ${st(2.200)}/>${L('M36 -62L28 -71', K, 6)}${L('M37 -64L42 -78', K, 3)}<circle cx="43" cy="-81" r="5" fill="#bfe3f2" ${st(2.400)}/>
+${L('M-14 -76L8 -62L28 -70', K, 16)}${L('M-14 -76L8 -62L28 -70', '#37a89d', 10)}<circle cx="29" cy="-70" r="5.500" fill="#23232b" ${st(2.200)}/>
+<circle cx="-2" cy="-103" r="21" fill="#8f96a8" stroke="#8f96a8" stroke-width="5"/><path d="M-23 -101Q-24 -124 -2 -125Q19 -124 20 -104V-92Q18 -83 6 -83H-10Q-22 -85 -23 -101Z" fill="#101014" ${st(3)}/>${P('M2 -112Q18 -112 20 -103V-98Q12 -94 3 -97Q-1 -104 2 -112Z', '#8fd0ee', st(2.400))}${L('M-15 -108Q-13 -117 -4 -119', '#fff', 3.600)}${L('M8 -108L13 -106', '#fff', 2.600)}</g>`;
+    return s;
+  }
+  function uzay() {
+    const r = rng(61);
+    let s = '<defs><linearGradient id="a" x1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b0f33"/><stop offset=".5" stop-color="#2a1a5e"/><stop offset="1" stop-color="#0d1a45"/></linearGradient><radialGradient id="b" cx=".35" cy=".3"><stop offset="0" stop-color="#7fd4ff"/><stop offset=".7" stop-color="#2c78d6"/><stop offset="1" stop-color="#153a86"/></radialGradient></defs><rect width="820" height="150" fill="url(#a)"/>';
+    s += '<g opacity=".3"><ellipse cx="330" cy="40" rx="170" ry="24" fill="#c04fb0" transform="rotate(-9 330 40)"/><ellipse cx="400" cy="60" rx="120" ry="16" fill="#5f7bff" transform="rotate(-9 400 60)"/></g>';
+    for (let i = 0; i < 90; i++) s += `<circle cx="${f1(r() * 820)}" cy="${f1(r() * 122)}" r="${f1(.6 + r() * 1.300)}" fill="${['#fff', '#ffe9a8', '#a8dcff'][i % 3]}"/>`;
+    [[150, 20, 1], [506, 14, .8], [668, 92, .8], [286, 96, .9]].forEach(([x, y, k]) => { s += P(`M${x} ${y - 8 * k}Q${x + 1.5} ${y - 1.5} ${x + 8 * k} ${y}Q${x + 1.5} ${y + 1.5} ${x} ${y + 8 * k}Q${x - 1.5} ${y + 1.5} ${x - 8 * k} ${y}Q${x - 1.5} ${y - 1.5} ${x} ${y - 8 * k}Z`, '#fff'); });
+    // Dünya
+    s += `<circle cx="66" cy="34" r="37" fill="#6fc3ff" opacity=".25"/><circle cx="66" cy="34" r="31" fill="url(#b)" ${st(3)}/>${P('M46 18Q56 8 68 12Q72 20 62 24Q60 32 50 32Q42 26 46 18ZM74 34Q88 28 92 38Q88 52 76 56Q68 48 74 34ZM50 46Q58 44 60 52Q54 58 48 54Z', '#4fb05a', st(1.700))}${L('M40 40Q52 36 60 41M70 22Q80 20 88 25', '#fff', 4, 'opacity=".75"')}`;
+    // halkalı gezegen
+    s += `<g transform="translate(742 34) rotate(-16)">${L('M-24 0A42 10 0 0 1 24 0', '#ffd98a', 6)}<circle r="22" fill="#f0884a" ${st(3)}/>${P('M-21 -6Q0 -1 21 -6L22 1Q0 6 -22 1Z', '#ffb77a')}${P('M-18 11Q0 15 18 11L14 16Q0 20 -14 16Z', '#c95f35')}<path d="M-22 -4Q-44 1 -40 7Q-20 15 0 13Q22 14 40 5Q43 -1 22 -5" fill="none" ${st(8)}/><path d="M-22 -4Q-44 1 -40 7Q-20 15 0 13Q22 14 40 5Q43 -1 22 -5" fill="none" stroke="#ffd98a" stroke-width="4" stroke-linecap="round"/></g>`;
+    // istasyon
+    const pan = (x, y) => `<g transform="translate(${x} ${y})"><rect x="-27" y="-11" width="54" height="22" rx="2" fill="#2b5fc0" ${st(2.600)}/>${L('M-27 0H27M-13.500 -11V11M0 -11V11M13.500 -11V11', '#a9d0ff', 1.500)}</g>`;
+    s += `<g transform="translate(412 36)">${L('M-118 0H118', K, 8)}${L('M-118 0H118', '#aeb7c6', 4)}${[[-104, -15], [-104, 15], [104, -15], [104, 15]].map(q => pan(...q)).join('')}
+<rect x="-66" y="-12" width="46" height="24" rx="10" fill="#e6ebf2" ${st(3)}/><rect x="20" y="-12" width="46" height="24" rx="10" fill="#e6ebf2" ${st(3)}/><rect x="-25" y="-19" width="50" height="38" rx="12" fill="#fff" ${st(3.200)}/><rect x="-52" y="-12" width="7" height="24" fill="#f0a53a"/><rect x="45" y="-12" width="7" height="24" fill="#f0a53a"/>
+<circle cx="-10" cy="0" r="7" fill="#7fd9ff" ${st(2.400)}/><circle cx="10" cy="0" r="7" fill="#7fd9ff" ${st(2.400)}/>${L('M-13 -2L-10 -5M7 -2L10 -5', '#fff', 2)}${L('M0 -19V-28', K, 3)}<circle cy="-30" r="3" fill="#ff4f45" ${st(1.900)}/></g>`;
+    // Ay yüzeyi ve üs
+    s += P('M0 128Q60 116 130 124Q210 132 290 121Q380 112 470 123Q560 133 650 121Q740 113 820 124V150H0Z', '#b9bccb', st(3)) + P('M0 138Q120 130 240 137Q400 143 560 136Q700 130 820 137V150H0Z', '#9a9db0');
+    [[44, 132, 13], [286, 130, 15], [520, 133, 12], [676, 129, 11], [790, 134, 13], [404, 135, 9]].forEach(([x, y, k]) => { s += `<ellipse cx="${x}" cy="${y}" rx="${k}" ry="${k * .34}" fill="#83869b" ${st(1.900)}/>`; });
+    const kub = (x, k) => `<g transform="translate(${x} 127) scale(${k})">${P('M-32 0Q-32 -34 0 -34Q32 -34 32 0Z', '#8fe0ea', st(3))}${L('M-31 -8Q0 -16 31 -8M0 -34V0M-18 -28Q-14 -12 -16 0M18 -28Q14 -12 16 0', '#fff', 1.900, 'opacity=".85"')}${P('M-36 0H36V6H-36Z', '#e6ebf2', st(2.600))}${P('M-6 6V-9H6V6Z', '#f0a53a', st(2.400))}</g>`;
+    s += kub(150, 1) + kub(212, .68) + L('M182 129H190', K, 7);
+    // roket
+    s += `<g transform="translate(596 96) rotate(38) scale(.86)">${P('M-7 24Q0 52 7 24Z', '#ff7a2c', st(2.200))}${P('M-3.500 24Q0 40 3.500 24Z', '#ffe45c')}${P('M-12 8L-24 24L-11 21ZM12 8L24 24L11 21Z', '#e0453a', st(2.600))}${P('M0 -40Q17 -18 12 22H-12Q-17 -18 0 -40Z', '#fff', st(3))}${P('M0 -40Q9 -29 12 -17H-12Q-9 -29 0 -40Z', '#e0453a', st(2.600))}<circle cy="-4" r="6.500" fill="#7fd9ff" ${st(2.400)}/></g>`;
+    // okey taşı taşıyan astronot
+    s += `<g transform="translate(348 108) rotate(-9) scale(.84)">${P('M-15 -5H-8V20H-15Q-19 8 -15 -5Z', '#aeb7c6', st(2.400))}${L('M-5 18L-8 32M6 18L10 31', K, 12)}${L('M-5 18L-8 32M6 18L10 31', '#fff', 7)}${L('M-7 4L-20 14M8 3L22 -4', K, 11)}${L('M-7 4L-20 14M8 3L22 -4', '#fff', 6.500)}<rect x="-11" y="-3" width="23" height="24" rx="8" fill="#fff" ${st(2.800)}/><rect x="-5" y="6" width="11" height="7" rx="2" fill="#f0a53a" ${st(1.700)}/><circle cx="1" cy="-15" r="15" fill="#fff" ${st(3)}/><ellipse cx="4" cy="-15" rx="10" ry="9" fill="#26356e" ${st(2.200)}/>${L('M0 -19Q3 -22 7 -21', '#fff', 2.400)}<g transform="translate(31 -14) rotate(14)"><rect x="-9" y="-13" width="18" height="25" rx="4" fill="#fff" ${st(2.500)}/><path d="M0 -9l2 4.200 4.600.600-3.300 3.200.800 4.600L0 1.400l-4.100 2.200.800-4.600-3.300-3.200 4.600-.600z" fill="#d8352a"/></g></g>`;
+    // gezici ve kayan yıldız
+    s += `<g transform="translate(716 122)">${P('M-24 -5V-15H10L18 -5Z', '#f0a53a', st(2.600))}${P('M-12 -15V-24H4L8 -15Z', '#7fd9ff', st(2.400))}${L('M-20 -15V-30', K, 2.600)}${P('M-27 -33Q-20 -25 -13 -33Z', '#fff', st(2.200))}${[-19, -3, 13].map(q => `<circle cx="${q}" cy="0" r="6.500" fill="#3a3d4c" ${st(2.400)}/><circle cx="${q}" cy="0" r="2.300" fill="#cfd6e0"/>`).join('')}</g>`;
+    return s + L('M236 14L196 28', '#ffe9a8', 3, 'opacity=".7"') + '<circle cx="237" cy="13.500" r="3.200" fill="#fff"/>';
+  }
+
   // out: rakam çevresi. col: sarı, kırmızı, siyah, mavi
   const N = ['#e59a00', '#d92b22', '#17100c', '#1659c4'];
   const TILES = [
@@ -1113,6 +1218,8 @@ ${P('M0 7L30 9Q28 19 12 19Q-4 19 -10 9Z', '#23805a', st(2.8))}${P('M4 10L8 15L12
     { id: 'okyanus', name: 'Okyanus', art: okyanus, col: N, out: '#ffffff', lip: '#0b3f70' },
     { id: 'yilan', name: 'Yılan', art: yilan, col: N, out: '#fffdf0', lip: '#141d10' },
     { id: 'kamu', name: 'Kamuflaj', art: kamu, col: N, out: '#fdfbee', lip: '#2a311f' },
+    { id: 'cini', name: 'Çini', art: cini, col: N, out: '#ffffff', lip: '#0f3670' },
+    { id: 'retro', name: 'Retro Oyun', art: retro, col: N, out: '#ffffff', lip: '#1a3f5c' },
   ];
   const RACKS = [
     { id: 'koi', name: 'Koi Göleti', art: koi, ledge: ['#e0463a', '#9c2119'], line: '#ffd06b' },
@@ -1120,6 +1227,8 @@ ${P('M0 7L30 9Q28 19 12 19Q-4 19 -10 9Z', '#23805a', st(2.8))}${P('M4 10L8 15L12
     { id: 'synth', name: 'Synthwave Şehir', art: synth, ledge: ['#4a1590', '#1c0848'], line: '#4df0ff' },
     { id: 'osmanli', name: 'Osmanlı Motifi', art: osmanli, ledge: ['#1f5fae', '#123f78'], line: '#ffd06b' },
     { id: 'istanbul', name: 'İstanbul', art: istanbul, ledge: ['#a4623a', '#6b3a20'], line: '#ffd9a0' },
+    { id: 'kurye', name: 'Gece Kuryesi', art: kurye, ledge: ['#5a4a72', '#2f2748'], line: '#ffd06b' },
+    { id: 'uzay', name: 'Uzay İstasyonu', art: uzay, ledge: ['#8791a8', '#4c5570'], line: '#7fe6ff' },
   ];
   // resimler değişkende bir kez durur, taş yüzü ve arkası oradan kullanır
   const px = k => `calc(var(--tw)*${k})`;
@@ -1147,7 +1256,7 @@ ${s}::before,${s}::after,${g}::before,${g}::after{background:linear-gradient(tra
   return { TILES, RACKS, css };
 })();
 
-const VERSION = '1.12.1';
+const VERSION = '1.13.0';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -1157,7 +1266,7 @@ const Store = (() => {
   const def = () => ({
     v: 1, seq: 0, match: null, sound: 2, main: null, look: { tile: 'beyaz', rack: 'ahsap' }, picks: null,
     cfg: { esli: false, katlamali: false, eseKatlama: false, eller: 5, islek: true, yardimli: true },
-    stats: { elK: 0, elY: 0, macK: 0, macY: 0, yenen: 0, yedirilen: 0, ciftAc: 0, esliK: 0, dostEl: 0, metinEl: 0, basMac: 0, basYenen: 0 }, ach: {}, own: [], used: {}, // own: kazanılan ürünler (kazanma sırasıyla), used: en az bir kez seçilenler
+    stats: { elK: 0, elY: 0, macK: 0, macY: 0, yenen: 0, yedirilen: 0, ciftAc: 0, esliK: 0, dostEl: 0, metinEl: 0, dogusEl: 0, basMac: 0, basYenen: 0 }, ach: {}, meslek: [], own: [], used: {}, // own: kazanılan ürünler (kazanma sırasıyla), used: en az bir kez seçilenler
   });
   const sum = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) | 0; return h; };
   // oyun iki yerde açıksa yalnızca en son açılan kaydeder, eski sekme yeni kaydı ezemez
@@ -1381,17 +1490,17 @@ const ITEMS = {
   tile: [
     { id: 'beyaz', name: 'Klasik beyaz', cls: '', need: [], show: tilesShow },
     { id: 'siyah', name: 'Siyah', cls: 'siyah', need: ISINMA, show: tilesShow },
-    dt('kamu', ['aynali']), dt('ejder', ['tekbasina']), dt('neon', ['kavrulmus']), dt('okyanus', ['okeycak']), dt('yilan', ['yedirdim']),
+    dt('kamu', ['aynali']), dt('ejder', ['tekbasina']), dt('neon', ['kavrulmus']), dt('okyanus', ['okeycak']), dt('yilan', ['yedirdim']), dt('retro', ['ucu']), dt('cini', ['ayakta']),
   ],
   rack: [
     { id: 'ahsap', name: 'Ahşap', cls: 'ahsap', need: [] },
     { id: 'metal', name: 'Metal', cls: 'metal', need: ['kasparov'] },
-    dr('kamui', ['asker']), dr('koi', ['dost']), dr('synth', ['doymadin']), dr('osmanli', ['yoldas']), dr('istanbul', ['salon']),
+    dr('kamui', ['asker']), dr('koi', ['dost']), dr('synth', ['doymadin']), dr('osmanli', ['yoldas']), dr('istanbul', ['salon']), dr('uzay', ['yildiz']), dr('kurye', ['meslek']),
   ],
 };
 ITEMS.rack.forEach(r => { r.show = () => `<div class="rackbox ${r.cls}"></div>`; });
 document.head.appendChild(document.createElement('style')).textContent =
-  DESIGNS.css(DESIGNS.TILES.filter(t => ITEMS.tile.some(i => i.id === t.id)), DESIGNS.RACKS);
+  DESIGNS.css(DESIGNS.TILES.filter(t => ITEMS.tile.some(i => i.id === t.id)), DESIGNS.RACKS.filter(t => ITEMS.rack.some(i => i.id === t.id)));
 const LOOKS = [...ITEMS.tile, ...ITEMS.rack].map(i => i.cls).filter(c => c && c !== 'ahsap');
 const unlocked = it => it.need.every(a => D.ach[a]);
 const keyOf = (k, it) => k + ':' + it.id;
@@ -1451,6 +1560,8 @@ function askReset2() {
 }
 
 // ==== başarımlar. say: [şu anki, hedef]
+// Mesleki Dezenformasyon bu 8 karaktere sabittir, sonradan eklenenler koşulu değiştirmez
+const MESLEK = ['Eren', 'Doğuş', 'Aziz', 'Okan', 'Muhammet', 'Yiğit', 'Metin', 'Fatih'];
 const ACH = [
   { id: 'hosgeldin', g: 'Isınma', name: 'Hoş Geldin', text: 'İlk maçını tamamla' },
   { id: 'elacildi', g: 'Isınma', name: 'El Açıldı', text: 'İlk kez elini aç' },
@@ -1458,16 +1569,21 @@ const ACH = [
   { id: 'abi', g: 'Isınma', name: 'Masanın Abisi', text: 'İlk maçını kazan' },
   { id: 'ciftci', g: 'Ustalık', name: 'Çiftçi', text: '10 kez çiftle aç', say: () => [D.stats.ciftAc, 10] },
   { id: 'buyuk', g: 'Ustalık', name: 'Büyük Açılış', text: 'Tek seferde 150 veya üstüyle aç' },
-  { id: 'kavrulmus', g: 'Ustalık', name: 'Çifte Kavrulmuş', text: 'Eli çiftten bitir' },
+  { id: 'kavrulmus', g: 'Ustalık', name: 'Çifte Kavrulmuş', text: 'Çiftle açtığın eli kazan' },
   { id: 'temiz', g: 'Ustalık', name: 'Temiz Eller', text: 'Hiç ceza yemeden maç kazan' },
   { id: 'tekbasina', g: 'Ustalık', name: 'Tek Başına', text: 'Yardımsız modda maç kazan' },
   { id: 'yoldas', g: 'Ustalık', name: 'Can Yoldaşı', text: 'Eşli modda 10 maç kazan', say: () => [D.stats.esliK, 10] },
   { id: 'dost', g: 'Ustalık', name: 'Dost Musun Düşman Mı?', text: 'Eşli ve eşe katlamalı modda 10 el kazan', say: () => [D.stats.dostEl, 10] },
+  { id: 'ucu', g: 'Ustalık', name: "3'ü 1 Arada", text: '3 ellik eşli bir maçı kazan' },
   { id: 'asker', g: 'Eğlence', name: 'Ben Askerdeyken...', text: 'Metin ile eş olup 2 el kazan', say: () => [D.stats.metinEl, 2] },
   { id: 'aynali', g: 'Eğlence', name: 'Aynalı Kule Ne Demek?', text: "Metin'in olduğu maçta bir el kazan" },
+  { id: 'yildiz', g: 'Eğlence', name: 'Yıldızlararası mı? - Interstellar mı?', text: 'Doğuş ile eş olup 2 el kazan', say: () => [D.stats.dogusEl, 2] },
   { id: 'yedirdim', g: 'Eğlence', name: 'Yedirdim Gitti', text: 'Rakiplere toplam 1000 ceza yedir', say: () => [D.stats.yedirilen, 1000] },
   { id: 'doymadin', g: 'Eğlence', name: 'Doymadın mı', text: 'Toplam 2000 ceza ye', say: () => [D.stats.basYenen, 2000] },
   { id: 'kasparov', g: 'Eğlence', name: 'Kasparov', text: 'Bir elde botlardan 5 laf ye, yine de o eli kazan' },
+  { id: 'meslek', g: 'Efsane', name: 'Mesleki Dezenformasyon', text: '8 karakterin her biriyle oynayıp birer el kazan', say: () => [D.meslek.length, 8],
+    ek: () => 'Kalan: ' + MESLEK.filter(n => !D.meslek.includes(n)).join(', ') },
+  { id: 'ayakta', g: 'Efsane', name: 'Hâlâ Ayaktayım', text: 'Tekli ve katlamalı oyunda, üç rakip de açtıktan sonra elini 4. sırada aç' },
   { id: 'okeycak', g: 'Efsane', name: 'Okeyi Çaktım', text: 'Okey atarak bitir' },
   { id: 'salon', g: 'Efsane', name: 'Salonun Sahibi', text: '50 maç kazan', say: () => [D.stats.basMac, 50] },
   { id: 'masal', g: 'Efsane', name: 'Kafa At', text: 'Kimse el açmamışken elini tek seferde açıp bitir' },
@@ -1494,7 +1610,7 @@ function achievements() {
   const n = ACH.filter(a => D.ach[a.id]).length;
   const card = a => {
     const ok = !!D.ach[a.id], r = REWARD(a.id), [v, m] = a.say ? a.say() : [0, 0];
-    return `<div class="ach ${ok ? 'ok' : ''}">${ART.medal(ok)}<div><b>${a.name}</b>${a.text}${a.say && !ok ? `<div class="bar"><i style="width:${Math.min(100, v / m * 100)}%"></i><span>${v}/${m}</span></div>` : ''}${r.length ? `<em>Ödül: ${r.map(x => x.name + (ITEMS.tile.includes(x) ? ' taşlar' : ' ıstaka')).join(', ')}</em>` : ''}</div></div>`;
+    return `<div class="ach ${ok ? 'ok' : ''}">${ART.medal(ok)}<div><b>${a.name}</b>${a.text}${a.say && !ok ? `<div class="bar"><i style="width:${Math.min(100, v / m * 100)}%"></i><span>${v}/${m}</span></div>` : ''}${a.ek && !ok ? `<small>${a.ek()}</small>` : ''}${r.length ? `<em>Ödül: ${r.map(x => x.name + (ITEMS.tile.includes(x) ? ' taşlar' : ' ıstaka')).join(', ')}</em>` : ''}</div></div>`;
   };
   screen('ach', `<div class="screen"><div class="panel" style="width:740px">${head(`Başarımlar ${n}/${ACH.length}`)}<div class="bd">
   ${[...new Set(ACH.map(a => a.g))].map(g => `<h3>${g}</h3><div class="achs">${ACH.filter(a => a.g === g).map(card).join('')}</div>`).join('')}</div></div></div>`, { back: home });
@@ -1748,6 +1864,7 @@ function afterMove() {
   if (o) {
     ver('elacildi');
     if (o.type === 'per' && o.val >= 150) ver('buyuk');
+    if (!M.cfg.esli && M.cfg.katlamali && h.openings.length === 4 && h.openings[3].p === 0) ver('ayakta');
     if (o.type === 'cift' && !h.oc) { h.oc = true; if (cz) S.ciftAc++; }
   }
   if (h.phase === 'over' && !h.counted) {
@@ -1758,16 +1875,19 @@ function afterMove() {
       const c = M.cfg;
       if (c.esli && c.katlamali && c.eseKatlama) S.dostEl++;
       if (c.esli && M.names[2] === 'Metin') S.metinEl++;
+      if (c.esli && M.names[2] === 'Doğuş') S.dogusEl++;
+      if (MESLEK.includes(M.names[0]) && !D.meslek.includes(M.names[0])) D.meslek.push(M.names[0]);
+      if (h.opened[0] === 'cift') ver('kavrulmus');
       if (M.names.includes('Metin')) ver('aynali');
     }
     if (good) { ver('ilkkan'); if ((h.said || []).length >= 5) ver('kasparov'); }
-    if (w === 0) { if (r.cift) ver('kavrulmus'); if (r.okey) ver('okeycak'); if (r.elden) ver('masal'); }
+    if (w === 0) { if (r.okey) ver('okeycak'); if (r.elden) ver('masal'); }
     if (M.over) {
       const won = E.humanWon(M); S[won ? 'macK' : 'macY']++;
       ver('hosgeldin');
       if (won) {
         ver('abi'); if (cz) { S.basMac++; if (M.cfg.esli) S.esliK++; }
-        if (!M.cz) ver('temiz'); if (!M.cfg.yardimli) ver('tekbasina');
+        if (!M.cz) ver('temiz'); if (!M.cfg.yardimli) ver('tekbasina'); if (M.cfg.esli && M.cfg.eller === 3) ver('ucu');
       }
     }
   }
