@@ -164,6 +164,7 @@ th .av{width:22px;height:22px;vertical-align:middle;margin-right:5px}.btn.red:di
 .bild{position:absolute;top:-11px;right:-10px;min-width:25px;height:25px;padding:0 6px;border-radius:13px;background:#e0261b;color:#fff;border:2.500px solid var(--k);font-size:13.500px;font-weight:900;line-height:20px;text-align:center;letter-spacing:0;z-index:2;animation:bild .9s ease-in-out infinite alternate}
 @keyframes bild{to{transform:scale(1.13)}}.items{padding-top:4px}
 .ach small{display:block;font-size:11px;color:#e6c98f;margin-top:2px}
+#tiles .tile.kap .f::before{content:"★";position:absolute;left:calc(var(--tw)*.02);top:calc(var(--tw)*-.04);font-size:calc(var(--tw)*.36);line-height:1;color:#ffc31f;-webkit-text-stroke:calc(var(--tw)*.035) var(--k);text-shadow:none;z-index:2}
 </style>
 </head>
 <body>
@@ -262,6 +263,16 @@ const E = (() => {
     if (!f) return 'R';
     if (f.n !== m.n) return null;
     return m.tiles.some(t => { const g = face(ok, t); return g && g.c === f.c; }) ? null : 'R';
+  }
+  // yerdeki okeyin yerine konabilir mi: okeyin perdeki sırası ya da -1
+  // seri: tam o sıradaki taş. grup: ancak 4'lüyse (3'lüde renk belli değildir, önce bir renk işlenir). çift: yanındakinin eşi
+  function canSwap(ok, m, id) {
+    const f = face(ok, id), w = m.tiles.findIndex(t => isWild(ok, t));
+    if (!f || w < 0) return -1;
+    if (m.type === 'run') { const i = f.n - m.s; return f.c === m.c && i >= 0 && i < m.tiles.length && isWild(ok, m.tiles[i]) ? i : -1; }
+    if (m.type === 'set') return m.tiles.length === 4 && f.n === m.n && !m.tiles.some(t => { const g = face(ok, t); return g && g.c === f.c; }) ? w : -1;
+    const o = m.tiles[1 - w], g = face(ok, o);
+    return g && o !== ok.g && g.c === f.c && g.n === f.n ? w : -1;
   }
   function addTo(m, id, side) {
     if (side === 'L') { m.tiles.unshift(id); m.s--; } else m.tiles.push(id);
@@ -448,6 +459,22 @@ const E = (() => {
     for (const g of groups) { const x = type === 'cift' ? asPair(h.ok, g) : asPer(h.ok, g); if (!x) return null; x.p = p; out.push(x); }
     return out;
   }
+  // yerdeki her okeyi kimin koyduğu
+  const putBy = (h, ids, p) => ids.forEach(t => { if (isWild(h.ok, t)) (h.okBy = h.okBy || {})[t] = p; });
+  // gerçek taşı koy, okeyi eline al. Okeyi koyana (rakipse) 100 ceza
+  function takeOkey(m, id, mi) {
+    const h = m.h, p = h.turn, x = h.melds[mi];
+    if (h.phase !== 'play') return { err: 'phase' };
+    if (!h.opened[p]) return { err: 'closed' };
+    const i = x && h.hands[p].includes(id) ? canSwap(h.ok, x, id) : -1;
+    if (i < 0) return { err: 'fit' };
+    const w = x.tiles[i], by = h.okBy && h.okBy[w] !== undefined ? h.okBy[w] : x.p;
+    x.tiles[i] = id; take(h.hands[p], id); h.hands[p].push(w);
+    if (h.okBy) delete h.okBy[w];
+    const pens = [];
+    if (m.cfg.islek && by !== p && by !== partner(m, p)) { pens.push(pen(h, by, 'okeykap', 100, w)); h.pens[by][h.pens[by].length - 1].by = p; }
+    return { ok: true, okey: w, pens, pen: useSide(m, [id]) };
+  }
   function commit(m, p, ms, type) {
     const h = m.h, ids = ms.flatMap(x => x.tiles);
     if (!h.opened[p]) {
@@ -456,6 +483,7 @@ const E = (() => {
     }
     if (h.fresh === p) h.openings.find(o => o.p === p).val += ms.reduce((a, x) => a + (type === 'cift' ? 1 : x.val), 0); // eklenen çiftin sayısı yoktur
     h.melds.push(...ms);
+    putBy(h, ids, p);
     return useSide(m, ids);
   }
   // perleri/çiftleri yere aç
@@ -507,10 +535,11 @@ const E = (() => {
     if (h.hands[p].length < 2) return { err: 'last' };
     const side = h.melds[mi] && canAdd(h.ok, h.melds[mi], id, prefer);
     if (!side || !h.hands[p].includes(id)) return { err: 'fit' };
-    take(h.hands[p], id); addTo(h.melds[mi], id, side);
+    take(h.hands[p], id); addTo(h.melds[mi], id, side); putBy(h, [id], p);
     return { ok: true, pen: useSide(m, [id]) };
   }
-  const isIslek = (h, id) => !isWild(h.ok, id) && h.melds.some(x => canAdd(h.ok, x, id));
+  const isIslek = (h, id) => !isWild(h.ok, id) && h.melds.some(x => canAdd(h.ok, x, id) || canSwap(h.ok, x, id) >= 0);
+  const swapAt = (h, id) => h.melds.findIndex(x => canSwap(h.ok, x, id) >= 0);
 
   // kalan taşların hepsi per ise son taşı atıp bitir
   function canFinish(m, groups, id) {
@@ -738,12 +767,16 @@ const E = (() => {
       if (d !== undefined && !h.noSide) {
         const ids = [...h.hands[p], d];
         const pl = h.opened[p] ? planOpened(m, p, ids, d) : decideOpen(m, p, ids, d);
-        if (uses(pl, d)) return { act: 'side', p, ...takeSide(m) };
+        if (uses(pl, d) || (h.opened[p] && swapAt(h, d) >= 0)) return { act: 'side', p, ...takeSide(m) };
       }
       if (!h.stock.length) { voidHand(m); return { act: 'void', p, ok: true }; }
       return { act: 'draw', p, ...drawStock(m) };
     }
     const ids = h.hands[p], must = sideOpen(h);
+    if (h.opened[p]) { // yerdeki okeyi al
+      const id = (must >= 0 ? [must, ...ids] : ids).find(t => swapAt(h, t) >= 0);
+      if (id !== undefined) { const mi = swapAt(h, id); return { act: 'okey', p, id, mi, ...takeOkey(m, id, mi) }; }
+    }
     if (!h.opened[p]) {
       const o = decideOpen(m, p, ids, must);
       if (o && o.finish !== undefined) { const r = finish(m, o.groups, o.finish); if (r.ok) return { act: 'discard', p, id: o.finish, ...r }; }
@@ -870,7 +903,7 @@ const E = (() => {
     return false;
   }
 
-  return { NAMES, raw, face, isWild, tileVal, asRun, asSet, asPair, asPer, canAdd, solve, findPairs, newMatch, deal, bar, drawStock, takeSide,
+  return { NAMES, raw, face, isWild, tileVal, asRun, asSet, asPair, asPer, canAdd, canSwap, takeOkey, swapAt, solve, findPairs, newMatch, deal, bar, drawStock, takeSide,
     returnSide, sideOpen, lay, pairOwners, pend, unpend, layOff, isIslek, canFinish, finish, discard, voidHand, nextHand, total, handWinners, ranking, humanWon, partner,
     botStep, check, RW, rackGroups, syncRack, placeOnRack, bestPers, arrange };
 })();
@@ -1256,7 +1289,7 @@ ${s}::before,${s}::after,${g}::before,${g}::after{background:linear-gradient(tra
   return { TILES, RACKS, css };
 })();
 
-const VERSION = '1.13.0';
+const VERSION = '1.14.0';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -1343,6 +1376,7 @@ const Snd = (() => {
     discard: () => { hit(0, 0.11, 0.28, 1100, 0.7); clack(0.09, 0.8, 0.95); },
     meld: () => [523, 659, 784].forEach((f, i) => { clack(i * 0.075, 1 + i * 0.07, 0.5); tone(f, i * 0.075, 0.28, 0.2, 'sine'); }),
     off: () => { clack(0, 1.1, 0.6); tone(784, 0.03, 0.2, 0.16); },
+    okey: () => { clack(0, 1, 0.7); [880, 1175, 1568].forEach((f, i) => tone(f, 0.05 + i * 0.07, 0.26, 0.2, 'triangle')); },
     sort: () => { for (let i = 0; i < 6; i++) clack(i * 0.038, 0.9 + Math.random() * 0.35, 0.3); },
     deal: () => { for (let i = 0; i < 12; i++) clack(i * 0.055, 0.8 + Math.random() * 0.4, 0.35); },
     pen: () => { tone(300, 0, 0.18, 0.35, 'triangle', 220); tone(210, 0.16, 0.3, 0.35, 'triangle', 140); },
@@ -1728,7 +1762,7 @@ function render() {
   h.piles.forEach((l, p) => l.forEach((i, k) => pose(i, G.pile[p][0] + (l.length - 1 - k ? -2 : 0), G.pile[p][1] + (l.length - 1 - k ? 2 : 0), G.pw, k >= l.length - 2 ? 1 : 0, k + 2)));
   LM = layoutMelds();
   LM.list.forEach(m => m.t.forEach((i, k) => pose(i, m.x + k * m.s, m.y, m.s, 1, 6)));
-  els.forEach((e, i) => { e.classList.toggle('holo', M.cfg.yardimli && (h.opened[0] || M.cfg.islek) && h.hands[0].includes(i) && E.isIslek(h, i)); e.classList.toggle('gos', i === h.ok.g && h.hands[0].includes(i)); e.classList.toggle('sel', sel.includes(i)); });
+  els.forEach((e, i) => { e.classList.toggle('holo', M.cfg.yardimli && (h.opened[0] || M.cfg.islek) && h.hands[0].includes(i) && E.isIslek(h, i)); e.classList.toggle('kap', M.cfg.yardimli && !!h.opened[0] && h.hands[0].includes(i) && E.swapAt(h, i) >= 0); e.classList.toggle('gos', i === h.ok.g && h.hands[0].includes(i)); e.classList.toggle('sel', sel.includes(i)); });
   hud();
 }
 function hud() {
@@ -1802,9 +1836,10 @@ function toast(t, ms = 2200) { const e = $('#toast'); e.textContent = t; e.class
 function pop(p, text, good) {
   const e = document.createElement('div'); e.className = 'pop' + (good ? ' good' : ''); e.textContent = text;
   const [x, y] = seatPt(p); e.style.left = Math.max(ins[3] + 90, Math.min(W - ins[1] - 90, x)) + 'px'; e.style.top = Math.max(20, y - (p ? 0 : 60)) + 'px';
-  $('#game').appendChild(e); setTimeout(() => e.remove(), 2200);
+  $('#game').appendChild(e); const hw = e.offsetWidth / 2 + 8; e.style.left = Math.max(ins[3] + hw, Math.min(W - ins[1] - hw, x)) + 'px'; // ekrandan taşmasın
+  setTimeout(() => e.remove(), 2200);
 }
-const PEN = { okey: 'okey attı', islek: 'işlek attı', onkat: 'attığı kullanıldı', acamadi: 'açamadı' };
+const PEN = { okey: 'okey attı', islek: 'işlek attı', onkat: 'attığı kullanıldı', okeykap: 'okeyi kaptırdı', acamadi: 'açamadı' };
 function showPens(r) { const l = [...(r.pens || []), r.pen, r.pen2].filter(Boolean); l.forEach((x, i) => setTimeout(() => { pop(x.p, `+${x.amt} ceza · ${PEN[x.kind]}`); Snd.play('pen'); }, 250 + i * 500)); }
 function openPop(p) { const o = M.h.openings.find(x => x.p === p); pop(p, o.type === 'cift' ? `${o.val} çiftle açtı!` : `${o.val} ile açtı!`, true); }
 
@@ -1844,8 +1879,9 @@ function loop() {
     if (drag && drag.moved) return void (botT = setTimeout(loop, 200));
     const p = M.h.turn, r = E.botStep(M);
     afterMove(); save(); render();
-    Snd.play({ draw: 'draw', side: 'draw', lay: 'meld', off: 'off', discard: 'discard' }[r.act] || 'place');
+    Snd.play({ draw: 'draw', side: 'draw', lay: 'meld', off: 'off', okey: 'okey', discard: 'discard' }[r.act] || 'place');
     if (r.act === 'lay' && r.first) openPop(p);
+    if (r.act === 'okey') pop(p, 'Okeyi aldı!', true);
     showPens(r);
     if (M.h.turn === 0 && M.h.phase === 'draw') setTimeout(() => Snd.play('turn'), 260);
     loop();
@@ -1855,11 +1891,11 @@ function loop() {
 function afterMove() {
   const h = M.h, S = D.stats, cz = M.cfg.islek, ver = id => { if (cz) award(id); }; E.syncRack(M); // cezasız maçta başarım yok
   if (M.cz === undefined) M.cz = M.history.reduce((a, r) => a + (r.pens[0] ? 1 : 0), 0); // maçta yenen ceza sayısı
-  const [a, b] = h.yd || [0, 0];
-  h.pens[0].slice(a).forEach(x => { M.cz++; if (x.kind !== 'acamadi') { S.yenen += x.amt; if (cz) S.basYenen += x.amt; } });
-  // solumdakinin 10 kat cezasını yalnızca ben yazdırabilirim
-  h.pens[3].slice(b).forEach(x => { if (x.kind === 'onkat') S.yedirilen += x.amt; });
-  h.yd = [h.pens[0].length, h.pens[3].length];
+  let yd = h.yd || [0, 0, 0, 0]; if (yd.length === 2) yd = [yd[0], h.pens[1].length, h.pens[2].length, yd[1]];
+  h.pens[0].slice(yd[0]).forEach(x => { M.cz++; if (x.kind !== 'acamadi') { S.yenen += x.amt; if (cz) S.basYenen += x.amt; } });
+  // solumdakinin 10 kat cezasını yalnızca ben yazdırabilirim; okey cezasında alan kişi yazılıdır
+  [1, 2, 3].forEach(p => h.pens[p].slice(yd[p]).forEach(x => { if ((p === 3 && x.kind === 'onkat') || (x.kind === 'okeykap' && x.by === 0)) S.yedirilen += x.amt; }));
+  h.yd = h.pens.map(l => l.length);
   const o = h.openings.find(x => x.p === 0);
   if (o) {
     ver('elacildi');
@@ -1935,12 +1971,22 @@ function doTable(ids, x, y) {
     return openAll(ids);
   }
   const id = ids[0];
+  // okeyli perin tam üstüne bırakılan uygun taş okeyi alır
+  const over = LM.list.find(m => m.pend === undefined && inBox(x, y, m.x, m.y, m.w, m.h, 4));
+  if (h.opened[0] && over && E.canSwap(h.ok, h.melds[over.i], id) >= 0) return doOkey(id, over.i);
   if (tryFinish(id)) return;
   if (!h.opened[0]) { toast(E.isIslek(h, id) ? 'Bu taş işlek ama işlemek için önce elini açmalısın.' : ERR.closed); Snd.play('no'); return render(); }
-  const near = LM.list.filter(m => m.pend === undefined && E.canAdd(h.ok, h.melds[m.i], id)).map(m => ({ m, d: Math.hypot(Math.max(m.x - x, 0, x - m.x - m.w), Math.max(m.y - y, 0, y - m.y - m.h)) })).sort((a, b) => a.d - b.d)[0];
+  const near = LM.list.filter(m => m.pend === undefined && (E.canAdd(h.ok, h.melds[m.i], id) || E.canSwap(h.ok, h.melds[m.i], id) >= 0)).map(m => ({ m, d: Math.hypot(Math.max(m.x - x, 0, x - m.x - m.w), Math.max(m.y - y, 0, y - m.y - m.h)) })).sort((a, b) => a.d - b.d)[0];
   // okeyi yanlış pere işlememek için üstüne bırakılması istenir
   if (!near || (E.isWild(h.ok, id) && near.d > 14)) { toast(near ? 'Okeyi işlemek istediğin perin üstüne bırak.' : ERR.fit); Snd.play('no'); return render(); }
+  if (E.canSwap(h.ok, h.melds[near.m.i], id) >= 0) return doOkey(id, near.m.i);
   done(E.layOff(M, id, near.m.i, x < near.m.x + near.m.w / 2 ? 'L' : 'R'), 'off');
+}
+// taşı koy, okeyi taşın ıstakadaki yerine al
+function doOkey(id, mi) {
+  const slot = M.rack.indexOf(id), r = E.takeOkey(M, id, mi);
+  if (r.ok) { M.rack[slot] = r.okey; pop(0, 'Okeyi aldın!', true); }
+  done(r, 'okey');
 }
 // yardımlı: tek dokunuşla aç
 function openAll(from) {
@@ -2096,6 +2142,7 @@ function rules() {
   <h4>Sıran gelince</h4>Ortadan çek ya da yandakinin attığını al. Yandan aldığını hemen kullanmalısın. Sonra bir taş at.
   <h4>Çift ekleme</h4>Elini neyle açmış olursan ol, çift açmış birinin alanına çift koyabilirsin.
   <h4>Taş taşıma</h4>Perin en solundaki taş tek gelir, diğerlerini tutarsan per birlikte gelir. Taşa dokunup sonra hedefe dokunabilirsin.
+  <h4>Yerden okey alma</h4>Elini açtıysan, yerdeki okeyin yerini tuttuğu gerçek taşı perin üstüne bırakıp okeyi alırsın. Çiftte okeyin yanındaki taşın eşi gerekir. Üçlü grupta iki renk eksik olduğu için önce birini işler, sonra diğeriyle okeyi alırsın. Okeyi alınan rakip 100 ceza yer. Yardımlıda okeyi alabilen taşta yıldız çıkar.
   <h4>Bitme</h4>Kalan taşların hepsi per ise son taşı masaya veya yana at. Biten 100, çiftten veya okey atarak biten 200, ikisi birden 400 siler. Kimse açmamışken elini tek seferde açıp bitirmek kafa atmaktır: 200 siler, rakipler 400 yer.
   <h4>Okey</h4>Okey her yerde ters taş olarak durur. Yardımlı modda elindeki işlek taşlar renkli parlar.
   <h4>Taş biterse</h4>Ortadaki taş biterse herkes elinde kalanı yazar, o elde en az ceza alan eli kazanır.
