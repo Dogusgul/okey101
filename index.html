@@ -176,6 +176,9 @@ th .av{width:22px;height:22px;vertical-align:middle;margin-right:5px}.btn.red:di
 .soz{width:32px;height:32px;padding:3px;border-radius:50%;background:var(--gold);border:3px solid var(--k);flex:none}.soz svg{display:block;width:100%;height:100%}
 #sozler{position:absolute;z-index:955;display:grid;grid-template-columns:auto auto;gap:6px;background:var(--wood);border:3px solid var(--k);border-radius:16px;padding:8px}#sozler[hidden]{display:none}#sozler button{background:var(--cream);color:var(--k);border:2.500px solid var(--k);border-radius:11px;padding:6px 14px;font-weight:800;font-size:14px;text-align:left}
 .laf.ben::before{left:16px;top:auto;bottom:-9px;border-width:0 3px 3px 0}
+.hediye{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 4px;padding:10px 16px;background:rgba(0,0,0,.22);border-radius:14px;width:fit-content;font-weight:700}
+.kod.uzun{gap:5px}.kod.uzun i{width:36px;height:42px;line-height:36px;font-size:22px;text-align:center}.kod.uzun u{width:10px}.kodnot{height:18px;font-size:13px;text-align:center;color:#ffb9a3;margin-bottom:6px}.tus.sekiz{grid-template-columns:repeat(8,1fr)}
+.ach.pas{border:2px dashed #7fc4e8}.ach.pas b i{font-style:normal;font-size:10.500px;background:#7fc4e8;color:var(--k);border-radius:7px;padding:1px 6px;margin-left:6px;vertical-align:1px}.hd small{font-size:14px;color:#7fc4e8;margin-left:6px}
 </style>
 </head>
 <body>
@@ -1308,6 +1311,34 @@ ${s}::before,${s}::after,${g}::before,${g}::after{background:linear-gradient(tra
   return { TILES, RACKS, css };
 })();
 
+// kodun özeti: oyun dosyasına bakan biri kodları göremesin
+function kodOzet(s) {
+  let a = 0xdeadbeef, b = 0x41c6ce57;
+  for (let r = 0; r < 20000; r++) for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i) + r; a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); a ^= b >>> 15; b ^= a >>> 13; }
+  return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+}
+
+// hediye kodlarının özetleri; kod-uret.js üretir, elle değiştirme
+const KODLAR = {
+ "1ge7vs63tbqfp": "hepsi",
+ "1hfn0331uo2glh": "tile:siyah",
+ "2ef7hy1ft0k9s": "tile:kamu",
+ "1sop6xj1jv4382": "tile:ejder",
+ "1ktggnf4p3777": "tile:neon",
+ "1h8vecc16et083": "tile:okyanus",
+ "bkdwi8nd3ae4": "tile:yilan",
+ "k7jqskwz4c0": "tile:retro",
+ "g7h4ut1mfj1fx": "tile:cini",
+ "d0ej1h1eqf5xw": "rack:metal",
+ "xyglci1n0x4s2": "rack:kamui",
+ "cfiqz01gjvrf3": "rack:koi",
+ "h4ewyj1m7o7da": "rack:synth",
+ "13bi8ka1xtai8c": "rack:osmanli",
+ "86p1s1192hcr": "rack:istanbul",
+ "1f71tcn1p8wo30": "rack:uzay",
+ "cvsh3wlu7yt2": "rack:kurye"
+};
+
 // ==== online: oda, lobi, eşitleme. Oyunun tamamı odada durur, sırası gelen hamleyi yazar.
 // Koltuklar odada 0-3 sabittir; her telefon kendini altta görecek şekilde döndürür.
 const ON = (() => {
@@ -1557,7 +1588,7 @@ const ON = (() => {
   return { door, talk, join: c => join(c), push, loop: loopOn, next, leave, backToLobby, isHost, resume, HARF, offline: p => !!(M && M.on && room) && human((p + me) % 4) && !online((p + me) % 4), isBot: p => !!(M && M.on && room) && !human((p + me) % 4), get code() { return code; } };
 })();
 
-const VERSION = '1.16.0';
+const VERSION = '1.17.0';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -1567,7 +1598,7 @@ const Store = (() => {
   const def = () => ({
     v: 1, seq: 0, match: null, sound: 2, main: null, look: { tile: 'beyaz', rack: 'ahsap' }, picks: null,
     cfg: { esli: false, katlamali: false, eseKatlama: false, eller: 5, islek: true, yardimli: true },
-    stats: { elK: 0, elY: 0, macK: 0, macY: 0, yenen: 0, yedirilen: 0, ciftAc: 0, esliK: 0, dostEl: 0, metinEl: 0, dogusEl: 0, basMac: 0, basYenen: 0 }, ach: {}, meslek: [], own: [], used: {}, // own: kazanılan ürünler (kazanma sırasıyla), used: en az bir kez seçilenler
+    stats: { elK: 0, elY: 0, macK: 0, macY: 0, yenen: 0, yedirilen: 0, ciftAc: 0, esliK: 0, dostEl: 0, metinEl: 0, dogusEl: 0, basMac: 0, basYenen: 0 }, ach: {}, pas: {}, meslek: [], own: [], used: {}, // own: kazanılan ürünler (kazanma sırasıyla), used: en az bir kez seçilenler
   });
   const sum = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) | 0; return h; };
   // oyun iki yerde açıksa yalnızca en son açılan kaydeder, eski sekme yeni kaydı ezemez
@@ -1805,7 +1836,7 @@ ITEMS.rack.forEach(r => { r.show = () => `<div class="rackbox ${r.cls}"></div>`;
 document.head.appendChild(document.createElement('style')).textContent =
   DESIGNS.css(DESIGNS.TILES.filter(t => ITEMS.tile.some(i => i.id === t.id)), DESIGNS.RACKS.filter(t => ITEMS.rack.some(i => i.id === t.id)));
 const LOOKS = [...ITEMS.tile, ...ITEMS.rack].map(i => i.cls).filter(c => c && c !== 'ahsap');
-const unlocked = it => it.need.every(a => D.ach[a]);
+const unlocked = it => it.need.every(a => D.ach[a] || D.pas[a]); // pas: hediye koduyla geçilen başarım
 const keyOf = (k, it) => k + ':' + it.id;
 function syncOwn() { for (const k of ['tile', 'rack']) for (const it of ITEMS[k]) if (it.need.length && unlocked(it) && !D.own.includes(keyOf(k, it))) D.own.push(keyOf(k, it)); }
 const fresh = k => D.own.filter(o => o.startsWith(k + ':') && !D.used[o]).length; // kazanılıp hiç kullanılmayan
@@ -1826,7 +1857,8 @@ function collection() {
   };
   screen('coll', `<div class="screen"><div class="panel" style="width:760px">${head('Koleksiyon')}<div class="bd">
   <div class="tabs"><button class="btn ${collTab === 'tile' ? 'pri' : ''}" data-a="t" data-v="tile">Taşlar${dot(fresh('tile'))}</button><button class="btn ${collTab === 'rack' ? 'pri' : ''}" data-a="t" data-v="rack">Istakalar${dot(fresh('rack'))}</button></div>
-  <div class="items">${sorted(collTab).map(card).join('')}</div></div></div></div>`, {
+  <div class="items">${sorted(collTab).map(card).join('')}</div><div class="hediye"><span>Hediye kodun mu var?</span><button class="btn pri sm" data-a="kod">Kod gir</button></div></div></div></div>`, {
+    kod: () => kodGir(''),
     back: () => { look(); home(); }, t: v => { collTab = v; $('#screen').dataset.n = ''; collection(); },
     l: v => {
       const it = ITEMS[collTab].find(x => x.id === v);
@@ -1834,6 +1866,27 @@ function collection() {
       D.look[collTab] = v; D.used[keyOf(collTab, it)] = 1; save(); collection();
     },
   });
+}
+// ---- hediye kodu
+function kodGir(s, not = '') {
+  over(`<div class="panel kodp"><div class="hd"><span>Hediye kodu</span></div><div class="bd"><div class="kod uzun">${[0, 1, 2, 3, 4, 5, 6, 7].map(i => `<i>${s[i] || ''}</i>${i === 3 ? '<u></u>' : ''}`).join('')}</div>
+  <div class="kodnot">${not}</div><div class="tus sekiz">${[...ON.HARF].map(c => `<button data-a="h" data-v="${c}">${c}</button>`).join('')}</div></div>
+  <div class="ft"><button class="btn" data-a="c">Vazgeç</button><button class="btn" data-a="y">Yapıştır</button><button class="btn" data-a="s" ${s ? '' : 'disabled'}>Sil</button></div></div>`, {
+    c: closeOver, s: () => kodGir(s.slice(0, -1)),
+    h: c => { if (s.length < 8) s += c; kodGir(s); if (s.length === 8) setTimeout(() => $('#over .kodp') && kodDene(s), 60); },
+    y: async () => {
+      try { const m = /(?:^|[^A-Z])([A-Z]{4})[- ]?([A-Z]{4})(?![A-Z])/.exec((await navigator.clipboard.readText()).toUpperCase()); if (!m) return kodGir(s, 'Kopyaladığın yazıda kod yok.'); kodGir(m[1] + m[2]); kodDene(m[1] + m[2]); } catch (e) { kodGir(s, 'Yapıştırılamadı, harflere basarak gir.'); }
+    },
+  });
+}
+function kodDene(s) {
+  const k = KODLAR[kodOzet(s)];
+  if (!k) { Snd.play('no'); return kodGir('', 'Bu kod geçerli değil.'); }
+  const l = ['tile', 'rack'].flatMap(q => ITEMS[q].filter(it => it.need.length && (k === 'hepsi' || k === keyOf(q, it)) && !unlocked(it)).map(it => [q, it]));
+  if (!l.length) return kodGir('', k === 'hepsi' ? 'Bütün ürünler sende zaten açık.' : 'Bu ürün sende zaten açık.');
+  l.forEach(([, it]) => it.need.forEach(a => { if (!D.ach[a]) D.pas[a] = 1; })); syncOwn(); save();
+  if (l.length === 1) collTab = l[0][0]; $('#screen').dataset.n = ''; collection();
+  achQ.push({ t: 'Hediye açıldı', n: l.length > 1 ? l.length + ' ürün birden' : l[0][1].name + (l[0][0] === 'tile' ? ' taşlar' : ' ıstaka') }); if (!achT) achShow();
 }
 function stats() {
   const s = D.stats, b = (v, t, c = '') => `<div class="stat ${c}"><b>${v}</b>${t}</div>`;
@@ -1895,10 +1948,10 @@ const REWARD = k => Object.values(ITEMS).flat().filter(it => it.need.includes(k)
 let achQ = [], achT = 0;
 function award(id, quiet) {
   if (D.ach[id]) return;
-  D.ach[id] = 1; syncOwn();
+  const once = REWARD(id).filter(unlocked); D.ach[id] = 1; delete D.pas[id]; syncOwn();
   if (quiet) return;
   achQ.push({ t: 'Başarım açıldı', n: ACH.find(a => a.id === id).name });
-  REWARD(id).filter(unlocked).forEach(it => achQ.push({ t: 'Koleksiyona eklendi', n: it.name + (ITEMS.tile.includes(it) ? ' taşlar' : ' ıstaka') }));
+  REWARD(id).filter(it => unlocked(it) && !once.includes(it)).forEach(it => achQ.push({ t: 'Koleksiyona eklendi', n: it.name + (ITEMS.tile.includes(it) ? ' taşlar' : ' ıstaka') }));
   if (!achT) achT = setTimeout(achShow, 700);
 }
 function achShow() {
@@ -1910,12 +1963,12 @@ function achShow() {
 }
 const reach = quiet => ACH.forEach(a => { if (a.say) { const [v, m] = a.say(); if (v >= m) award(a.id, quiet); } });
 function achievements() {
-  const n = ACH.filter(a => D.ach[a.id]).length;
+  const n = ACH.filter(a => D.ach[a.id]).length, np = ACH.filter(a => !D.ach[a.id] && D.pas[a.id]).length;
   const card = a => {
-    const ok = !!D.ach[a.id], r = REWARD(a.id), [v, m] = a.say ? a.say() : [0, 0];
-    return `<div class="ach ${ok ? 'ok' : ''}">${ART.medal(ok)}<div><b>${a.name}</b>${a.text}${a.say && !ok ? `<div class="bar"><i style="width:${Math.min(100, v / m * 100)}%"></i><span>${v}/${m}</span></div>` : ''}${a.ek && !ok ? `<small>${a.ek()}</small>` : ''}${r.length ? `<em>Ödül: ${r.map(x => x.name + (ITEMS.tile.includes(x) ? ' taşlar' : ' ıstaka')).join(', ')}</em>` : ''}</div></div>`;
+    const ok = !!D.ach[a.id], pas = !ok && !!D.pas[a.id], r = REWARD(a.id), [v, m] = a.say ? a.say() : [0, 0];
+    return `<div class="ach ${ok ? 'ok' : pas ? 'pas' : ''}">${ART.medal(ok)}<div><b>${a.name}${pas ? '<i>PAS</i>' : ''}</b>${a.text}${a.say && !ok ? `<div class="bar"><i style="width:${Math.min(100, v / m * 100)}%"></i><span>${v}/${m}</span></div>` : ''}${a.ek && !ok ? `<small>${a.ek()}</small>` : ''}${r.length ? `<em>${pas ? 'Hediye koduyla açıldı' : 'Ödül'}: ${r.map(x => x.name + (ITEMS.tile.includes(x) ? ' taşlar' : ' ıstaka')).join(', ')}</em>` : ''}</div></div>`;
   };
-  screen('ach', `<div class="screen"><div class="panel" style="width:740px">${head(`Başarımlar ${n}/${ACH.length}`)}<div class="bd">
+  screen('ach', `<div class="screen"><div class="panel" style="width:740px">${head(`Başarımlar ${n}/${ACH.length}${np ? ` <small>+${np} pas</small>` : ''}`)}<div class="bd">
   ${[...new Set(ACH.map(a => a.g))].map(g => `<h3>${g}</h3><div class="achs">${ACH.filter(a => a.g === g).map(card).join('')}</div>`).join('')}</div></div></div>`, { back: home });
 }
 
