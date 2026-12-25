@@ -148,6 +148,9 @@ td .av{width:26px;height:26px;vertical-align:middle;margin-right:7px}tr.w td{bac
 th .av{width:22px;height:22px;vertical-align:middle;margin-right:5px}.btn.red:disabled{background:#8d6a62;color:#e2cfc6}
 .sifir{display:flex;justify-content:center;padding:14px 0 5px}
 .gold{color:var(--gold)}.note{font-size:12.500px;font-weight:500;color:#d9c7a5;margin-top:10px;text-align:center}
+.home .low{position:relative}
+.btn.yeni{animation:yeni 1s ease-in-out infinite alternate}@keyframes yeni{from{background:var(--cream);box-shadow:0 2px 0 #1d130c,0 0 0 0 rgba(255,208,92,0)}to{background:#ffc53d;box-shadow:0 2px 0 #1d130c,0 0 12px 5px rgba(255,208,92,.85)}}
+.etiket{position:absolute;left:calc(100% - 8px);top:50%;transform:translateY(-62%) rotate(-9deg);background:var(--red);color:#fff;border:2.500px solid var(--k);border-radius:9px;padding:3px 11px;font-weight:900;font-size:13.500px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.4);pointer-events:none}
 </style>
 </head>
 <body>
@@ -1113,7 +1116,7 @@ ${s}::before,${s}::after,${g}::before,${g}::after{background:linear-gradient(tra
   return { TILES, RACKS, css };
 })();
 
-const VERSION = '1.8.0';
+const VERSION = '1.8.1';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -1253,7 +1256,7 @@ function home() {
   screen('home', `<div class="screen home">${ART.logo()}
   <div class="col"><button class="btn pri" data-a="play">Oyna</button><div class="row"><button class="btn" data-a="coll">Koleksiyon</button><button class="btn" data-a="ach">Başarımlar</button><button class="btn" data-a="stats">İstatistikler</button><button class="btn" data-a="pref">Ayarlar</button></div></div>
   ${isIOS && !standalone() ? '<div class="tip">Safari\'de <b>Paylaş</b> → <b>Ana Ekrana Ekle</b> de ve oyunu hep oradan aç.</div>' : ''}
-  <div class="low">Sürüm ${VERSION} <button class="btn sm" data-a="upd">${Upd.ready() ? 'Yeni sürümü yükle' : 'Güncellemeleri kontrol et'}</button></div></div>`,
+  <div class="low">Sürüm ${VERSION} <button class="btn sm ${Upd.ready() ? 'yeni' : ''}" data-a="upd">${Upd.ready() ? 'Yeni sürümü yükle' : 'Güncellemeleri kontrol et'}</button>${Upd.ready() ? '<span class="etiket">Güncelleme var!</span>' : ''}</div></div>`,
   { play: settings, coll: collection, ach: achievements, pref: prefs, stats, upd: Upd.check });
 }
 // genel ayarlar: ses ve ana karakter
@@ -1437,9 +1440,16 @@ const Upd = (() => {
       reg = r;
       r.addEventListener('updatefound', () => { const w = r.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed') refresh(); }); });
       refresh();
+      if (navigator.onLine && r.active) r.update().catch(() => {}); // açılışta hemen bak
     }).catch(() => {});
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (asked) location.reload(); });
   }
+  // uygulama arka plandan dönünce sessizce bak (en çok 10 dakikada bir), etiket kendiliğinden çıksın
+  let last = Date.now();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !reg || !navigator.onLine || Date.now() - last < 6e5) return;
+    last = Date.now(); reg.update().catch(() => {});
+  });
   const apply = () => { asked = true; reg.waiting.postMessage('yukle'); };
   async function check() {
     if (ready()) return apply();
