@@ -39,7 +39,7 @@ button{font:inherit;color:inherit;border:0;background:none;touch-action:manipula
 
 .home .logo{height:104px;filter:drop-shadow(0 5px 0 rgba(40,28,18,.35))}
 .home .logo text{font-family:ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif}
-.home .col{display:flex;flex-direction:column;gap:14px;align-items:center}.home .row{display:flex;gap:12px}.home .row .btn{min-width:132px;font-size:17px;padding:9px 12px}.home .col>.btn{width:300px;font-size:23px}.home .col .btn{padding:8px}
+.home .col{display:flex;flex-direction:column;gap:14px;align-items:center}.home .row{display:flex;gap:12px}.home .row .btn{min-width:132px;font-size:17px;padding:9px 12px}.home .iki .btn{min-width:190px;font-size:23px}.home .col .btn{padding:8px}
 .home .low{display:flex;align-items:center;gap:10px;font-size:12.500px;color:var(--cream);background:rgba(51,36,26,.82);border-radius:14px;padding:5px 6px 5px 12px}
 .home .low .btn{border-width:2px;box-shadow:0 2px 0 #1d130c}
 .home .tip{font-size:12.500px;background:var(--cream);border:2px solid var(--k);border-radius:12px;padding:4px 12px;text-align:center}
@@ -165,13 +165,21 @@ th .av{width:22px;height:22px;vertical-align:middle;margin-right:5px}.btn.red:di
 @keyframes bild{to{transform:scale(1.13)}}.items{padding-top:4px}
 .ach small{display:block;font-size:11px;color:#e6c98f;margin-top:2px}
 #tiles .tile.kap .f::before{content:"★";position:absolute;left:calc(var(--tw)*.02);top:calc(var(--tw)*-.04);font-size:calc(var(--tw)*.36);line-height:1;color:#ffc31f;-webkit-text-stroke:calc(var(--tw)*.035) var(--k);text-shadow:none;z-index:2}
+.onlb{background:#7fc4e8!important}
+.onl{display:grid;grid-template-columns:1fr 1.35fr;gap:18px}.onl>div{background:var(--wood);border-radius:16px;padding:12px;text-align:center}.onl p{font-size:13.500px;font-weight:500;margin:4px 0 14px}
+.kod{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}.kod i{width:42px;height:46px;border-radius:11px;background:#fff;color:var(--k);border:3px solid var(--k);font:900 25px/40px inherit;font-family:inherit;font-style:normal;font-weight:900;font-size:25px;line-height:40px}
+.tus{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.tus button{background:var(--cream);color:var(--k);border:2.500px solid var(--k);border-radius:10px;padding:6px 0;font-weight:900;font-size:16px}.tus .sil{grid-column:span 2;background:#e9b9a8}
+.kd{letter-spacing:.16em;color:var(--gold);font-size:23px;margin-left:4px}.slots button.slot{color:var(--cream);text-align:left}.slot.kop{opacity:.55}.char.dolu{opacity:.5}
+.bek{font-size:14px;color:var(--cream);padding:8px 4px}.seg button:disabled{cursor:default}
+#sure{position:absolute;z-index:21;min-width:29px;height:29px;padding:0 5px;border-radius:15px;background:var(--cream);color:var(--k);border:3px solid var(--k);font-weight:900;font-size:14px;line-height:23px;text-align:center;pointer-events:none}#sure.az{background:var(--red);color:#fff}
+#kopuk{position:absolute;left:50%;top:calc(6px + var(--st));transform:translateX(-50%);z-index:970;background:var(--red);color:#fff;border:3px solid var(--k);border-radius:13px;padding:5px 16px;font-weight:800;font-size:14px;white-space:nowrap}
 </style>
 </head>
 <body>
 <div id="app">
 <div id="probe"></div><div id="bg"></div>
-<div id="game" hidden><div id="under"></div><div id="tiles"></div><div id="strip"></div><div id="laf"></div><button class="mbtn" id="menuBtn" aria-label="Menü"><i></i></button></div>
-<div id="screen"></div><div id="over"></div><div id="ach"></div><div id="toast" role="status"></div>
+<div id="game" hidden><div id="under"></div><div id="tiles"></div><div id="strip"></div><div id="laf"></div><div id="sure" hidden></div><button class="mbtn" id="menuBtn" aria-label="Menü"><i></i></button></div>
+<div id="screen"></div><div id="over"></div><div id="kopuk" hidden>Bağlantı koptu, yeniden bağlanılıyor…</div><div id="ach"></div><div id="toast" role="status"></div>
 </div>
 <script>"use strict";
 // Okey 101 kural motoru. Ekrandan bağımsızdır, durum düz JSON'dur.
@@ -792,6 +800,13 @@ const E = (() => {
     return { act: 'discard', p, id, ...discard(m, id) };
   }
 
+  // sırası gelenin yerine turu sonuna kadar oynar (online'da süre dolunca)
+  function playOut(m) {
+    const h = m.h, p = h.turn; h.hands[p].push(...h.pending.flat()); h.pending = [];
+    let r; do r = botStep(m); while (r.ok && h.turn === p && h.phase !== 'over');
+    return r;
+  }
+
   // tutarlılık: 106 taş, tekrarsız
   function check(m) {
     const h = m.h, all = [h.ind, ...h.stock, ...h.hands.flat(), ...h.piles.flat(), ...h.melds.flatMap(x => x.tiles), ...h.pending.flat()];
@@ -905,7 +920,7 @@ const E = (() => {
 
   return { NAMES, raw, face, isWild, tileVal, asRun, asSet, asPair, asPer, canAdd, canSwap, takeOkey, swapAt, solve, findPairs, newMatch, deal, bar, drawStock, takeSide,
     returnSide, sideOpen, lay, pairOwners, pend, unpend, layOff, isIslek, canFinish, finish, discard, voidHand, nextHand, total, handWinners, ranking, humanWon, partner,
-    botStep, check, RW, rackGroups, syncRack, placeOnRack, bestPers, arrange };
+    botStep, playOut, check, RW, rackGroups, syncRack, placeOnRack, bestPers, arrange };
 })();
 
 // Çizimler: hepsi oyuna özel, koyu konturlu yumuşak SVG
@@ -1289,7 +1304,225 @@ ${s}::before,${s}::after,${g}::before,${g}::after{background:linear-gradient(tra
   return { TILES, RACKS, css };
 })();
 
-const VERSION = '1.14.0';
+// ==== online: oda, lobi, eşitleme. Oyunun tamamı odada durur, sırası gelen hamleyi yazar.
+// Koltuklar odada 0-3 sabittir; her telefon kendini altta görecek şekilde döndürür.
+const ON = (() => {
+  const HARF = 'ABCDEFHKLMNPRSTY', KOP = 8000;
+  let uid = '', code = '', room = null, me = -1, rev = 0, offs = [], chain = Promise.resolve(), timer = 0, tick = 0, linked = true, busy = false, typed = '';
+  const P = x => `rooms/${code}/${x}`, sk = i => 's' + i, seat = i => (room && room.seats && room.seats[sk(i)]) || null;
+  const human = i => { const s = seat(i); return !!(s && s.u); }, online = i => human(i) && !!(room.online && room.online[seat(i).u]);
+  const isHost = () => room && room.host === uid;
+  // döndürme: k koltuğu 0 olur
+  function view(m, k) {
+    m = JSON.parse(JSON.stringify(m)); const h = m.h, A = a => [0, 1, 2, 3].map(i => a[(i + k) % 4]), N = p => p < 0 ? p : (p - k + 4) % 4;
+    const res = r => { if (!r) return; r.winner = N(r.winner); for (const x of ['base', 'pens', 'delta']) r[x] = A(r[x]); };
+    m.names = A(m.names); m.scores = A(m.scores); m.dealer = N(m.dealer); m.history.forEach(res); res(h.result);
+    for (const x of ['hands', 'opened', 'piles', 'turns', 'pens']) h[x] = A(h[x]);
+    h.pens.forEach(l => l.forEach(x => { if (x.by !== undefined) x.by = N(x.by); }));
+    h.openings.forEach(x => { x.p = N(x.p); }); h.melds.forEach(x => { x.p = N(x.p); });
+    h.turn = N(h.turn); h.fresh = N(h.fresh); if (h.okBy) for (const t in h.okBy) h.okBy[t] = N(h.okBy[t]);
+    for (const x of ['yd', 'said', 'oc', 'counted']) delete h[x];
+    delete m.rack; delete m.on; delete m.cz;
+    return m;
+  }
+  const pack = () => JSON.stringify(view(M, (4 - me) % 4));
+  // odadan gelen metin ekrana basılır: beklenmeyen karakter ya da bozuk deste kabul edilmez
+  function unpack(s) {
+    if (typeof s !== 'string' || s.length > 60000 || /[<>&\\]/.test(s)) return null;
+    try { const m = JSON.parse(s); return m.names.every(n => E.NAMES.includes(n)) && [...m.scores, m.handNo, m.cfg.eller].every(Number.isFinite) && E.check(m) ? m : null; } catch (e) { return null; }
+  }
+  const cfgOf = c => { c = c || {}; return { esli: !!c.esli, katlamali: !!c.katlamali, eseKatlama: !!c.eseKatlama, eller: [1, 3, 5, 7, 11].includes(c.eller) ? c.eller : 5, islek: c.islek !== false, yardimli: c.yardimli !== false, sure: c.sure === 60 ? 60 : 30 }; };
+
+  async function load() {
+    if (window.FB) return;
+    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'net.js'; s.onload = ok; s.onerror = () => { s.remove(); no(Error('net')); }; document.head.appendChild(s); });
+  }
+  async function begin() {
+    if (!navigator.onLine) { toast('Online için internet gerekiyor.'); return false; }
+    try {
+      await load();
+      uid = await Promise.race([FB.start(), new Promise((_, no) => setTimeout(() => no(Error('sure')), 12000))]);
+      return true;
+    } catch (e) { toast('Sunucuya bağlanılamadı. Biraz sonra tekrar dene.', 3500); return false; }
+  }
+  const guard = f => async (...a) => { if (busy) return; busy = true; try { return await f(...a); } catch (e) { toast('Bağlantı sorunu oldu, tekrar dene.', 3000); } finally { busy = false; } };
+
+  // ---- giriş ekranı
+  function door() {
+    screen('online', `<div class="screen"><div class="panel" style="width:560px">${head('Online')}<div class="bd"><div class="onl">
+      <div><h3>Yeni masa</h3><p>Oda kur, kodu arkadaşlarına gönder. Boş yerlere bot oturur.</p><button class="btn pri" data-a="kur">Oda kur</button>${D.online ? '<button class="btn" data-a="don" style="margin-top:12px">Masana dön</button>' : ''}</div>
+      <div><h3>Odaya katıl</h3><div class="kod">${[0, 1, 2, 3].map(i => `<i>${typed[i] || ''}</i>`).join('')}</div>
+      <div class="tus">${[...HARF].map(c => `<button data-a="h" data-v="${c}">${c}</button>`).join('')}<button class="sil" data-a="sil">Sil</button></div></div>
+      </div></div></div></div>`, {
+      back: home, kur: create, don: () => resume(), sil: () => { typed = typed.slice(0, -1); door(); },
+      h: c => { if (typed.length > 3) typed = ''; typed += c; door(); if (typed.length === 4) join(typed); },
+    });
+  }
+  const create = guard(async () => {
+    toast('Oda kuruluyor…', 9000); if (!await begin()) return;
+    for (let t = 0; t < 6; t++) {
+      const c = [...crypto.getRandomValues(new Uint8Array(4))].map(x => HARF[x % 16]).join('');
+      const o = { host: uid, created: FB.TS, status: 'lobi', cfg: cfgOf({ ...D.cfg, sure: 30 }), members: { [uid]: true }, online: { [uid]: true }, seats: { s0: { u: uid, n: D.main || '' } } };
+      try { await FB.set('rooms/' + c, o); } catch (e) { continue; } // kod doluysa kural reddeder
+      toast('Oda hazır.', 900); return enter(c);
+    }
+    toast('Oda kurulamadı, tekrar dene.');
+  });
+  const join = guard(async c => {
+    toast('Odaya giriliyor…', 9000); if (!await begin()) return;
+    const r = await FB.get('rooms/' + c); typed = '';
+    if (!r || !r.seats) { toast('Bu kodda oda yok.'); return door(); }
+    const mineAt = [0, 1, 2, 3].find(i => r.seats[sk(i)] && r.seats[sk(i)].u === uid);
+    if (mineAt === undefined) {
+      if (r.status !== 'lobi') { toast('Bu masada oyun başlamış.'); return door(); }
+      await FB.set(`rooms/${c}/members/${uid}`, true);
+      const t = await FB.tx(`rooms/${c}/seats`, s => {
+        if (Object.values(s).some(x => x.u === uid)) return s;
+        const i = [0, 1, 2, 3].find(q => !s[sk(q)]); if (i === undefined) return;
+        s[sk(i)] = { u: uid, n: D.main && !Object.values(s).some(x => x.n === D.main) ? D.main : '' }; return s;
+      });
+      if (!t.ok || !Object.values(t.val).some(x => x.u === uid)) { FB.remove(`rooms/${c}/members/${uid}`).catch(() => {}); toast('Oda dolu.'); return door(); }
+    }
+    toast('Odaya girdin.', 900); await enter(c);
+  });
+
+  async function enter(c) {
+    stop(); code = c; rev = 0; room = null; me = -1;
+    if (!D.online || D.online.code !== c) D.online = { code: c }; save();
+    offs.push(FB.link(async ok => {
+      linked = ok; badge(); if (!ok || !code) return;
+      try { await FB.gone(P('online/' + uid)); await FB.set(P('online/' + uid), true); } catch (e) {}
+    }));
+    offs.push(FB.on('rooms/' + c, got, () => lost('Odaya erişilemiyor.')));
+    clearInterval(tick); tick = setInterval(clock, 500);
+  }
+  function stop() { offs.forEach(f => f()); offs = []; clearTimeout(timer); clearInterval(tick); $('#sure').hidden = true; $('#kopuk').hidden = true; }
+  function lost(t) { stop(); code = ''; room = null; D.online = null; save(); if (M && M.on) M = null; home(); toast(t, 3500); }
+
+  // odadaki her değişiklik buraya gelir
+  function got(r) {
+    if (!r || !r.seats) return lost('Oda kapandı.');
+    room = r; me = [0, 1, 2, 3].findIndex(i => r.seats[sk(i)] && r.seats[sk(i)].u === uid);
+    if (me < 0) return lost('Masadan ayrıldın.');
+    if (r.status === 'oyun' && r.game) { if (r.game.rev !== rev || !(M && M.on)) apply(r.game); else { render(); loop(); } }
+    else { rev = 0; if (M && M.on) { M = null; clearTimeout(timer); $('#sure').hidden = true; } lobby(); }
+  }
+  function apply(g) {
+    if (g.rev < rev && M && M.on) return; // kendi hamlemin eski yankısı
+    const c = unpack(g.s); if (!c) return;
+    const o = M && M.on ? M : null, m = view(c, me), key = `${m.handNo}-${m.h.ind}-${c.rng}`; m.on = true;
+    const fresh = !o || o.key !== key; m.key = key; rev = g.rev;
+    if (fresh) {
+      const k = D.online && D.online.key === key && D.online.rack; m.rack = k || Array(32).fill(-1);
+      if (!k) m.h.hands[0].forEach((t, i) => { m.rack[i < 11 ? i : 5 + i] = t; });
+    } else m.rack = o.rack;
+    if (drag && drag.ids) { drag.ids.forEach(i => els[i] && els[i].classList.remove('drag')); drag = null; }
+    if (fresh) { M = m; E.syncRack(M); save(); return openGame(!(D.online.seen === key), M); }
+    M = m; E.syncRack(M); sel = sel.filter(i => M.h.hands[0].includes(i)); save(); render();
+    // başkasının hamlesi: ses, açılış, ceza
+    const a = g.a || {}; if (/^[a-z]{1,8}$/.test(a.k || '')) Snd.play(a.k);
+    M.h.openings.forEach(x => { if (!o.h.openings.some(y => y.p === x.p)) openPop(x.p); });
+    const pn = []; M.h.pens.forEach((l, p) => l.slice(o.h.pens[p].length).forEach(x => pn.push({ p, kind: x.kind, amt: x.amt }))); showPens({ pens: pn });
+    if (a.k === 'okey' && a.p >= 0) pop((a.p - me + 4) % 4, 'Okeyi aldı!', true);
+    if (M.h.turn === 0 && M.h.phase === 'draw' && o.h.turn !== 0) setTimeout(() => Snd.play('turn'), 260);
+    if (M.h.phase !== 'over' && $('#over .el')) closeOver();
+    loop();
+  }
+  // yerel hamleyi odaya yaz. Araya başkası girdiyse odadaki geçerlidir
+  function push(k, turnChanged) {
+    const base = rev, s = pack(), a = { k, p: me }; rev++;
+    const mine = rev, c0 = code;
+    chain = chain.then(async () => {
+      if (code !== c0) return;
+      const r = await FB.tx(P('game'), g => g.rev === base ? { rev: mine, s, a, t: FB.TS, tt: turnChanged ? FB.TS : g.tt || FB.TS } : undefined);
+      if (!r.ok || r.val.rev !== mine || r.val.s !== s) { rev = 0; if (r.val) apply(r.val); }
+    }).catch(() => { rev = 0; });
+  }
+  // bot ve süresi dolan oyuncu: önce masadaki ilk çevrimiçi oyuncu oynatır, o uyuyorsa sıradaki
+  const rank = () => { const l = [0, 1, 2, 3].filter(online), i = l.indexOf(me); return i < 0 ? 4 : i; };
+  const turnSeat = () => (M.h.turn + me) % 4, limit = () => (!human(turnSeat()) ? 0 : online(turnSeat()) ? M.cfg.sure * 1000 || 30000 : KOP);
+  const left = () => room && room.game && room.game.tt ? room.game.tt + limit() - FB.now() : limit();
+  function loopOn() {
+    clearTimeout(timer); badge();
+    if (!M || !M.on || view_() !== 'game') return;
+    if (M.h.phase === 'over') {
+      if (!$('#over .el')) timer = setTimeout(handOver, 900);
+      return;
+    }
+    const at = rev, k = rank();
+    if (!human(turnSeat())) timer = setTimeout(() => { if (at === rev && linked) bot(false); }, (M.h.phase === 'draw' ? 650 : 800) + k * 4000);
+    else timer = setTimeout(() => { if (at !== rev || !linked) return loopOn(); if (left() > -k * 4000) return loopOn(); bot(true); }, Math.max(400, left() + k * 4000 + 200));
+  }
+  function bot(all) {
+    const t = M.h.turn, p0 = M.h.pens.map(l => l.length), op = M.h.openings.length, r = all ? E.playOut(M) : E.botStep(M), k = { draw: 'draw', side: 'draw', lay: 'meld', off: 'off', okey: 'okey', discard: 'discard' }[r.act] || 'place';
+    E.syncRack(M); save(); render(); Snd.play(k); if (M.h.openings.length > op) openPop(M.h.openings[op].p); if (k === 'okey') pop(t, 'Okeyi aldı!', true);
+    showPens({ pens: M.h.pens.flatMap((l, p) => l.slice(p0[p]).map(x => ({ p, kind: x.kind, amt: x.amt }))) });
+    if (all && t === 0) toast('Süren doldu, bot senin yerine oynadı.');
+    push(k, M.h.turn !== t || M.h.phase === 'over'); loopOn();
+  }
+  const view_ = () => view0();
+  function clock() {
+    const e = $('#sure');
+    if (!M || !M.on || view0() !== 'game' || M.h.phase === 'over' || !human(turnSeat())) { e.hidden = true; }
+    else { const s = Math.max(0, Math.ceil(left() / 1000)), q = seatPt(M.h.turn); e.hidden = false; e.textContent = s; e.className = s <= 10 ? 'az' : ''; e.style.left = (M.h.turn === 0 ? G.l + 84 : q[0] + 17) + 'px'; e.style.top = (M.h.turn === 0 ? G.strip : q[1] - 24) + 'px'; }
+    if (M && M.on && M.h.phase === 'over' && !M.over && room && room.game && room.game.tt && FB.now() - room.game.tt > 20000 + rank() * 4000 && linked) next();
+  }
+  function badge() { const k = $('#kopuk'); k.hidden = linked || !code; }
+  function next() { if (M.h.phase !== 'over' || M.over) return; E.nextHand(M); push('deal', true); const c = view(JSON.parse(pack()), me); M.key = `${M.handNo}-${M.h.ind}-${c.rng}`; openGame(true, M); }
+
+  // ---- lobi
+  function lobby() {
+    const c = cfgOf(room.cfg), host = isHost(), mineS = seat(me), taken = [0, 1, 2, 3].map(i => seat(i) && seat(i).n), n = [0, 1, 2, 3].filter(human).length;
+    const lab = i => c.esli ? (i === me ? 'Sen' : (i + 2) % 4 === me ? 'Eşin' : 'Rakip') : i === me ? 'Sen' : 'Rakip', ready = n > 1 && [0, 1, 2, 3].every(i => !human(i) || seat(i).n);
+    const sg = (k, o) => `<div class="seg">${o.map(([v, t]) => `<button data-a="set" data-v="${k}:${v}" ${host ? '' : 'disabled'} class="${String(c[k]) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`, op = (t, h) => `<div class="opt">${t}${h}</div>`;
+    screen('lobi', `<div class="screen"><div class="panel" style="width:760px">${head(`Oda <b class="kd">${code}</b>`)}<div class="bd">
+      <div class="slots">${[0, 1, 2, 3].map(i => { const s = seat(i), nm = s && E.NAMES.includes(s.n) ? s.n : ''; return `<button class="slot ${s ? 'full' : ''} ${s && !online(i) ? 'kop' : ''}" data-a="otur" data-v="${i}">${nm ? ART.avatar(nm) : '<i></i>'}<div><small>${s ? lab(i) + (room.host === s.u ? ' · kurucu' : '') : 'Boş yer'}</small>${s ? (nm || 'Seçiyor…') : 'Bot oturur'}${s && !online(i) ? ' (koptu)' : ''}</div></button>`; }).join('')}</div>
+      <div class="chars">${E.NAMES.map(x => { const i = taken.indexOf(x), my = mineS.n === x; return `<button class="char ${i >= 0 ? 'on' : ''} ${i >= 0 && !my ? 'dolu' : ''}" data-a="kar" data-v="${x}">${ART.avatar(x)}${x}${i >= 0 ? `<b class="${my ? 'sen' : ''}">${my ? 'Sen' : 'Dolu'}</b>` : ''}</button>`; }).join('')}</div>
+      <div class="opts" style="margin-top:14px">${op('Oyun türü', sg('esli', [[false, 'Tekli'], [true, 'Eşli']]))}${op('El açma', sg('katlamali', [[false, 'Katlamasız'], [true, 'Katlamalı']]))}${c.esli && c.katlamali ? op('Eşe katlama var mı?', sg('eseKatlama', [[true, 'Var'], [false, 'Yok']])) : ''}
+      ${op('El sayısı', sg('eller', [1, 3, 5, 7, 11].map(x => [x, x])))}${op('İşlek cezası', sg('islek', [[true, 'Var'], [false, 'Yok']]))}${op('Yardım', sg('yardimli', [[true, 'Yardımlı'], [false, 'Yardımsız']]))}${op('Hamle süresi', sg('sure', [[30, '30 sn'], [60, '60 sn']]))}</div>
+      <div class="note">Online maçlar başarımlara ve istatistiklere sayılmaz.</div></div>
+      <div class="ft"><button class="btn" data-a="davet">Kodu gönder</button>${host ? `<button class="btn pri" data-a="go" ${ready ? '' : 'disabled'}>${n < 2 ? 'Arkadaş bekleniyor' : ready ? 'Başlat' : 'Karakter seçiliyor'}</button>` : '<span class="bek">Kurucunun başlatması bekleniyor…</span>'}</div></div></div>`, {
+      back: () => leave(), davet: share,
+      kar: x => FB.tx(P('seats'), s => { const t = Object.values(s); if (t.some(q => q.n === x && q.u !== uid)) return; const q = t.find(v => v.u === uid); if (!q) return; q.n = q.n === x ? '' : x; return s; }).catch(() => {}),
+      otur: i => FB.tx(P('seats'), s => { if (s[sk(i)]) return; const k = Object.keys(s).find(q => s[q].u === uid); if (!k) return; s[sk(i)] = s[k]; delete s[k]; return s; }).catch(() => {}),
+      set: v => { if (!host) return; const [k, x] = v.split(':'); FB.set(P('cfg'), cfgOf({ ...c, [k]: x === 'true' ? true : x === 'false' ? false : +x })).catch(() => {}); },
+      go: guard(async () => {
+        const free = E.NAMES.filter(x => !taken.includes(x)), names = [], seats = {};
+        for (let i = 0; i < 4; i++) { const s = seat(i), nm = s ? s.n : free.splice(Math.floor(Math.random() * free.length), 1)[0]; names.push(nm); seats[sk(i)] = s ? { u: s.u, n: nm } : { b: true, n: nm }; }
+        const m = E.newMatch(c, names, crypto.getRandomValues(new Uint32Array(1))[0]); delete m.rack;
+        await FB.update('rooms/' + code, { seats, status: 'oyun', game: { rev: 1, s: JSON.stringify(m), t: FB.TS, tt: FB.TS, a: { k: 'deal', p: -1 } } });
+      }),
+    });
+  }
+  async function share() {
+    const url = location.origin + location.pathname + '?oda=' + code, text = `Okey 101 masamıza gel! Oda kodu: ${code}`;
+    try { if (navigator.share) return await navigator.share({ text, url }); await navigator.clipboard.writeText(`${text}\n${url}`); toast('Davet kopyalandı, arkadaşına yapıştır.'); } catch (e) { if (e.name !== 'AbortError') toast('Oda kodu: ' + code, 4000); }
+  }
+  // masadan kalkma: lobide yer boşalır, oyunda yerine bot geçer, son kişi çıkınca oda silinir
+  async function leave() {
+    const c = code, i = me, r = room; if (!c) return home();
+    stop(); code = ''; room = null; D.online = null; if (M && M.on) M = null; save(); home();
+    try {
+      await FB.stay(`rooms/${c}/online/${uid}`);
+      const rest = [0, 1, 2, 3].filter(q => q !== i && r.seats[sk(q)] && r.seats[sk(q)].u);
+      if (!rest.length) return await FB.remove('rooms/' + c);
+      if (r.host === uid) await FB.set(`rooms/${c}/host`, r.seats[sk(rest.find(q => r.online && r.online[r.seats[sk(q)].u]) ?? rest[0])].u);
+      await FB.set(`rooms/${c}/seats/${sk(i)}`, r.status === 'oyun' ? { b: true, n: r.seats[sk(i)].n } : null);
+      await FB.remove(`rooms/${c}/online/${uid}`); await FB.remove(`rooms/${c}/members/${uid}`);
+    } catch (e) {}
+  }
+  const backToLobby = guard(async () => { const seats = {}; for (let i = 0; i < 4; i++) if (human(i)) seats[sk(i)] = seat(i); await FB.update('rooms/' + code, { seats, status: 'lobi', game: null }); });
+  async function resume() { // uygulama kapanıp açılınca aynı masaya dön
+    const c = D.online && D.online.code; if (!c) return home();
+    home(); toast('Masana dönülüyor…', 9000); if (!await begin()) return;
+    const r = await FB.get('rooms/' + c).catch(() => null);
+    if (!r || !r.seats || !Object.values(r.seats).some(x => x.u === uid)) { D.online = null; save(); return toast('Masan kapanmış.'); }
+    toast('Masana döndün.', 900); await enter(c);
+  }
+  return { door, join: c => join(c), push, loop: loopOn, next, leave, backToLobby, isHost, resume, HARF, offline: p => !!(M && M.on && room) && human((p + me) % 4) && !online((p + me) % 4), isBot: p => !!(M && M.on && room) && !human((p + me) % 4), get code() { return code; } };
+})();
+
+const VERSION = '1.15.0';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -1339,7 +1572,8 @@ const Store = (() => {
   }
   return { D, save, reset };
 })();
-const D = Store.D, save = Store.save;
+const D = Store.D, view0 = () => view;
+const save = () => { if (M && M.on && D.online) { D.online.rack = M.rack; D.online.key = D.online.seen = M.key; } Store.save(); };
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
 
 // ==== ses: dosyasız, anında üretilir
@@ -1458,10 +1692,10 @@ const head = t => `<div class="hd"><button class="btn sm" data-a="back">Geri</bu
 
 function home() {
   screen('home', `<div class="screen home">${ART.logo()}
-  <div class="col"><button class="btn pri" data-a="play">Oyna</button><div class="row"><button class="btn" data-a="coll">Koleksiyon${dot(fresh('tile') + fresh('rack'))}</button><button class="btn" data-a="ach">Başarımlar</button><button class="btn" data-a="stats">İstatistikler</button><button class="btn" data-a="pref">Ayarlar</button></div></div>
+  <div class="col"><div class="row iki"><button class="btn pri" data-a="play">Oyna</button><button class="btn onlb" data-a="onl">Online</button></div><div class="row"><button class="btn" data-a="coll">Koleksiyon${dot(fresh('tile') + fresh('rack'))}</button><button class="btn" data-a="ach">Başarımlar</button><button class="btn" data-a="stats">İstatistikler</button><button class="btn" data-a="pref">Ayarlar</button></div></div>
   ${isIOS && !standalone() ? '<div class="tip">Safari\'de <b>Paylaş</b> → <b>Ana Ekrana Ekle</b> de ve oyunu hep oradan aç.</div>' : ''}
   <div class="low">Sürüm ${VERSION} <button class="btn sm ${Upd.ready() ? 'yeni' : ''}" data-a="upd">${Upd.ready() ? 'Yeni sürümü yükle' : 'Güncellemeleri kontrol et'}</button>${Upd.ready() ? '<span class="etiket">Güncelleme var!</span>' : ''}</div></div>`,
-  { play: settings, coll: collection, ach: achievements, pref: prefs, stats, upd: Upd.check });
+  { play: settings, onl: ON.door, coll: collection, ach: achievements, pref: prefs, stats, upd: Upd.check });
 }
 // genel ayarlar: ses ve ana karakter
 const SES = ['Kapalı', 'Kısık', 'Orta', 'Yüksek'];
@@ -1689,8 +1923,8 @@ const Upd = (() => {
 // ==== oyun ekranı
 let M = null, avs = [], G = {}, botT = 0, els = [], sel = [], drag = null;
 const DIM = 1.36;
-function openGame(fresh) {
-  M = D.match; view = 'game'; bg('table'); look(); sel = []; drag = null; hush(); closeOver();
+function openGame(fresh, m = D.match) {
+  M = m; view = 'game'; bg('table'); look(); sel = []; drag = null; hush(); closeOver();
   $('#screen').hidden = true; $('#screen').innerHTML = ''; $('#screen').dataset.n = ''; $('#game').hidden = false;
   avs = M.names.map(ART.avatar); buildTiles(); geometry();
   if (fresh) { dealAnim(); if (M.h.hands[0].includes(M.h.ok.g)) setTimeout(() => toast('Gösterge sende! Çiftte her taşın yerine geçer.', 3200), 1000); } else render();
@@ -1778,7 +2012,7 @@ function hud() {
   for (let p = 1; p < 4; p++) {
     const o = h.openings.find(x => x.p === p), [x, y] = G.seat[p];
     const op = o ? `<u>${o.type === 'cift' ? o.val + ' çift' : o.val} açtı</u>` : '';
-    q.push(`<div class="seat ${h.turn === p && h.phase !== 'over' ? 'turn' : ''}" style="left:${x - 52}px;width:104px;top:${y}px">${avs[p]}<div class="nm">${M.names[p]}${E.partner(M, 0) === p ? ' (eş)' : ''}<br>Ceza <em>${E.total(M, p)}</em>${op ? '<br>' + op : ''}</div></div>`);
+    q.push(`<div class="seat ${h.turn === p && h.phase !== 'over' ? 'turn' : ''}" style="left:${x - 52}px;width:104px;top:${y}px">${avs[p]}<div class="nm">${M.names[p]}${E.partner(M, 0) === p ? ' (eş)' : ''}${ON.offline(p) ? ' · koptu' : ON.isBot(p) ? ' · bot' : ''}<br>Ceza <em>${E.total(M, p)}</em>${op ? '<br>' + op : ''}</div></div>`);
   }
   $('#under').innerHTML = q.join('');
   $('#menuBtn').style.cssText = `right:${W - G.r}px;top:${G.t}px`;
@@ -1851,7 +2085,7 @@ const LAF = [
 ];
 const WAIT = 10000, SHOW = 5000;
 let idleT = 0, bubT = 0;
-function nudge(ms = WAIT) { clearTimeout(idleT); if (view === 'game' && M && mine()) idleT = setTimeout(say, ms); }
+function nudge(ms = WAIT) { clearTimeout(idleT); if (view === 'game' && M && !M.on && mine()) idleT = setTimeout(say, ms); }
 function hush() { clearTimeout(bubT); $('#laf').innerHTML = ''; }
 function say() {
   if (view !== 'game' || !mine()) return;
@@ -1873,6 +2107,7 @@ document.addEventListener('pointerdown', () => nudge(), true);
 function loop() {
   clearTimeout(botT); nudge();
   if (view !== 'game') return;
+  if (M.on) return ON.loop();
   if (M.h.phase === 'over') { botT = setTimeout(handOver, 900); return; }
   if (M.h.turn === 0) return;
   botT = setTimeout(() => {
@@ -1890,6 +2125,7 @@ function loop() {
 // istatistik ve başarımlar hamleyle aynı kayıtta işlenir, iki kez sayılmaz
 function afterMove() {
   const h = M.h, S = D.stats, cz = M.cfg.islek, ver = id => { if (cz) award(id); }; E.syncRack(M); // cezasız maçta başarım yok
+  if (M.on) return; // online maç sayılmaz
   if (M.cz === undefined) M.cz = M.history.reduce((a, r) => a + (r.pens[0] ? 1 : 0), 0); // maçta yenen ceza sayısı
   let yd = h.yd || [0, 0, 0, 0]; if (yd.length === 2) yd = [yd[0], h.pens[1].length, h.pens[2].length, yd[1]];
   h.pens[0].slice(yd[0]).forEach(x => { M.cz++; if (x.kind !== 'acamadi') { S.yenen += x.amt; if (cz) S.basYenen += x.amt; } });
@@ -1941,7 +2177,9 @@ function done(r, snd, want = -1) {
     Snd.play('no'); render(); return false;
   }
   sel = []; if (want >= 0) E.syncRack(M, want);
-  afterMove(); save(); render(); Snd.play(snd); if (r.first) openPop(0); showPens(r); loop();
+  afterMove(); save(); render(); Snd.play(snd); if (r.first) openPop(0); showPens(r);
+  if (M.on) ON.push(snd, M.h.turn !== 0 || M.h.phase === 'over');
+  loop();
   return true;
 }
 const mine = () => M.h.turn === 0 && M.h.phase !== 'over';
@@ -2100,19 +2338,20 @@ function handOver() {
   if (view !== 'game' || M.h.phase !== 'over') return;
   const r = M.h.result, hw = E.handWinners(M), good = hw.includes(0);
   Snd.play(good ? 'win' : 'place');
-  over(`<div class="panel"><div class="hd"><span>${kindText(r)}</span></div><div class="bd"><table><tr><th></th><th>Kalan</th><th>El</th><th>Ceza</th><th>Toplam</th></tr>
+  const bekle = M.on && !M.over && !ON.isHost();
+  over(`<div class="panel el"><div class="hd"><span>${kindText(r)}</span></div><div class="bd"><table><tr><th></th><th>Kalan</th><th>El</th><th>Ceza</th><th>Toplam</th></tr>
   ${[0, 1, 2, 3].map(p => `<tr class="${p === r.winner || (r.winner < 0 && hw.includes(p)) ? 'w' : ''}"><td>${ART.avatar(M.names[p])}${nameOf(p)}</td><td>${M.h.hands[p].length} taş</td><td>${r.base[p]}</td><td>${r.pens[p]}</td><td>${M.scores[p]}</td></tr>`).join('')}</table></div>
-  <div class="ft"><button class="btn pri" data-a="n">${M.over ? 'Maç sonucu' : 'Sonraki el'}</button></div></div>`, {
-    n: () => { if (M.over) return matchOver(); E.nextHand(M); save(); openGame(true); },
+  <div class="ft">${bekle ? '<span class="bek">Sonraki el birazdan başlıyor…</span>' : `<button class="btn pri" data-a="n">${M.over ? 'Maç sonucu' : 'Sonraki el'}</button>`}</div></div>`, {
+    n: () => { if (M.over) return matchOver(); if (M.on) return ON.next(); E.nextHand(M); save(); openGame(true); },
   });
 }
 function matchOver() {
   const rk = E.ranking(M), won = E.humanWon(M);
   Snd.play(won ? 'win' : 'lose');
-  over(`<div class="panel"><div class="hd"><span>${won ? 'Maçı kazandın!' : 'Maçı kaybettin'}</span></div><div class="bd"><table><tr><th>Sıra</th><th>Toplam ceza</th></tr>
+  over(`<div class="panel el"><div class="hd"><span>${won ? 'Maçı kazandın!' : 'Maçı kaybettin'}</span></div><div class="bd"><table><tr><th>Sıra</th><th>Toplam ceza</th></tr>
   ${rk.map((x, i) => `<tr class="${x.total === rk[0].total ? 'w' : ''}"><td>${i + 1}. ${x.seats.map(p => ART.avatar(M.names[p])).join('')}${x.seats.map(p => M.names[p]).join(' ve ')}</td><td>${x.total}</td></tr>`).join('')}</table></div>
-  <div class="ft"><button class="btn" data-a="h">Ana menü</button><button class="btn pri" data-a="r">Tekrar oyna</button></div></div>`, {
-    h: () => { D.match = null; save(); home(); }, r: () => { const m = M; D.cfg = { ...m.cfg }; startMatch(m.names); },
+  <div class="ft"><button class="btn" data-a="h">${M.on ? 'Masadan kalk' : 'Ana menü'}</button>${M.on && !ON.isHost() ? '<span class="bek">Kurucu yeni maç açabilir</span>' : `<button class="btn pri" data-a="r">${M.on ? 'Lobiye dön' : 'Tekrar oyna'}</button>`}</div></div>`, {
+    h: () => { if (M.on) return ON.leave(); D.match = null; save(); home(); }, r: () => { if (M.on) return ON.backToLobby(); const m = M; D.cfg = { ...m.cfg }; startMatch(m.names); },
   });
 }
 function menu() {
@@ -2123,9 +2362,9 @@ function menu() {
   });
 }
 function quit() {
-  over(`<div class="panel"><div class="hd"><span>Maçtan çık</span></div><div class="bd" style="max-width:380px">Çıkarsan maç <b>kayıp</b> sayılır. Ara vermek için çıkmana gerek yok: oyunu kapat, açınca kaldığın yerden sürer.</div>
-  <div class="ft"><button class="btn" data-a="c">Vazgeç</button><button class="btn red" data-a="x">Çık ve kaybet</button></div></div>`, {
-    c: menu, x: () => { if (!M.over) D.stats.macY++; D.match = null; save(); home(); },
+  over(`<div class="panel"><div class="hd"><span>Maçtan çık</span></div><div class="bd" style="max-width:380px">${M.on ? 'Masadan kalkarsan yerine <b>bot</b> geçer ve bu maça geri dönemezsin.' : 'Çıkarsan maç <b>kayıp</b> sayılır. Ara vermek için çıkmana gerek yok: oyunu kapat, açınca kaldığın yerden sürer.'}</div>
+  <div class="ft"><button class="btn" data-a="c">Vazgeç</button><button class="btn red" data-a="x">${M.on ? 'Masadan kalk' : 'Çık ve kaybet'}</button></div></div>`, {
+    c: menu, x: () => { if (M.on) return ON.leave(); if (!M.over) D.stats.macY++; D.match = null; save(); home(); },
   });
 }
 function scores() {
@@ -2173,7 +2412,9 @@ const own0 = JSON.stringify([D.own, D.used]);
 syncOwn(); for (const k of ['tile', 'rack']) D.used[k + ':' + D.look[k]] = 1;
 if (JSON.stringify([D.own, D.used]) !== own0) save();
 fit(); look();
-if (D.match) openGame(false); else home();
+const oda = (new URLSearchParams(location.search).get('oda') || '').toUpperCase();
+if (D.match) openGame(false); else if (D.online) ON.resume(); else home();
+if (oda) { history.replaceState(null, '', location.pathname); if (!D.match && !D.online && oda.length === 4 && [...oda].every(c => ON.HARF.includes(c))) ON.join(oda); else if (D.match) toast('Odaya girmek için önce bu maçı bitir ya da çık.', 4000); }
 fit();
 </script>
 </body>
