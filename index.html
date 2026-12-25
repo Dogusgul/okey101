@@ -1588,7 +1588,7 @@ const ON = (() => {
   return { door, talk, join: c => join(c), push, loop: loopOn, next, leave, backToLobby, isHost, resume, HARF, offline: p => !!(M && M.on && room) && human((p + me) % 4) && !online((p + me) % 4), isBot: p => !!(M && M.on && room) && !human((p + me) % 4), get code() { return code; } };
 })();
 
-const VERSION = '1.17.0';
+const VERSION = '1.18.0';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -1598,7 +1598,7 @@ const Store = (() => {
   const def = () => ({
     v: 1, seq: 0, match: null, sound: 2, main: null, look: { tile: 'beyaz', rack: 'ahsap' }, picks: null,
     cfg: { esli: false, katlamali: false, eseKatlama: false, eller: 5, islek: true, yardimli: true },
-    stats: { elK: 0, elY: 0, macK: 0, macY: 0, yenen: 0, yedirilen: 0, ciftAc: 0, esliK: 0, dostEl: 0, metinEl: 0, dogusEl: 0, basMac: 0, basYenen: 0 }, ach: {}, pas: {}, meslek: [], own: [], used: {}, // own: kazanılan ürünler (kazanma sırasıyla), used: en az bir kez seçilenler
+    stats: { elK: 0, elY: 0, macK: 0, macY: 0, yenen: 0, yedirilen: 0, ciftAc: 0, esliK: 0, dostEl: 0, metinEl: 0, dogusEl: 0, basMac: 0, basYenen: 0, seri: 0, yardimsizEl: 0 }, ach: {}, pas: {}, meslek: [], own: [], used: {}, // own: kazanılan ürünler (kazanma sırasıyla), used: en az bir kez seçilenler
   });
   const sum = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) | 0; return h; };
   // oyun iki yerde açıksa yalnızca en son açılan kaydeder, eski sekme yeni kaydı ezemez
@@ -1943,6 +1943,36 @@ const ACH = [
   { id: 'okeycak', g: 'Efsane', name: 'Okeyi Çaktım', text: 'Okey atarak bitir' },
   { id: 'salon', g: 'Efsane', name: 'Salonun Sahibi', text: '50 maç kazan', say: () => [D.stats.basMac, 50] },
   { id: 'masal', g: 'Efsane', name: 'Kafa At', text: 'Kimse el açmamışken elini tek seferde açıp bitir' },
+  { id: 'kapkac', g: 'Kolay', name: 'Kapkaç', text: 'Yerden bir okey al' },
+  { id: 'komsu', g: 'Kolay', name: 'Komşu Hakkı', text: 'Yandan aldığın taşla elini aç' },
+  { id: 'postaci', g: 'Kolay', name: 'Postacı', text: 'Bir elde 3 taş işle' },
+  { id: 'caktim', g: 'Kolay', name: 'Nasıl Çaktım', text: 'Solundakinin attığı taşı kullanıp ona ceza yazdır' },
+  { id: 'ucuz', g: 'Kolay', name: 'Ucuz Kurtuldum', text: 'Elini açtığın bir eli, elinde 10 puandan az taşla kaybet' },
+  { id: 'dortlu', g: 'Kolay', name: 'Dörtlü Çete', text: 'Dört renkten aynı sayıyı tek perde aç' },
+  { id: 'eyvah', g: 'Kolay', name: 'Eyvah', text: 'Yardımsız modda yetmeyen elle açmaya çalışıp 100 ceza ye' },
+  { id: 'uzunyol', g: 'Kolay', name: 'Uzun Yol', text: 'En az 6 taşlık seri per aç' },
+  { id: 'yanci', g: 'Kolay', name: 'Yancı', text: 'Eşli oyunda eşinin perine taş işle' },
+  { id: 'gosterge', g: 'Kolay', name: 'Gösterge Bende', text: 'Göstergenin eşi ilk dağıtımda sana gelsin' },
+  { id: 'kurus', g: 'Orta', name: 'Kuruşu Kuruşuna', text: 'Elini tam 101 ile aç' },
+  { id: 'hattrick', g: 'Orta', name: 'Hat-trick', text: '3 maçı üst üste kazan', say: () => [D.stats.seri, 3] },
+  { id: 'ciftokey', g: 'Orta', name: 'Çifte Okey', text: 'İki okey aynı anda elinde olsun' },
+  { id: 'altin', g: 'Orta', name: 'Altın Vuruş', text: 'Bir elde rakiplere toplam 300 ceza yedir' },
+  { id: 'piskin', g: 'Orta', name: 'Pişkin', text: 'Bir elde 300 ceza ye, yine de o eli kazan' },
+  { id: 'kalabalik', g: 'Orta', name: 'Kalabalık Aile', text: 'En az 7 çiftle aç' },
+  { id: 'merdiven', g: 'Orta', name: 'Merdiven', text: 'Katlamalı oyunda 120 veya üstü gerekirken perle aç' },
+  { id: 'sigortasiz', g: 'Orta', name: 'Sigortasız', text: 'Yardımsız modda 10 el kazan', say: () => [D.stats.yardimsizEl, 10] },
+  { id: 'okeysiz', g: 'Orta', name: 'Okeysiz de Olur', text: 'Hiç okey kullanmadan eli bitir' },
+  { id: 'nefes', g: 'Orta', name: 'Son Nefes', text: 'Ortada 5 veya daha az taş kalmışken eli bitir' },
+  { id: 'kapidan', g: 'Zor', name: 'Kapıdan Girdim', text: 'İlk turunda elini aç' },
+  { id: 'kullerinden', g: 'Zor', name: 'Küllerinden', text: 'Son ele sonuncu gir, maçı kazan' },
+  { id: 'maraton', g: 'Zor', name: 'Maraton', text: '11 ellik bir maçı kazan' },
+  { id: 'yenilmez', g: 'Zor', name: 'Yenilmez', text: '7 maçı üst üste kazan', say: () => [D.stats.seri, 7] },
+  { id: 'supurge', g: 'Zor', name: 'Süpürge', text: '5 ellik maçta bütün elleri kazan' },
+  { id: 'kumru', g: 'Zor', name: 'Çifte Kumrular', text: 'Çiftle açıp okey atarak bitir' },
+  { id: 'bilek', g: 'Zor', name: 'Bilek Güreşi', text: 'Tek seferde 200 veya üstüyle aç' },
+  { id: 'kordovus', g: 'Zor', name: 'Kör Dövüşü', text: 'Yardımsız ve katlamalı modda hiç ceza yemeden maç kazan' },
+  { id: 'efsane', g: 'Zor', name: 'Efsane', text: '200 maç kazan', say: () => [D.stats.basMac, 200] },
+  { id: 'kapiduvar', g: 'Zor', name: 'Kapı Duvar', text: 'Diğer üç oyuncu hiç açamadan eli bitir' },
 ];
 const REWARD = k => Object.values(ITEMS).flat().filter(it => it.need.includes(k));
 let achQ = [], achT = 0;
@@ -2015,6 +2045,7 @@ function openGame(fresh, m = D.match) {
   M = m; view = 'game'; bg('table'); look(); sel = []; drag = null; hush(); closeOver();
   $('#screen').hidden = true; $('#screen').innerHTML = ''; $('#screen').dataset.n = ''; $('#game').hidden = false;
   avs = M.names.map(ART.avatar); buildTiles(); geometry();
+  if (!M.on) { iz(); if (elde()) save(); }
   if (fresh) { dealAnim(); if (M.h.hands[0].includes(M.h.ok.g)) setTimeout(() => toast('Gösterge sende! Çiftte her taşın yerine geçer.', 3200), 1000); } else render();
   loop();
 }
@@ -2223,19 +2254,47 @@ function loop() {
     loop();
   }, M.h.phase === 'draw' ? 620 : 760);
 }
+// başarımlar için eldeki izler, elle birlikte kaydedilir. mn: bakılan per sayısı, ac: açılış işlendi, is: işlenen taş, yed: yedirilen ceza, yan: yandan alınan taş, ok: okey kullandı
+const iz = () => M.h.b = M.h.b || { mn: M.h.melds.length, ac: !!M.h.opened[0], is: 0, yed: 0, yan: -1, ok: false };
+// eldeki taşlara bakan başarımlar; yeni bir şey açıldıysa true
+function elde() {
+  const h = M.h, l = h.hands[0], n = Object.keys(D.ach).length; if (!M.cfg.islek || h.phase === 'over') return false;
+  if (l.includes(h.ok.g)) award('gosterge');
+  if (l.filter(t => E.isWild(h.ok, t)).length > 1) award('ciftokey');
+  return Object.keys(D.ach).length > n;
+}
 // istatistik ve başarımlar hamleyle aynı kayıtta işlenir, iki kez sayılmaz
-function afterMove() {
+function afterMove(mv = {}) {
   const h = M.h, S = D.stats, cz = M.cfg.islek, ver = id => { if (cz) award(id); }; E.syncRack(M); // cezasız maçta başarım yok
   if (M.on) return; // online maç sayılmaz
   if (M.cz === undefined) M.cz = M.history.reduce((a, r) => a + (r.pens[0] ? 1 : 0), 0); // maçta yenen ceza sayısı
+  const b = iz(); let yed = 0; elde();
   let yd = h.yd || [0, 0, 0, 0]; if (yd.length === 2) yd = [yd[0], h.pens[1].length, h.pens[2].length, yd[1]];
   h.pens[0].slice(yd[0]).forEach(x => { M.cz++; if (x.kind !== 'acamadi') { S.yenen += x.amt; if (cz) S.basYenen += x.amt; } });
   // solumdakinin 10 kat cezasını yalnızca ben yazdırabilirim; okey cezasında alan kişi yazılıdır
-  [1, 2, 3].forEach(p => h.pens[p].slice(yd[p]).forEach(x => { if ((p === 3 && x.kind === 'onkat') || (x.kind === 'okeykap' && x.by === 0)) S.yedirilen += x.amt; }));
+  [1, 2, 3].forEach(p => h.pens[p].slice(yd[p]).forEach(x => { if ((p === 3 && x.kind === 'onkat') || (x.kind === 'okeykap' && x.by === 0)) { S.yedirilen += x.amt; yed += x.amt; if (x.kind === 'onkat') ver('caktim'); } }));
+  if ((b.yed += yed) >= 300) ver('altin');
+  if (h.pens[0].some(x => x.kind === 'acamadi')) ver('eyvah');
   h.yd = h.pens.map(l => l.length);
   const o = h.openings.find(x => x.p === 0);
+  if (mv.okey !== undefined) ver('kapkac');
+  if (mv.kime !== undefined) { if (++b.is >= 3) ver('postaci'); if (M.cfg.esli && mv.kime === 2) ver('yanci'); }
+  if (h.okBy && Object.values(h.okBy).includes(0)) b.ok = true;
+  h.melds.slice(b.mn).forEach(x => { if (x.p === 0 && x.type === 'set' && x.tiles.length === 4) ver('dortlu'); if (x.p === 0 && x.type === 'run' && x.tiles.length >= 6) ver('uzunyol'); });
+  b.mn = h.melds.length;
+  if (h.turn === 0 && h.phase !== 'over') b.yan = h.drawn && h.drawn.side ? h.drawn.id : -1;
+  if (o && h.fresh === 0 && b.yan >= 0 && h.melds.some(x => x.p === 0 && x.tiles.includes(b.yan))) ver('komsu');
+  if (h.turn !== 0) b.yan = -1;
+  if (o && !b.ac) { // açtığı an
+    b.ac = true;
+    if (o.type === 'per' && o.val === 101) ver('kurus');
+    if (o.type === 'per' && M.cfg.katlamali && E.bar(M, 0, 'per') >= 120) ver('merdiven');
+    if (h.turns[0] === 0) ver('kapidan');
+  }
   if (o) {
     ver('elacildi');
+    if (o.type === 'per' && o.val >= 200) ver('bilek');
+    if (o.type === 'cift' && o.val >= 7) ver('kalabalik');
     if (o.type === 'per' && o.val >= 150) ver('buyuk');
     if (!M.cfg.esli && M.cfg.katlamali && h.openings.length === 4 && h.openings[3].p === 0) ver('ayakta');
     if (o.type === 'cift' && !h.oc) { h.oc = true; if (cz) S.ciftAc++; }
@@ -2245,7 +2304,8 @@ function afterMove() {
     const r = h.result, w = r.winner, hw = E.handWinners(M), good = hw.includes(0);
     if (hw.length) S[good ? 'elK' : 'elY']++;
     if (good && cz) {
-      const c = M.cfg;
+      const c = M.cfg; if (!c.yardimli) S.yardimsizEl++;
+      if (r.pens[0] >= 300) ver('piskin');
       if (c.esli && c.katlamali && c.eseKatlama) S.dostEl++;
       if (c.esli && M.names[2] === 'Metin') S.metinEl++;
       if (c.esli && M.names[2] === 'Doğuş') S.dogusEl++;
@@ -2254,13 +2314,24 @@ function afterMove() {
       if (M.names.includes('Metin')) ver('aynali');
     }
     if (good) { ver('ilkkan'); if ((h.said || []).length >= 5) ver('kasparov'); }
+    if (good) M.iyi = (M.iyi || 0) + 1;
+    if (hw.length && !good && h.opened[0] && h.hands[0].reduce((a, t) => a + E.tileVal(h.ok, t), 0) < 10) ver('ucuz');
+    if (w === 0) {
+      if (!b.ok && !r.okey) ver('okeysiz'); if (h.stock.length <= 5) ver('nefes'); if (r.okey && r.cift) ver('kumru');
+      if (h.openings.every(x => x.p === 0)) ver('kapiduvar');
+    }
     if (w === 0) { if (r.okey) ver('okeycak'); if (r.elden) ver('masal'); }
     if (M.over) {
-      const won = E.humanWon(M); S[won ? 'macK' : 'macY']++;
+      const won = E.humanWon(M); if (cz) S.seri = won ? S.seri + 1 : 0; S[won ? 'macK' : 'macY']++;
       ver('hosgeldin');
       if (won) {
         ver('abi'); if (cz) { S.basMac++; if (M.cfg.esli) S.esliK++; }
         if (!M.cz) ver('temiz'); if (!M.cfg.yardimli) ver('tekbasina'); if (M.cfg.esli && M.cfg.eller === 3) ver('ucu');
+        if (M.cfg.eller === 11) ver('maraton'); if (M.cfg.eller === 5 && M.iyi === 5) ver('supurge');
+        if (!M.cz && !M.cfg.yardimli && M.cfg.katlamali) ver('kordovus');
+        // son elden önceki sıralama: tek başına (ya da takımca) sonuncu muydu
+        const t = E.ranking({ ...M, scores: M.scores.map((v, p) => v - r.delta[p]) }), ben = t.find(x => x.seats.includes(0));
+        if (M.cfg.eller > 1 && t.every(x => x === ben || x.total < ben.total)) ver('kullerinden');
       }
     }
   }
@@ -2278,7 +2349,7 @@ function done(r, snd, want = -1) {
     Snd.play('no'); render(); return false;
   }
   sel = []; if (want >= 0) E.syncRack(M, want);
-  afterMove(); save(); render(); Snd.play(snd); if (r.first) openPop(0); showPens(r);
+  afterMove(r); save(); render(); Snd.play(snd); if (r.first) openPop(0); showPens(r);
   if (M.on) ON.push(snd, M.h.turn !== 0 || M.h.phase === 'over');
   loop();
   return true;
@@ -2319,7 +2390,8 @@ function doTable(ids, x, y) {
   // okeyi yanlış pere işlememek için üstüne bırakılması istenir
   if (!near || (E.isWild(h.ok, id) && near.d > 14)) { toast(near ? 'Okeyi işlemek istediğin perin üstüne bırak.' : ERR.fit); Snd.play('no'); return render(); }
   if (E.canSwap(h.ok, h.melds[near.m.i], id) >= 0) return doOkey(id, near.m.i);
-  done(E.layOff(M, id, near.m.i, x < near.m.x + near.m.w / 2 ? 'L' : 'R'), 'off');
+  const kime = h.melds[near.m.i].p, r = E.layOff(M, id, near.m.i, x < near.m.x + near.m.w / 2 ? 'L' : 'R');
+  done(r.ok ? { ...r, kime } : r, 'off');
 }
 // taşı koy, okeyi taşın ıstakadaki yerine al
 function doOkey(id, mi) {
@@ -2481,7 +2553,7 @@ function menu() {
 function quit() {
   over(`<div class="panel"><div class="hd"><span>Maçtan çık</span></div><div class="bd" style="max-width:380px">${M.on ? 'Masadan kalkarsan yerine <b>bot</b> geçer ve bu maça geri dönemezsin.' : 'Çıkarsan maç <b>kayıp</b> sayılır. Ara vermek için çıkmana gerek yok: oyunu kapat, açınca kaldığın yerden sürer.'}</div>
   <div class="ft"><button class="btn" data-a="c">Vazgeç</button><button class="btn red" data-a="x">${M.on ? 'Masadan kalk' : 'Çık ve kaybet'}</button></div></div>`, {
-    c: menu, x: () => { if (M.on) return ON.leave(); if (!M.over) D.stats.macY++; D.match = null; save(); home(); },
+    c: menu, x: () => { if (M.on) return ON.leave(); if (!M.over) { D.stats.macY++; if (M.cfg.islek) D.stats.seri = 0; } D.match = null; save(); home(); },
   });
 }
 function scores() {
