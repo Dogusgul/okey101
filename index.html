@@ -152,6 +152,15 @@ th .av{width:22px;height:22px;vertical-align:middle;margin-right:5px}.btn.red:di
 .btn.yeni{animation:yeni 1s ease-in-out infinite alternate}@keyframes yeni{from{background:var(--cream);box-shadow:0 2px 0 #1d130c,0 0 0 0 rgba(255,208,92,0)}to{background:#ffc53d;box-shadow:0 2px 0 #1d130c,0 0 12px 5px rgba(255,208,92,.85)}}
 .etiket{position:absolute;left:calc(100% - 8px);top:50%;transform:translateY(-62%) rotate(-9deg);background:var(--red);color:#fff;border:2.500px solid var(--k);border-radius:9px;padding:3px 11px;font-weight:900;font-size:13.500px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.4);pointer-events:none}
 .uyari{color:#ff9d8c;font-size:12.500px;font-weight:800;margin-top:2px}
+.panel{position:relative}.bd{scrollbar-width:none}.bd::-webkit-scrollbar{display:none}
+.panel>.bd.kayar{padding-right:46px;padding-bottom:46px}
+.kay{position:absolute;right:11px;width:22px;background:#2c1c12;border:3px solid var(--k);border-radius:12px;box-shadow:inset 0 3px 5px rgba(0,0,0,.6),0 0 0 2px #7d5a3d;touch-action:none;cursor:pointer;z-index:3}
+.kay::before{content:"";position:absolute;inset:-6px -12px}
+.kay i{position:absolute;left:0;right:0;top:0;border:2.500px solid var(--k);border-radius:9px;background:repeating-linear-gradient(transparent 0 3px,rgba(60,30,5,.6) 3px 5px,transparent 5px 7px) center/9px 19px no-repeat,linear-gradient(90deg,#ffd578,#f0b23a 55%,#c9861b)}
+.kay.tut i{background-color:#fff0b8;filter:brightness(1.12)}
+.dahavar{position:absolute;left:50%;transform:translateX(-50%);margin-left:-14px;z-index:3;background:var(--gold);color:var(--k);border:2.500px solid var(--k);border-radius:14px;padding:3px 14px;font-weight:800;font-size:12.500px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.45);transition:opacity .18s}
+.dahavar b{display:inline-block;width:8px;height:8px;border:solid var(--k);border-width:0 3px 3px 0;margin-left:6px;animation:dv .6s ease-in-out infinite alternate}
+@keyframes dv{from{transform:translateY(-4px) rotate(45deg)}to{transform:translateY(0) rotate(45deg)}}.dahavar.yok{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1114,7 +1123,7 @@ ${s}::before,${s}::after,${g}::before,${g}::after{background:linear-gradient(tra
   return { TILES, RACKS, css };
 })();
 
-const VERSION = '1.9.0';
+const VERSION = '1.10.0';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -1227,11 +1236,38 @@ function fit() {
   app.style.transform = rot ? `translateX(${w}px) rotate(90deg)` : '';
   const c = getComputedStyle($('#probe')); ins = [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].map(parseFloat);
   if (view === 'game') { geometry(); render(); }
+  slider($('#screen')); slider($('#over'));
 }
 const toApp = e => rot ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];
 addEventListener('resize', () => { fit(); setTimeout(fit, 250); }); addEventListener('orientationchange', () => setTimeout(fit, 300));
 ['gesturestart', 'dblclick', 'contextmenu'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
 document.addEventListener('touchmove', e => { if (!e.target.closest('.bd')) e.preventDefault(); }, { passive: false });
+
+// ==== kaydırma çubuğu: içerik sığmayınca pencerenin sağında çıkar
+function slider(root, keep = 0) {
+  const bd = root.querySelector('.panel>.bd'); if (!bd) return;
+  const P = bd.parentElement; P.querySelectorAll('.kay,.dahavar').forEach(e => e.remove()); bd.classList.remove('kayar'); bd.onscroll = null;
+  if (bd.scrollHeight <= bd.clientHeight + 4) return;
+  bd.classList.add('kayar'); if (keep) bd.scrollTop = keep;
+  const K = document.createElement('div'), more = document.createElement('button'); K.className = 'kay'; K.innerHTML = '<i></i>';
+  more.className = 'dahavar'; more.innerHTML = 'Aşağıda daha var <b></b>'; P.append(K, more);
+  K.style.top = bd.offsetTop + 8 + 'px'; K.style.height = bd.clientHeight - 16 + 'px'; more.style.top = bd.offsetTop + bd.clientHeight - 38 + 'px';
+  const th = K.firstChild, track = bd.clientHeight - 22, max = () => bd.scrollHeight - bd.clientHeight;
+  const h = Math.max(46, track * bd.clientHeight / bd.scrollHeight), room = track - h;
+  th.style.height = h + 'px';
+  const upd = () => { const m = max(); th.style.transform = `translateY(${m > 0 ? Math.min(1, bd.scrollTop / m) * room : 0}px)`; more.classList.toggle('yok', bd.scrollTop > m - 14); };
+  bd.onscroll = upd; upd();
+  more.onclick = () => bd.scrollBy({ top: bd.clientHeight * 0.75, behavior: 'smooth' });
+  let d = null;
+  K.onpointerdown = e => {
+    e.preventDefault(); e.stopPropagation();
+    const y = toApp(e)[1], r = K.getBoundingClientRect(), t0 = rot ? innerWidth - r.right : r.top, pos = max() ? bd.scrollTop / max() * room : 0;
+    if (y < t0 + 3 + pos || y > t0 + 3 + pos + h) bd.scrollTop = (y - t0 - 3 - h / 2) / room * max(); // boş oluğa dokununca oraya git
+    d = { y, s: bd.scrollTop, id: e.pointerId }; K.classList.add('tut'); try { K.setPointerCapture(e.pointerId); } catch (_) {}
+  };
+  K.onpointermove = e => { if (d && d.id === e.pointerId) bd.scrollTop = d.s + (toApp(e)[1] - d.y) / room * max(); };
+  K.onpointerup = K.onpointercancel = () => { d = null; K.classList.remove('tut'); };
+}
 
 // ==== menüler
 let view = 'home', bgKind = '';
@@ -1243,7 +1279,10 @@ function look() {
 function screen(name, html, on = {}) {
   if (name !== view) $('#toast').classList.remove('on');
   view = name; hush(); clearTimeout(idleT); closeOver(); bg('menu'); clearTimeout(botT);
-  $('#screen').innerHTML = html; $('#screen').hidden = false; $('#game').hidden = true;
+  const same = $('#screen').dataset.n === name, bd0 = $('#screen .bd'), top = same && bd0 ? bd0.scrollTop : 0; // aynı ekranda seçim yapınca yerinde kal
+  $('#screen').innerHTML = html; $('#screen').dataset.n = name; $('#screen').hidden = false; $('#game').hidden = true;
+  if (top && $('#screen .bd')) $('#screen .bd').scrollTop = top;
+  slider($('#screen'), top);
   $('#screen').onclick = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) { const f = on[b.dataset.a]; f && f(b.dataset.v, b); } };
 }
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -1342,7 +1381,7 @@ function collection() {
   screen('coll', `<div class="screen"><div class="panel" style="width:760px">${head('Koleksiyon')}<div class="bd">
   <div class="tabs"><button class="btn ${collTab === 'tile' ? 'pri' : ''}" data-a="t" data-v="tile">Taşlar</button><button class="btn ${collTab === 'rack' ? 'pri' : ''}" data-a="t" data-v="rack">Istakalar</button></div>
   <div class="items">${ITEMS[collTab].map(card).join('')}</div></div></div></div>`, {
-    back: () => { look(); home(); }, t: v => { collTab = v; collection(); },
+    back: () => { look(); home(); }, t: v => { collTab = v; $('#screen').dataset.n = ''; collection(); },
     l: v => {
       const it = ITEMS[collTab].find(x => x.id === v);
       if (!unlocked(it)) { Snd.play('no'); return toast('Bu ürün kilitli. Altında yazan başarımı tamamla.'); }
@@ -1468,7 +1507,7 @@ let M = null, avs = [], G = {}, botT = 0, els = [], sel = [], drag = null, newTi
 const DIM = 1.36;
 function openGame(fresh) {
   M = D.match; view = 'game'; bg('table'); look(); sel = []; drag = null; newTile = -1; hush(); closeOver();
-  $('#screen').hidden = true; $('#screen').innerHTML = ''; $('#game').hidden = false;
+  $('#screen').hidden = true; $('#screen').innerHTML = ''; $('#screen').dataset.n = ''; $('#game').hidden = false;
   avs = M.names.map(ART.avatar); buildTiles(); geometry();
   if (fresh) { dealAnim(); if (M.h.hands[0].includes(M.h.ok.g)) setTimeout(() => toast('Gösterge sende! Çiftte her taşın yerine geçer.', 3200), 1000); } else render();
   loop();
@@ -1844,7 +1883,7 @@ function tap(z, d, x, y) {
 // ==== pencereler
 function closeOver() { $('#over').innerHTML = ''; }
 function over(html, on) {
-  $('#over').innerHTML = `<div class="over">${html}</div>`;
+  $('#over').innerHTML = `<div class="over">${html}</div>`; slider($('#over'));
   $('#over').onclick = e => { const b = e.target.closest('[data-a]'); if (b) on[b.dataset.a] && on[b.dataset.a](b.dataset.v); };
 }
 const nameOf = p => M.names[p] + (p === 0 ? ' (sen)' : E.partner(M, 0) === p ? ' (eş)' : '');
