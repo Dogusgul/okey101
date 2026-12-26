@@ -195,6 +195,9 @@ th .av{width:22px;height:22px;vertical-align:middle;margin-right:5px}.btn.red:di
 #sira{position:absolute;left:0;right:0;z-index:40;display:flex;justify-content:center;pointer-events:none}#sira div{background:var(--gold);color:var(--k);border:4px solid var(--k);border-radius:20px;padding:8px 30px;font-size:34px;font-weight:900;box-shadow:0 6px 0 var(--k),0 0 40px rgba(255,214,102,.75);animation:sirag 1.5s ease both}@keyframes sirag{0%{transform:scale(.4);opacity:0}14%{transform:scale(1.12);opacity:1}24%{transform:scale(1)}82%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:0}}
 #game.sirada #under .rackbox{box-shadow:0 0 0 4px #ffd25e,0 0 20px 5px rgba(255,210,94,.8)}#game.acele #under .rackbox{animation:acele .5s ease-in-out infinite alternate}@keyframes acele{from{box-shadow:0 0 0 3px #7a1d14,0 0 4px 1px rgba(255,60,40,.3)}to{box-shadow:0 0 0 6px #ff3b2a,0 0 26px 9px rgba(255,60,40,.95)}}
 @media (prefers-reduced-motion:reduce){#sira div{animation:none}#game.acele #under .rackbox{animation:none;box-shadow:0 0 0 6px #ff3b2a}}
+.kut{flex:1 1 0;min-width:0;max-width:88px;width:88px;display:flex;flex-direction:column;align-items:center}.kut .char{flex:none;width:100%}
+.kosl{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:9px;min-height:16px}.kosl small{font-size:11px;font-weight:600;color:#d9bf94;opacity:.6;white-space:nowrap}.kosb{position:relative;width:38px;height:38px;border-radius:50%;padding:0;border:0;opacity:.75}.kosb .av{width:100%;height:100%;display:block}.kosb.on{opacity:1;box-shadow:0 0 0 3px var(--gold)}.kosb b{position:absolute;right:-1px;top:-1px;width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid var(--k)}
+.item .pick .show>.av{width:70px;height:70px}.pick.lock .show>.av{filter:grayscale(1)}
 </style>
 </head>
 <body>
@@ -988,11 +991,13 @@ const ART = (() => {
       front: h => `<path d="M24 40Q22 24 34 17Q50 9 66 17Q78 24 76 40Q74 32 68 27Q61 32 50 28Q39 32 32 27Q26 32 24 40Z" fill="${h}" ${st()}/>` + line('M40 20Q50 16 60 20', '#4d4240', 2.6) },
   };
   let uid = 0;
+  // kostüm: aynı karakterin başka hali. k: kimin, geri kalanı değişen parçalar (yuz: yüzün üstüne, ust: saçın üstüne çizilir)
+  const KOST = {}, ekle = o => { for (const id in o) KOST[id] = { id, ...o[id], c: { ...C[o[id].k], ...o[id].c } }; };
   function avatar(name) {
-    const c = C[name] || C.Metin, id = 'av' + (++uid), F = FACE[c.face], h = c.hair;
-    const eye = x => `<ellipse cx="${x}" cy="49.500" rx="5.400" ry="5" fill="#fff"/><circle cx="${x}" cy="49.800" r="3.900" fill="${c.eye}"/><circle cx="${x}" cy="49.800" r="1.900" fill="${K}"/><circle cx="${x + 1.4}" cy="48.200" r="1.200" fill="#fff"/>` + line(`M${x - 6} 48Q${x} 42.500 ${x + 6} 48`, K, 2.4);
+    const c = KOST[name] ? KOST[name].c : C[name] || C.Metin, id = 'av' + (++uid), F = FACE[c.face], h = c.hair;
+    const eye = x => c.goz ? c.goz(x) : `<ellipse cx="${x}" cy="49.500" rx="5.400" ry="5" fill="#fff"/><circle cx="${x}" cy="49.800" r="3.900" fill="${c.eye}"/><circle cx="${x}" cy="49.800" r="1.900" fill="${K}"/><circle cx="${x + 1.4}" cy="48.200" r="1.200" fill="#fff"/>` + line(`M${x - 6} 48Q${x} 42.500 ${x + 6} 48`, K, 2.4);
     return `<svg viewBox="0 0 100 100" class="av"><defs><clipPath id="${id}"><circle cx="50" cy="50" r="47"/></clipPath><clipPath id="${id}f"><path d="${F}"/></clipPath></defs><circle cx="50" cy="50" r="47" fill="${c.bg}"/>
-<g clip-path="url(#${id})"><g transform="translate(7.500 5) scale(.85)">${c.back ? c.back(h) : ''}<path d="M39 66V77Q50 90 61 77V66Z" fill="${c.skin}" ${st()}/>${c.body}
+<g clip-path="url(#${id})">${c.fon || ''}<g transform="${c.yer || 'translate(7.500 5) scale(.85)'}">${c.back ? c.back(h) : ''}<path d="M39 66V77Q50 90 61 77V66Z" fill="${c.skin}" ${st()}/>${c.body}
 <circle cx="22" cy="52" r="5.500" fill="${c.skin}" ${st()}/><circle cx="78" cy="52" r="5.500" fill="${c.skin}" ${st()}/><path d="${F}" fill="${c.skin}" ${st()}/>
 <g clip-path="url(#${id}f)">${c.stubble ? `<path d="M20 50Q27 62 36 60Q50 55 64 60Q73 62 80 50V84H20Z" fill="${h}" opacity="${c.stubble}"/>` : ''}
 ${c.fade ? `<path d="M18 48V20H82V48H75Q75 38 71 31H29Q25 38 25 48Z" fill="${h}" opacity=".55"/>` : ''}${c.beard ? `<path d="M20 47Q26 61 36 60Q50 54 64 60Q74 61 80 47V84H20Z" fill="${c.beard}" ${st(2.5)}/>` : ''}<circle cx="30" cy="59" r="4.500" fill="#e8705a" opacity="${c.beard ? 0 : .3}"/><circle cx="70" cy="59" r="4.500" fill="#e8705a" opacity="${c.beard ? 0 : .3}"/></g>
@@ -1000,9 +1005,9 @@ ${c.beard && !c.kisa ? `<path d="M23 60Q24 88 50 90Q76 88 77 60Q72 76 50 76Q28 7
 ${eye(38)}${eye(62)}${line('M31 41Q38 36.500 44 40M56 40Q62 36.500 69 41', h, c.brow)}${line('M50 52Q53 57 48.500 58', '#a8683f', 2.4)}
 ${c.stache === 'kalin' ? `<path d="M36 64.500Q43 57.500 50 61Q57 57.500 64 64.500Q56 67 50 64.500Q44 67 36 64.500Z" fill="${h}"/>` : c.stache ? line('M41 63.500Q46 60.500 50 62.500Q54 60.500 59 63.500', h, 2.4) : ''}
 ${c.goatee ? `<path d="M43 73Q50 71 57 73Q56 79.500 50 80Q44 79.500 43 73Z" fill="${h}"/>` : ''}
-${c.kisa ? `<path d="M42 67.500Q50 63.500 58 67.500Q50 73.500 42 67.500Z" fill="#d98478" ${st(2)}/>` : c.beard ? `<path d="M41 66Q50 63.500 59 66Q56 73 50 73Q44 73 41 66Z" fill="#d98478" ${st(2)}/><path d="M42.500 66.500Q50 65 57.500 66.500L56 69H44Z" fill="#fff"/>` : line('M43 67.500Q50 72 57.500 67', K, 2.8)}
+${c.kisa ? `<path d="M42 67.500Q50 63.500 58 67.500Q50 73.500 42 67.500Z" fill="#d98478" ${st(2)}/>` : c.beard ? `<path d="M41 66Q50 63.500 59 66Q56 73 50 73Q44 73 41 66Z" fill="#d98478" ${st(2)}/><path d="M42.500 66.500Q50 65 57.500 66.500L56 69H44Z" fill="#fff"/>` : c.agiz || line('M43 67.500Q50 72 57.500 67', K, 2.8)}${c.yuz || ''}
 ${c.glasses ? `<g fill="#fff" fill-opacity=".18" stroke="${c.glasses}" stroke-width="3.200" stroke-linejoin="round"><rect x="28.500" y="42.500" width="19" height="14.500" rx="4"/><rect x="52.500" y="42.500" width="19" height="14.500" rx="4"/><path d="M47.500 47Q50 45 52.500 47M28.500 46L22 45M71.500 46L78 45" fill="none"/></g>` : ''}
-${c.front(h)}</g></g><circle cx="50" cy="50" r="47" fill="none" stroke="${K}" stroke-width="5"/></svg>`;
+${c.front(h)}${c.ust || ''}</g></g><circle cx="50" cy="50" r="47" fill="none" stroke="${K}" stroke-width="5"/></svg>`;
   }
 
   // profil: içi siyah karakter
@@ -1039,7 +1044,79 @@ ${c.front(h)}</g></g><circle cx="50" cy="50" r="47" fill="none" stroke="${K}" st
   const icon = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#2f8059"/><ellipse cx="110" cy="110" rx="130" ry="70" fill="#3f9a6b"/><ellipse cx="420" cy="380" rx="140" ry="80" fill="#276f4d"/><ellipse cx="256" cy="440" rx="170" ry="26" fill="#143d2a" opacity=".4"/>
 <g transform="rotate(-9 180 260)"><rect x="70" y="98" width="196" height="300" rx="34" fill="#cfd3d8" stroke="${K}" stroke-width="15"/><rect x="70" y="82" width="196" height="292" rx="34" fill="#fff" stroke="${K}" stroke-width="15"/><text x="168" y="282" text-anchor="middle" font-family="DejaVu Sans" font-weight="900" font-size="150" textLength="150" lengthAdjust="spacingAndGlyphs" fill="#d5453a">10</text></g>
 <g transform="rotate(8 350 260)"><rect x="262" y="118" width="180" height="290" rx="34" fill="#cfd3d8" stroke="${K}" stroke-width="15"/><rect x="262" y="102" width="180" height="282" rx="34" fill="#fff" stroke="${K}" stroke-width="15"/><text x="352" y="302" text-anchor="middle" font-family="DejaVu Sans" font-weight="900" font-size="160" fill="#2b74c9">1</text></g></svg>`;
-  return { avatar, golge, menuScene, logo, star, lock, medal, icon };
+  return { avatar, golge, KOST, ekle, cizgi: { K, st, line, tee }, menuScene, logo, star, lock, medal, icon };
+})();
+
+// Karakter kostümleri. Kimliği (oyundaki adı) değişmez, yalnız görünüşü değişir. Yeni kostüm: buraya çizimi, ui.js ACH'ye başarımı, kod-uret.js'e kodu eklenir
+(() => {
+  const { K, st, line, tee } = ART.cizgi, P = (d, f, w = 3) => `<path d="${d}" fill="${f}" ${w ? st(w) : ''}/>`;
+  const yildiz = (x, y, k, f) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -10L2.900 -3.400L10 -3L4.500 1.700L6.200 8.600L0 4.800L-6.200 8.600L-4.500 1.700L-10 -3L-2.900 -3.400Z" fill="${f}" ${st(2 / k)}/>`;
+  ART.ekle({
+    zombi: { k: 'Eren', ad: 'Zombi Eren', c: {
+      skin: '#a3c47e', hair: '#3d3a2c', bg: '#4b3c74', brow: 3.2,
+      fon: `<circle cx="78" cy="22" r="12" fill="#f3ecc0"/><circle cx="74" cy="19" r="2.500" fill="#d9cf98"/><circle cx="81" cy="26" r="1.800" fill="#d9cf98"/>` + P('M7 100V66Q7 57 15 57Q23 57 23 66V100Z', '#7d7a94', 2.5) + P('M78 100V70Q78 62 85 62Q93 62 93 70V100Z', '#7d7a94', 2.5) + line('M11 67H19M15 63V74M82 71H89', '#4b4866', 2.200),
+      body: P('M10 122Q13 80 36 75L41 86L47 79L52 90L58 80L64 75Q87 80 90 122Z', '#39404a') + P('M20 97L30 93L26 103L36 104L24 113Z', '#a3c47e', 2.2) + line('M25 101L31 100', '#6f8f50', 1.8) + P('M70 90L78 96L72 100L80 108L68 104Z', '#a3c47e', 2.2) + line('M44 98Q50 103 57 99', '#20252c', 2.2),
+      goz: x => x < 50 ? `<ellipse cx="38" cy="49.500" rx="7.600" ry="7.200" fill="#fbf3a6" ${st(2.4)}/><circle cx="37" cy="50.500" r="2.300" fill="${K}"/>` + line('M31.500 59.500Q38 63 44 59', '#5f7d45', 2.4) + line('M33 45.500l2.200 1.800M43.600 46l-2 1.600', '#d8604a', 1.3)
+        : `<ellipse cx="62" cy="50.500" rx="5.600" ry="5" fill="#fbf3a6"/><circle cx="63" cy="51.500" r="2.100" fill="${K}"/>` + P('M55.500 50.500Q56 44 62 44Q68.500 44 68.500 50.500Q62 47.500 55.500 50.500Z', '#87a864', 2.2) + line('M56.500 58Q62 60.500 67.500 57.500', '#5f7d45', 2.4),
+      stache: 0, goatee: 0,
+      agiz: P('M37 66Q44 63 50 65.500Q57 63 63 67Q62 75.500 50 75.500Q39 75.500 37 66Z', '#4a1f2a', 2.6) + `<path d="M41 65.800h4.500v3.600h-4.500zM52 65.800h4.300v4h-4.300zM46.500 75v-3.600h4.500v3.600z" fill="#f2eec2" stroke="${K}" stroke-width="1.100"/>` + line('M59.500 74Q61 80 59 84', '#7fbf4a', 3),
+      yuz: line('M66 60L74 66M66.500 65L69.500 60.500M70.500 68L73.500 63.500', '#7a2f35', 2.1) + `<path d="M43 73Q50 71 57 73" fill="none"/>`,
+      front: h => P('M23 47Q19 34 25 27Q24 13 40 14Q46 7 55 11L57 20L51 24L54 31L47 29L43 35L38 30L32 38L30 32Q26 38 23 47Z', h) + P('M77 47Q81 35 77 27L73 30L74 36Z', h) + P('M55 11Q71 9 76 25Q77 30 73 31Q63 34 54 31L51 24L57 20Z', '#f08fa0', 2.6) + line('M60 15Q64 19 60 23M66 15Q70 20 66 25Q70 27 73 25M57 27Q61 26 64 29', '#b94a63', 2.2) + line('M33 24Q38 18 45 18', '#62604a', 2.8),
+      ust: line('M27 41L35 37M28.500 36.500L31 41.500M32.500 35L35 39.500', '#7a2f35', 1.9),
+    } },
+    kose: { k: 'Doğuş', ad: 'Köse Doğuş', c: { // tek fark: sakal yok, gülüşü aynı
+      beard: 0, agiz: P('M41 66Q50 63.500 59 66Q56 73 50 73Q44 73 41 66Z', '#d98478', 2) + '<path d="M42.500 66.500Q50 65 57.500 66.500L56 69H44Z" fill="#fff"/>',
+    } },
+    parti: { k: 'Aziz', ad: 'Parti Çocuğu Aziz', c: {
+      bg: '#5b2a8c',
+      fon: `<path d="M50 50L-10 8V32ZM50 50L108 2V26ZM50 50L20 -10H38Z" fill="#ff5fc0" opacity=".45"/><path d="M50 50L62 -10H82ZM50 50L108 44V68ZM50 50L-10 50V72Z" fill="#4fd9ff" opacity=".4"/>` + `<g transform="translate(4.500 9)">` + line('M17 -6V12', K, 2) + `<circle cx="17" cy="20" r="9.500" fill="#dfe6f2" ${st(2.5)}/><path d="M8 17H26M8 23H26M13 11.500Q10 20 13 28.500M21 11.500Q24 20 21 28.500" fill="none" stroke="#7f8ba3" stroke-width="1.500"/><circle cx="14" cy="15" r="1.800" fill="#fff"/></g>`
+        + [[33, 9, '#ffe45c', 20], [88, 34, '#5fe0a0', 50], [80, 12, '#ff8a3c', -20], [7, 44, '#ffe45c', 10], [92, 60, '#ff5fc0', 30], [8, 66, '#4fd9ff', -30], [68, 6, '#4fd9ff', 60]].map(([x, y, c, a]) => `<rect x="${x}" y="${y}" width="5" height="3" rx=".8" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`).join(''),
+      body: P('M10 122Q13 80 36 75L50 100L64 75Q87 80 90 122Z', '#ff4fa8') + [[22, 96], [30, 108], [73, 94], [80, 107], [66, 109]].map(([x, y]) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="-3.600" rx="2.300" ry="3.400" fill="#ffe45c" transform="rotate(${a})"/>`).join('')}<circle r="1.700" fill="#ff8a3c"/></g>`).join('') + P('M36 73L50 100L37 95L29 80Z', '#ff86c4', 2.5) + P('M64 73L50 100L63 95L71 80Z', '#ff86c4', 2.5)
+        + line('M38 79Q41 94 50 97Q59 94 62 79', K, 5) + `<path d="M38 79Q41 94 50 97Q59 94 62 79" fill="none" stroke="#ffd23c" stroke-width="3" stroke-dasharray="3.500 1.500"/>` + yildiz(50, 99, .62, '#ffd23c'),
+      agiz: P('M39 64.500Q50 67 61 64.500Q59 75 50 75Q41 75 39 64.500Z', '#8a2f38', 2.6) + '<path d="M41 65.800Q50 67.800 59 65.800L58 69H42Z" fill="#fff"/><path d="M45 73.500Q50 70.500 55 73.500Q50 75.500 45 73.500Z" fill="#f08a8a"/>',
+      yuz: `<g ${st(3)}><path d="M26 43H48Q49 57 37 57Q26 57 26 43Z" fill="#171d3a"/><path d="M52 43H74Q74 57 63 57Q51 57 52 43Z" fill="#171d3a"/><path d="M26 44L21 42M74 44L79 42M48 45Q50 43.500 52 45" fill="none"/></g><path d="M29 45.500H36L31.500 52Q29 49 29 45.500ZM55 45.500H62L57.500 53Q55 50 55 45.500Z" fill="#ff5fc0" opacity=".85"/><path d="M39 45.500H42L36 54.500L33.800 53.600ZM65 45.500H68L62 54.500L59.800 53.600Z" fill="#4fd9ff" opacity=".85"/>`,
+      ust: `<g transform="translate(62 18) rotate(16) scale(.62)">${P('M-13 6L0 -26L13 6Q0 11 -13 6Z', '#3fc6e8', 2.8)}<path d="M-8.500 -4L5 -13M-11.500 4L10.500 -4" stroke="#ffe45c" stroke-width="3.200"/>${yildiz(0, -26, .62, '#ff5fc0')}</g>`,
+    } },
+    burger: { k: 'Okan', ad: 'Fast Food Okan', c: { // uydurma zincir: 101 Burger
+      bg: '#ffd98a',
+      fon: `<g transform="translate(15.500 39) rotate(-10) scale(1.15)">${P('M-7 -1H7L5 11H-5Z', '#2aa7a0', 2)}<path d="M-5 -1V-8H-2.500V-1ZM-1.500 -1V-10H1V-1ZM2 -1V-7H4.500V-1Z" fill="#ffcf4a" stroke="${K}" stroke-width="1.600"/></g><g transform="translate(85 39) rotate(8) scale(1.1)">${P('M-6 -6H6L4.500 11H-4.500Z', '#fff', 2)}<path d="M-5.500 -1H5.500L5 5H-5Z" fill="#f0703a"/>${line('M1 -6L4 -14', '#f0703a', 2.200)}</g>`,
+      body: tee('#2aa7a0') + P('M36 74Q50 90 64 74L70 80L58 96L50 88L42 96L30 80Z', '#f0703a', 2.6) + '<path d="M20 100Q23 90 28 85M80 100Q77 90 72 85" fill="none" stroke="#f0703a" stroke-width="4" stroke-linecap="round"/>' + `<rect x="58.500" y="90" width="22" height="9.500" rx="2.500" fill="#fff" ${st(2)}/><text x="69.500" y="97.500" font-family="Arial,Helvetica,sans-serif" font-size="6.800" textLength="17.500" lengthAdjust="spacingAndGlyphs" font-weight="900" text-anchor="middle" fill="${K}">OKAN</text>` + yildiz(31, 97, .55, '#ffcf4a'),
+      goz: x => `<ellipse cx="${x}" cy="50" rx="5.400" ry="4.600" fill="#fff"/><circle cx="${x}" cy="50.600" r="3.700" fill="#2f8fe0"/><circle cx="${x}" cy="50.600" r="1.800" fill="${K}"/><circle cx="${x + 1.3}" cy="49.300" r="1.100" fill="#fff"/><path d="M${x - 6.500} 50Q${x - 5} 44 ${x} 44Q${x + 5} 44 ${x + 6.500} 50Q${x} 47.200 ${x - 6.500} 50Z" fill="#e2b48e"/>` + line(`M${x - 6} 49.800Q${x} 47 ${x + 6} 49.800`, K, 2.4) + line(`M${x - 4} 57Q${x} 58.500 ${x + 4} 57`, '#cf9a78', 1.8),
+      agiz: line('M43 69H57', K, 2.8),
+      front: h => P('M23 47Q21 36 24 29H76Q79 36 77 47Q75 40 74 35H26Q25 40 23 47Z', h),
+      ust: P('M23 32Q20 7 50 6Q80 7 77 32Q50 25 23 32Z', '#2aa7a0', 3) + line('M50 6Q38 12 36 27M50 6Q62 12 64 27', '#1d7d78', 2) + P('M20 33Q50 22 80 33Q84 38 78 40Q50 30 22 40Q16 38 20 33Z', '#f0703a', 3) + '<circle cx="50" cy="6.500" r="2.300" fill="#f0703a" stroke="#17100c" stroke-width="1.800"/>'
+        + `<circle cx="50" cy="17.500" r="9.300" fill="#fff" ${st(2)}/><path d="M43 16.500Q43 11 50 11Q57 11 57 16.500Z" fill="#e39a3c" stroke="${K}" stroke-width="1.400"/><path d="M42.500 17h15v2q-2 1.800 -3.700 0q-2 1.800 -3.800 0q-2 1.800 -3.700 0q-2 1.800 -3.800 0Z" fill="#6fbf4a"/><rect x="43" y="19.600" width="14" height="2" rx="1" fill="#7a3f22"/><path d="M43.500 22H56.500Q56 24.600 53 24.600H47Q44 24.600 43.500 22Z" fill="#e39a3c" stroke="${K}" stroke-width="1.200"/><path d="M47 13.500h.1M50 12.800h.1M53 13.500h.1" stroke="#fff3c4" stroke-width="1.300" stroke-linecap="round"/>`,
+    } },
+    kurt: { k: 'Yiğit', ad: 'Kurt Yiğit', c: {
+      yer: 'translate(12.500 15) scale(.75)',
+      bg: '#24386b',
+      fon: `<circle cx="24" cy="24" r="15" fill="#f3ecc0"/><circle cx="19" cy="20" r="3" fill="#d9cf98"/><circle cx="29" cy="29" r="2.200" fill="#d9cf98"/><path d="M0 74L16 54L28 68L40 50L60 68L76 48L100 72V100H0Z" fill="#16244a"/>` + [[80, 14], [92, 32], [60, 8], [8, 48]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.200" fill="#fff"/>`).join(''),
+      back: () => P('M14 56Q8 30 22 16Q50 0 78 16Q92 30 86 56L92 66L84 66L88 78L78 76L76 90H24L22 76L12 78L16 66L8 66Z', '#6d7585'),
+      body: tee('#23262e') + P('M4 124Q4 92 24 79L30 88L36 77L42 90L50 82L58 90L64 77L70 88L76 79Q96 92 96 124H78Q76 106 68 100L62 108L56 99L50 107L44 99L38 108L32 100Q24 106 22 124Z', '#8a93a5') + line('M16 104l3 7M84 104l-3 7M29 93l2 6M71 93l-2 6', '#5c6474', 2.400) + line('M41 99Q50 113 59 99', '#d7dbe4', 2) + `<path d="M50 107Q46 110 48 116L50 120L52 116Q54 110 50 107Z" fill="#fffbea" ${st(1.800)}/>`,
+      // hilal bıyık
+      stache: 0, yuz: P('M50 61Q42 58.500 37 63.500Q34.500 68 35 75Q38 74.500 39 69.500Q41 65.800 50 65.500Q59 65.800 61 69.500Q62 74.500 65 75Q65.500 68 63 63.500Q58 58.500 50 61Z', '#231b1b', 1.200),
+      front: h => P('M27 34Q25 26 31 22Q50 14 69 22Q75 26 73 34Q50 26 27 34Z', h, 2.6),
+      ust: P('M17 45Q14 22 26 12L22 -8L38 4Q50 0 62 4L78 -8L74 12Q86 22 83 45L77 39L75 31L69 34L65 26L58 31L50 24L42 31L35 26L31 34L25 31L23 39Z', '#8a93a5', 3) + P('M26 -1L35 6Q29 9 28 13Z', '#e0a3a8', 2) + P('M74 -1L65 6Q71 9 72 13Z', '#e0a3a8', 2) + P('M50 25L42 19Q44 10 50 9Q56 10 58 19Z', '#c9cfda', 2.2) + `<path d="M46 19.500Q50 17.500 54 19.500Q52.500 23.500 50 24Q47.500 23.500 46 19.500Z" fill="${K}"/>` + '<path d="M33 15.500L41 18.500Q36 20.500 33 15.500ZM67 15.500L59 18.500Q64 20.500 67 15.500Z" fill="#ffd23c" stroke="#17100c" stroke-width="1.800" stroke-linejoin="round"/>' + line('M22 27l4 4M78 27l-4 4', '#5c6474', 2.200),
+    } },
+    asker: { k: 'Metin', ad: 'Asker Metin', c: {
+      bg: '#c9c19a', hair: '#8a5c34',
+      fon: '<path d="M0 66Q26 52 52 62Q78 50 100 62V100H0Z" fill="#a39b6c"/><path d="M0 78Q30 66 60 76Q82 68 100 76V100H0Z" fill="#847f55"/>',
+      body: P('M8 122Q11 82 34 75L50 90L66 75Q89 82 92 122Z', '#7c8452') + '<g><path d="M14 104Q20 92 32 96Q30 106 20 109Q14 110 14 104ZM60 106Q66 98 76 103Q78 112 68 115Q60 114 60 106ZM36 112Q42 106 50 111Q48 119 40 119Q35 118 36 112Z" fill="#4c5634"/><path d="M24 86Q31 82 35 88Q32 94 26 93ZM74 86Q82 88 82 96Q75 98 71 92ZM52 96Q58 94 61 99Q57 104 52 102Z" fill="#b3a673"/><path d="M80 108Q88 104 89 114L84 118ZM28 113Q33 110 34 116L29 119Z" fill="#33391f"/></g>'
+        + P('M34 74L50 90L42 99L28 82Z', '#8d9560', 2.6) + P('M66 74L50 90L58 99L72 82Z', '#8d9560', 2.6) + P('M43 80L50 90L57 80Q50 84 43 80Z', '#5a6340', 2) + line('M50 91V122', K, 2.200) + `<rect x="60" y="91" width="21" height="8" rx="1.500" fill="#5a6340" ${st(1.800)}/><text x="70.500" y="97.300" font-family="Arial,Helvetica,sans-serif" font-size="5.600" textLength="17" lengthAdjust="spacingAndGlyphs" font-weight="900" text-anchor="middle" fill="#efe9c8">METİN</text>`
+        + `<g transform="translate(1 -11)"><rect x="21" y="101" width="15" height="10" rx="1.200" fill="#d8262e" ${st(1.800)}/><circle cx="27" cy="106" r="2.700" fill="#fff"/><circle cx="27.900" cy="106" r="2.150" fill="#d8262e"/><path d="M31 104.500l.5 1 1.100.1-.8.800.2 1.100-1-.5-1 .5.2-1.100-.8-.8 1.100-.1z" fill="#fff"/></g>` + line('M43 86Q42 98 46 103M57 86Q58 96 50 103', '#c9ced8', 1.500),
+      stubble: .1, agiz: line('M43.500 68H56.500', K, 2.8),
+      front: h => P('M24.500 43Q22 27 33 19Q50 10 67 19Q78 27 75.500 43Q74 35 70 30Q50 24 30 30Q26 35 24.500 43Z', h, 3) + line('M36 21l1.500-2M43 18.500l1.200-2.200M50 17.800v-2.400M57 18.500l-1.200-2.200M64 21l-1.500-2M32 26l1.800-1.600M40 24l1.200-2M50 23v-2.200M60 24l-1.200-2M68 26l-1.800-1.600', '#b98552', 1.700),
+    } },
+    usta: { k: 'Fatih', ad: 'Motor Ustası Fatih', c: {
+      bg: '#e8b25a',
+      fon: `<g transform="translate(19 32) scale(.9)">${P('M-3 -13H3L4 -9L8 -11L11 -7L8 -4L12 -2V3L8 4L10 9L6 12L3 9L2 13H-3L-4 9L-8 11L-11 7L-8 4L-12 2V-3L-8 -4L-10 -8L-6 -11L-3 -9Z', '#8f98a8', 2.2)}<circle r="4" fill="#e8b25a" ${st(2)}/></g><g transform="translate(83 27) rotate(24)">${P('M-3 -3V20Q0 24 3 20V-3Q8 -6 7 -14L3 -10H-3L-7 -14Q-8 -6 -3 -3Z', '#c3cad6', 2.2)}</g>`,
+      body: P('M10 122Q13 80 36 75L50 86L64 75Q87 80 90 122Z', '#2f4a86') + P('M38 73Q50 84 62 73L60 90L50 97L40 90Z', '#e9e4da', 2.4) + P('M36 73L50 97L38 97L28 80Z', '#3f61a8', 2.6) + P('M64 73L50 97L62 97L72 80Z', '#3f61a8', 2.6) + line('M50 98V122', '#c9ced8', 2.600)
+        + `<rect x="60" y="91" width="21" height="9" rx="4" fill="#e23b2e" ${st(1.800)}/><text x="70.500" y="97.800" font-family="Arial,Helvetica,sans-serif" font-size="6" textLength="16.500" lengthAdjust="spacingAndGlyphs" font-weight="900" text-anchor="middle" fill="#fff">USTA</text>` + `<g transform="translate(29 90) rotate(-12)">${P('M-2.500 0V16H2.500V0Q6 -2 5.500 -8L2.500 -5H-2.500L-5.500 -8Q-6 -2 -2.500 0Z', '#c3cad6', 1.800)}</g>` + P('M20 97H38V122H20Z', '#26407a', 2) + '<path d="M44 105q-4 2 -3 6q5 2 6 -3zM80 115q4 -1 5 3q-4 3 -6 0z" fill="#17100c" opacity=".7"/>',
+      yuz: '<g fill="#17130f"><path d="M26 53Q31 50.500 35.500 53.500Q33 57 27 57Q24 55.500 26 53Z" opacity=".85"/><path d="M27 58.500Q31 57.500 33 58.800" stroke="#17130f" stroke-width="1.600" fill="none"/><path d="M66 54Q71 52 75 55.500Q73.500 59.500 68 58.500Q64.500 57 66 54Z" opacity=".85"/><path d="M52 33.500Q58 31 64 34Q63 37 57 37Q52 37 52 33.500Z" opacity=".8"/><circle cx="67" cy="36.500" r="1.200"/><circle cx="37" cy="59.500" r="1"/></g><path d="M50.500 56.500q2.500 -1 2.800 1.500q-2 1.500 -3.500 .2z" fill="#17130f" opacity=".8"/>',
+      ust: '<path d="M31 26Q36 23 40 25.500Q38 29 33 29.500Z" fill="#17130f" opacity=".5"/>',
+    } },
+    gercek: { k: 'Muhammet', ad: 'Gerçek Muhammet', c: { glasses: 0 } }, // tek fark: gözlük yok
+  });
 })();
 
 // Taş ve ıstaka tasarımları. Oyun ve Tasarım Atölyesi bu dosyayı ortak kullanır.
@@ -1555,7 +1632,15 @@ const KODLAR = {
  "1k2sbon185wgb": "rack:volkan",
  "2qkiksn8ctyg": "rack:roman",
  "ipielvjke95r": "rack:sandik",
- "2wlgff1pys6b9": "rack:saha"
+ "2wlgff1pys6b9": "rack:saha",
+ "t9ifk81b7idqm": "char:zombi",
+ "1exv1r9eqb033": "char:kose",
+ "19ivfh01qd9cf9": "char:parti",
+ "1njtufdy6dkvz": "char:burger",
+ "a0uz3l1uxhbqe": "char:kurt",
+ "158jy74ybdu8z": "char:asker",
+ "nx1ywd152x5ad": "char:usta",
+ "1x4bp2a1tga6t4": "char:gercek"
 };
 
 // ==== online: oda, lobi, eşitleme. Oyunun tamamı odada durur, sırası gelen hamleyi yazar.
@@ -1570,7 +1655,7 @@ const ON = (() => {
   function view(m, k) {
     m = JSON.parse(JSON.stringify(m)); const h = m.h, A = a => [0, 1, 2, 3].map(i => a[(i + k) % 4]), N = p => p < 0 ? p : (p - k + 4) % 4;
     const res = r => { if (!r) return; r.winner = N(r.winner); for (const x of ['base', 'pens', 'delta']) r[x] = A(r[x]); };
-    m.names = A(m.names); m.scores = A(m.scores); m.dealer = N(m.dealer); m.history.forEach(res); res(h.result);
+    m.names = A(m.names); if (m.kos) m.kos = A(m.kos); m.scores = A(m.scores); m.dealer = N(m.dealer); m.history.forEach(res); res(h.result);
     for (const x of ['hands', 'opened', 'piles', 'turns', 'pens']) h[x] = A(h[x]);
     h.pens.forEach(l => l.forEach(x => { if (x.by !== undefined) x.by = N(x.by); }));
     h.openings.forEach(x => { x.p = N(x.p); }); h.melds.forEach(x => { x.p = N(x.p); });
@@ -1585,7 +1670,7 @@ const ON = (() => {
   // odadan gelen metin ekrana basılır: beklenmeyen karakter ya da bozuk deste kabul edilmez
   function unpack(s) {
     if (typeof s !== 'string' || s.length > 60000 || /[<>&\\]/.test(s)) return null;
-    try { const m = JSON.parse(s); return m.names.every(n => E.NAMES.includes(n)) && [...m.scores, m.handNo, m.cfg.eller].every(Number.isFinite) && E.check(m) ? m : null; } catch (e) { return null; }
+    try { const m = JSON.parse(s); m.kos = m.names.map((n, i) => kosGecerli((Array.isArray(m.kos) ? m.kos : [])[i], n)); return m.names.every(n => E.NAMES.includes(n)) && [...m.scores, m.handNo, m.cfg.eller].every(Number.isFinite) && E.check(m) ? m : null; } catch (e) { return null; }
   }
   const cfgOf = c => { c = c || {}; return { esli: !!c.esli, katlamali: !!c.katlamali, eseKatlama: !!c.eseKatlama, eller: [1, 3, 5, 7, 11].includes(c.eller) ? c.eller : 5, islek: c.islek !== false, yardimli: c.yardimli !== false, sure: c.sure === 60 ? 60 : 30 }; };
 
@@ -1617,7 +1702,7 @@ const ON = (() => {
     toast('Oda kuruluyor…', 9000); if (!await begin()) return;
     for (let t = 0; t < 6; t++) {
       const c = [...crypto.getRandomValues(new Uint8Array(4))].map(x => HARF[x % 16]).join('');
-      const o = { host: uid, created: FB.TS, status: 'lobi', cfg: cfgOf({ ...D.cfg, sure: 30 }), members: { [uid]: true }, online: { [uid]: true }, seats: { s0: { u: uid, n: D.main || '' } } };
+      const o = { host: uid, created: FB.TS, status: 'lobi', cfg: cfgOf({ ...D.cfg, sure: 30 }), members: { [uid]: true }, online: { [uid]: true }, seats: { s0: ben(D.main) } };
       try { await FB.set('rooms/' + c, o); } catch (e) { continue; } // kod doluysa kural reddeder
       toast('Oda hazır.', 900); return enter(c);
     }
@@ -1637,7 +1722,7 @@ const ON = (() => {
         if (Object.values(s).some(x => x.u === uid)) return s;
         const i = oyun ? undefined : [0, 1, 2, 3].find(q => !s[sk(q)]);
         if (i === undefined) { if (s.iz && !(bos && r.seats.iz && s.iz.u === r.seats.iz.u)) return; s.iz = { u: uid, a: adim() }; return s; }
-        s[sk(i)] = { u: uid, n: D.main && !Object.values(s).some(x => x.n === D.main) ? D.main : '' }; return s;
+        s[sk(i)] = ben(D.main && !Object.values(s).some(x => x.n === D.main) ? D.main : ''); return s;
       });
       if (!t.ok || !Object.values(t.val).some(x => x.u === uid)) { FB.remove(`rooms/${c}/members/${uid}`).catch(() => {}); toast('Oda dolu.'); return door(); }
       if (t.val.iz && t.val.iz.u === uid) { toast(oyun ? 'Oyun başlamış, izleyici olarak girdin.' : 'Masa dolu, izleyici olarak girdin.', 2600); return await enter(c); }
@@ -1645,6 +1730,7 @@ const ON = (() => {
     toast('Odaya girdin.', 900); await enter(c);
   });
 
+  const ben = n => ({ u: uid, n: n || '', k: (n && giyili(n)) || '' }); // k: giydiği kostüm
   const adim = () => (D.prof && D.prof.ad) || '';
   async function enter(c) {
     stop(); code = c; rev = 0; room = null; me = -1;
@@ -1781,27 +1867,28 @@ const ON = (() => {
     const c = cfgOf(room.cfg), host = isHost(), mineS = izl ? {} : seat(me), taken = [0, 1, 2, 3].map(i => seat(i) && seat(i).n), n = [0, 1, 2, 3].filter(human).length, Z = iz(), tum = n + (Z ? 1 : 0);
     const lab = i => izl ? (c.esli ? (i % 2 ? '2. takım' : '1. takım') : 'Oyuncu') : i === me ? 'Sen' : c.esli && (i + 2) % 4 === me ? 'Eşin' : 'Rakip', ready = n > 0 && tum > 1 && [0, 1, 2, 3].every(i => !human(i) || seat(i).n);
     const sg = (k, o) => `<div class="seg">${o.map(([v, t]) => `<button data-a="set" data-v="${k}:${v}" ${host ? '' : 'disabled'} class="${String(c[k]) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`, op = (t, h) => `<div class="opt">${t}${h}</div>`;
-    const kol = q => { const i = (me + q) % 4, s = seat(i), nm = s && E.NAMES.includes(s.n) ? s.n : ''; return `<button class="slot k${q} ${c.esli ? 'tk' + (q % 2) : ''} ${s ? 'full' : ''} ${s && !online(i) ? 'kop' : ''}" data-a="otur" data-v="${i}">${nm ? ART.avatar(nm) : '<i></i>'}<div><small>${s ? lab(i) + (room.host === s.u ? ' · kurucu' : '') : c.esli ? 'Boş · ' + (izl ? lab(i) : q === 2 ? 'eşinin yeri' : 'rakip') : 'Boş yer'}</small>${s ? (nm || 'Seçiyor…') : 'Bot oturur'}${s && !online(i) ? ' (koptu)' : ''}</div></button>`; };
+    const kol = q => { const i = (me + q) % 4, s = seat(i), nm = s && E.NAMES.includes(s.n) ? s.n : ''; return `<button class="slot k${q} ${c.esli ? 'tk' + (q % 2) : ''} ${s ? 'full' : ''} ${s && !online(i) ? 'kop' : ''}" data-a="otur" data-v="${i}">${nm ? ART.avatar(kosGecerli(s.k, nm) || nm) : '<i></i>'}<div><small>${s ? lab(i) + (room.host === s.u ? ' · kurucu' : '') : c.esli ? 'Boş · ' + (izl ? lab(i) : q === 2 ? 'eşinin yeri' : 'rakip') : 'Boş yer'}</small>${s ? (nm || 'Seçiyor…') : 'Bot oturur'}${s && !online(i) ? ' (koptu)' : ''}</div></button>`; };
     const izz = `<button class="slot kiz ${Z ? 'full' : ''} ${Z && !(room.online && room.online[Z.u]) ? 'kop' : ''}" data-a="otur" data-v="iz"><svg viewBox="0 0 40 40" class="goz"><path d="M3 20Q20 3 37 20Q20 37 3 20Z" fill="#fff" stroke="#17100c" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="20" r="7" fill="#17100c"/><circle cx="22.500" cy="17.500" r="2.300" fill="#fff"/></svg><div><small>İzleyici masası${Z && room.host === Z.u ? ' · kurucu' : ''}</small>${Z ? (Z.u === uid ? 'Sen izliyorsun' : adOk(Z.a) || 'Dolu') : 'Boş'}</div></button>`;
     screen('lobi', `<div class="screen"><div class="panel" style="width:760px">${head(`Oda <b class="kd">${code}</b>`)}<div class="bd">
       <div class="msd ${c.esli ? 'esli' : ''}">${[0, 1, 2, 3].map(kol).join('')}<div class="mst"><svg viewBox="0 0 240 78" preserveAspectRatio="none"><rect x="3" y="3" width="234" height="72" rx="24" fill="#35875f" stroke="#17100c" stroke-width="5"/><rect x="10" y="10" width="220" height="58" rx="18" fill="none" stroke="#b87443" stroke-width="4"/>${c.esli ? '<path d="M120 12V66" stroke="#ffd25e" stroke-width="5" stroke-dasharray="7 6"/><path d="M14 39H226" stroke="#7fc4e8" stroke-width="5" stroke-dasharray="7 6"/>' : ''}</svg><b>${c.esli ? 'Karşılıklı oturanlar eş' : 'Herkes tek'}</b></div>${izz}</div>
-      <div class="chars">${E.NAMES.map(x => { const i = taken.indexOf(x), my = mineS.n === x; return `<button class="char ${i >= 0 ? 'on' : ''} ${i >= 0 && !my ? 'dolu' : ''}" data-a="kar" data-v="${x}">${ART.avatar(x)}${x}${i >= 0 ? `<b class="${my ? 'sen' : ''}">${my ? 'Sen' : 'Dolu'}</b>` : ''}</button>`; }).join('')}</div>
+      <div class="chars">${E.NAMES.map(x => { const i = taken.indexOf(x), my = mineS.n === x; return `<div class="kut"><button class="char ${i >= 0 ? 'on' : ''} ${i >= 0 && !my ? 'dolu' : ''}" data-a="kar" data-v="${x}">${ART.avatar(i >= 0 ? kosGecerli(seat(i).k, x) || x : giyili(x) || x)}${x}${i >= 0 ? `<b class="${my ? 'sen' : ''}">${my ? 'Sen' : 'Dolu'}</b>` : ''}</button>${kosAlt(x)}</div>`; }).join('')}</div>
       <div class="opts" style="margin-top:14px">${op('Oyun türü', sg('esli', [[false, 'Tekli'], [true, 'Eşli']]))}${op('El açma', sg('katlamali', [[false, 'Katlamasız'], [true, 'Katlamalı']]))}${c.esli && c.katlamali ? op('Eşe katlama var mı?', sg('eseKatlama', [[true, 'Var'], [false, 'Yok']])) : ''}
       ${op('El sayısı', sg('eller', [1, 3, 5, 7, 11].map(x => [x, x])))}${op('İşlek cezası', sg('islek', [[true, 'Var'], [false, 'Yok']]))}${op('Yardım', sg('yardimli', [[true, 'Yardımlı'], [false, 'Yardımsız']]))}${op('Hamle süresi', sg('sure', [[30, '30 sn'], [60, '60 sn']]))}</div>
       <div class="note">Online maçlar başarımlara ve istatistiklere sayılmaz.</div></div>
       <div class="ft"><button class="btn" data-a="davet">Kodu gönder</button>${host ? `<button class="btn pri" data-a="go" ${ready ? '' : 'disabled'}>${tum < 2 ? 'Arkadaş bekleniyor' : !n ? 'Masaya oyuncu gerek' : ready ? 'Başlat' : 'Karakter seçiliyor'}</button>` : '<span class="bek">Kurucunun başlatması bekleniyor…</span>'}</div></div></div>`, {
       back: () => leave(), davet: share,
-      kar: x => izl ? toast('Karakter seçmek için masaya otur.') : FB.tx(P('seats'), s => { const t = Object.values(s); if (t.some(q => q.n === x && q.u !== uid)) return; const q = t.find(v => v.u === uid); if (!q || q === s.iz) return; q.n = q.n === x ? '' : x; return s; }).catch(() => {}),
+      ks: v => { giy(v); lobby(); FB.tx(P('seats'), s => { const q = Object.values(s).find(z => z.u === uid); if (!q || q === s.iz || !q.n) return; q.k = giyili(q.n) || ''; return s; }).catch(() => {}); },
+      kar: x => izl ? toast('Karakter seçmek için masaya otur.') : FB.tx(P('seats'), s => { const t = Object.values(s); if (t.some(q => q.n === x && q.u !== uid)) return; const q = t.find(v => v.u === uid); if (!q || q === s.iz) return; q.n = q.n === x ? '' : x; q.k = (q.n && giyili(q.n)) || ''; return s; }).catch(() => {}),
       otur: i => FB.tx(P('seats'), s => {
         const y = i === 'iz' ? 'iz' : sk(i), k = Object.keys(s).find(q => s[q].u === uid); if (!k || (s[y] && !(y === 'iz' && Z && s.iz.u === Z.u && !(room.online && room.online[Z.u])))) return;
-        const n = s[k].n || (D.main && !Object.values(s).some(x => x.n === D.main) ? D.main : ''); delete s[k]; s[y] = y === 'iz' ? { u: uid, a: adim() } : { u: uid, n }; return s;
+        const n = s[k].n || (D.main && !Object.values(s).some(x => x.n === D.main) ? D.main : ''); delete s[k]; s[y] = y === 'iz' ? { u: uid, a: adim() } : ben(n); return s;
       }).catch(() => {}),
       set: v => { if (!host) return; const [k, x] = v.split(':'); FB.set(P('cfg'), cfgOf({ ...c, [k]: x === 'true' ? true : x === 'false' ? false : +x })).catch(() => {}); },
       go: guard(async () => {
-        const free = E.NAMES.filter(x => !taken.includes(x)), names = [], seats = {};
-        for (let i = 0; i < 4; i++) { const s = seat(i), nm = s ? s.n : free.splice(Math.floor(Math.random() * free.length), 1)[0]; names.push(nm); seats[sk(i)] = s ? { u: s.u, n: nm } : { b: true, n: nm }; }
+        const free = E.NAMES.filter(x => !taken.includes(x)), names = [], seats = {}, kos = [];
+        for (let i = 0; i < 4; i++) { const s = seat(i), nm = s ? s.n : free.splice(Math.floor(Math.random() * free.length), 1)[0]; names.push(nm); kos.push(s ? kosGecerli(s.k, nm) : null); seats[sk(i)] = s ? { u: s.u, n: nm, k: kos[i] || '' } : { b: true, n: nm }; }
         if (iz()) seats.iz = iz();
-        const m = E.newMatch(c, names, crypto.getRandomValues(new Uint32Array(1))[0]); delete m.rack;
+        const m = E.newMatch(c, names, crypto.getRandomValues(new Uint32Array(1))[0]); delete m.rack; m.kos = kos;
         await FB.update('rooms/' + code, { seats, status: 'oyun', game: { rev: 1, s: JSON.stringify(m), t: FB.TS, tt: FB.TS, a: { k: 'deal', p: -1 } } });
       }),
     });
@@ -1843,15 +1930,16 @@ const Prof = (() => {
   const rast = n => [...crypto.getRandomValues(new Uint32Array(n))].map(x => ABC[x % ABC.length]).join('');
   const no = v => Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0, obj = v => v && typeof v === 'object' ? v : {};
   // paylaşılan ilerleme (yarım maç ve online oda cihazda kalır)
-  const pick = () => { const o = {}; for (const k of ['stats', 'ach', 'pas', 'meslek', 'own', 'used', 'kodla', 'look', 'main', 'cfg', 'sound', 'achInit']) o[k] = D[k]; return o; };
+  const pick = () => { const o = {}; for (const k of ['stats', 'ach', 'pas', 'meslek', 'own', 'used', 'kodla', 'look', 'main', 'cfg', 'sound', 'kos', 'achInit']) o[k] = D[k]; return o; };
   // yedekten gelen veri: yalnız bilinen alanlar ve geçerli değerler alınır
   function clean(o) {
-    o = obj(o); const r = {}, keys = ['tile', 'rack'].flatMap(k => ITEMS[k].map(it => keyOf(k, it))), l = v => [...new Set(Array.isArray(v) ? v : [])];
+    o = obj(o); const r = {}, keys = TUR.flatMap(k => ITEMS[k].map(it => keyOf(k, it))), l = v => [...new Set(Array.isArray(v) ? v : [])];
     const ids = v => Object.fromEntries(ACH.filter(a => obj(v)[a.id] === 1).map(a => [a.id, 1]));
     r.stats = {}; for (const k in D.stats) r.stats[k] = no(obj(o.stats)[k]);
     r.ach = ids(o.ach); r.pas = ids(o.pas); r.meslek = l(o.meslek).filter(n => E.NAMES.includes(n));
     r.own = l(o.own).filter(k => keys.includes(k)); r.kodla = l(o.kodla).filter(k => keys.includes(k)); r.used = Object.fromEntries(keys.filter(k => obj(o.used)[k]).map(k => [k, 1]));
     r.look = {}; for (const k of ['tile', 'rack']) r.look[k] = (ITEMS[k].find(it => it.id === obj(o.look)[k]) || ITEMS[k][0]).id;
+    if (o.kos !== undefined) { r.kos = {}; for (const n of E.NAMES) { const k = kosGecerli(obj(o.kos)[n], n); if (k) r.kos[n] = k; } } // eski sürümün kaydında yok
     r.main = E.NAMES.includes(o.main) ? o.main : null; r.sound = [0, 1, 2, 3].includes(o.sound) ? o.sound : 2; r.achInit = 3;
     r.cfg = { ...D.cfg }; for (const k in D.cfg) if (typeof obj(o.cfg)[k] === typeof D.cfg[k] && (k !== 'eller' || [1, 3, 5, 7, 11].includes(o.cfg.eller))) r.cfg[k] = o.cfg[k];
     return r;
@@ -1862,7 +1950,7 @@ const Prof = (() => {
   // ---- eşitleme. Aynı profil birçok cihazda açık olabilir: başarımlar birleşir, her cihaz kendi oynadığını ayrı sayar (st),
   // toplam = bütün cihazların sayıları. Yarım maç hiç gönderilmez.
   // D.prof: c bu cihaz, e sıfırlama sayısı, diger öteki cihazların toplamı, at/ay ayarların son değişimi, sert/ser serinin son değişimi, adt adın son değişimi
-  const SAY = () => Object.keys(D.stats).filter(k => k !== 'seri'), AYAR = ['look', 'main', 'cfg', 'sound'], birlik = (a, b) => [...new Set([...a, ...b])];
+  const SAY = () => Object.keys(D.stats).filter(k => k !== 'seri'), AYAR = ['look', 'main', 'cfg', 'sound', 'kos'], birlik = (a, b) => [...new Set([...a, ...b])];
   const topla = (st, haric) => { const r = {}; for (const k of SAY()) { r[k] = 0; for (const c in st) if (c !== haric) r[k] += st[c][k]; } return r; };
   // sunucudaki kaydı okur. 1.20.0'ın yazdığı kayıtta st yoktur, sayılar onu yazan cihazın sayılır
   function coz(r) {
@@ -1873,7 +1961,7 @@ const Prof = (() => {
   }
   function yaz(o) { // st'de yalnız sıfırdan büyükler yazılır
     const st = {}; for (const c in o.st) st[c] = Object.fromEntries(Object.entries(o.st[c]).filter(x => x[1]));
-    return JSON.stringify({ stats: { ...topla(o.st), seri: o.seri }, st, e: o.e, ach: o.ach, pas: o.pas, meslek: o.meslek, own: o.own, used: o.used, kodla: o.kodla, look: o.look, main: o.main, cfg: o.cfg, sound: o.sound, achInit: 3, at: o.at, sert: o.sert, adt: o.adt });
+    return JSON.stringify({ stats: { ...topla(o.st), seri: o.seri }, st, e: o.e, ach: o.ach, pas: o.pas, meslek: o.meslek, own: o.own, used: o.used, kodla: o.kodla, look: o.look, main: o.main, cfg: o.cfg, sound: o.sound, kos: o.kos, achInit: 3, at: o.at, sert: o.sert, adt: o.adt });
   }
   // ayar, seri değişimini zamanıyla yakala (internet yokken de)
   function izle() {
@@ -1898,6 +1986,7 @@ const Prof = (() => {
     for (const k of ['own', 'kodla', 'meslek']) o[k] = birlik(o[k], D[k]);
     o.used = clean({ used: { ...o.used, ...D.used } }).used;
     if (bos || no(p.at) > o.at) { o.at = no(p.at); for (const k of AYAR) o[k] = D[k]; }
+    if (o.kos === undefined) o.kos = D.kos;
     if (bos || no(p.sert) > o.sert) { o.sert = no(p.sert); o.seri = D.stats.seri; }
     if (bos || no(p.adt) > o.adt) { o.adt = no(p.adt); o.ad = p.ad; }
     return { o, yeni: false };
@@ -1911,7 +2000,7 @@ const Prof = (() => {
     if (yeni) { D.ach = o.ach; D.pas = o.pas; D.own = o.own; D.kodla = o.kodla; D.meslek = o.meslek; D.used = o.used; }
     else { Object.assign(D.ach, o.ach); Object.assign(D.pas, o.pas); for (const k in D.pas) if (D.ach[k]) delete D.pas[k]; Object.assign(D.used, o.used); for (const k of ['own', 'kodla', 'meslek']) D[k] = birlik(D[k], o[k]); }
     izle(); const gor = JSON.stringify(D.look);
-    if (yeni || o.at >= no(p.at)) { for (const k of AYAR) D[k] = JSON.parse(JSON.stringify(o[k])); p.at = o.at; p.ay = undefined; }
+    if (yeni || o.at >= no(p.at)) { for (const k of AYAR) if (o[k] !== undefined) D[k] = JSON.parse(JSON.stringify(o[k])); p.at = o.at; p.ay = undefined; }
     if (o.adt >= no(p.adt)) { p.ad = o.ad; p.adt = o.adt; } if (seriAyni) { p.sert = o.sert; p.ser = undefined; }
     syncOwn(); izle(); if (JSON.stringify(D.look) !== gor && view !== 'coll') look();
     if (JSON.stringify([pick(), p.ad]) !== once && !$('#over').innerHTML) { const f = { home, coll: collection, ach: achievements, stats }[view]; if (f) f(); } // açık ekran yenilensin
@@ -1997,7 +2086,7 @@ const Prof = (() => {
       const git = async () => {
         const diger = topla(o.st);
         Object.assign(D, { stats: { ...D.stats, ...diger, seri: o.seri }, match: null, online: null, achInit: 3, prof: { ad: o.ad, kod: k, c: rast(12), t: Date.now(), e: o.e, diger, hepsi: o.st, at: o.at, sert: o.sert, adt: o.adt } });
-        for (const q of ['ach', 'pas', 'meslek', 'own', 'used', 'kodla', ...AYAR]) D[q] = o[q];
+        for (const q of ['ach', 'pas', 'meslek', 'own', 'used', 'kodla', ...AYAR]) if (o[q] !== undefined) D[q] = o[q];
         M = null; picks = [null, null, null, null]; achQ = []; syncOwn(); save(); look(); home(); toast(`Hoş geldin ${o.ad}, profilin burada da açık.`, 3000);
       };
       if (!varMi() && !D.match) return await git();
@@ -2018,7 +2107,7 @@ const Prof = (() => {
   return { kapi, panel, rozet, yedek };
 })();
 
-const VERSION = '1.22.0';
+const VERSION = '1.23.0';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -2028,7 +2117,7 @@ const Store = (() => {
   const def = () => ({
     v: 1, seq: 0, match: null, prof: null, sound: 2, main: null, look: { tile: 'beyaz', rack: 'ahsap' }, picks: null,
     cfg: { esli: false, katlamali: false, eseKatlama: false, eller: 5, islek: true, yardimli: true },
-    stats: { elK: 0, elY: 0, macK: 0, macY: 0, yenen: 0, yedirilen: 0, ciftAc: 0, esliK: 0, dostEl: 0, metinEl: 0, dogusEl: 0, basMac: 0, basYenen: 0, seri: 0, yardimsizEl: 0 }, ach: {}, pas: {}, meslek: [], own: [], used: {}, kodla: [], // own: kazanılan ürünler (kazanma sırasıyla), used: en az bir kez seçilenler
+    stats: { elK: 0, elY: 0, macK: 0, macY: 0, yenen: 0, yedirilen: 0, ciftAc: 0, esliK: 0, dostEl: 0, metinEl: 0, dogusEl: 0, basMac: 0, basYenen: 0, seri: 0, yardimsizEl: 0 }, kos: {}, ach: {}, pas: {}, meslek: [], own: [], used: {}, kodla: [], // own: kazanılan ürünler (kazanma sırasıyla), used: en az bir kez seçilenler
   });
   const sum = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) | 0; return h; };
   // oyun iki yerde açıksa yalnızca en son açılan kaydeder, eski sekme yeni kaydı ezemez
@@ -2192,7 +2281,7 @@ const head = t => `<div class="hd"><button class="btn sm" data-a="back">Geri</bu
 
 function home() {
   screen('home', `<div class="screen home">${Prof.rozet()}${ART.logo()}
-  <div class="col"><div class="row iki"><button class="btn pri" data-a="play">Oyna</button><button class="btn onlb" data-a="onl">Online</button></div><div class="row"><button class="btn" data-a="coll">Koleksiyon${dot(fresh('tile') + fresh('rack'))}</button><button class="btn" data-a="ach">Başarımlar</button><button class="btn" data-a="stats">İstatistikler</button><button class="btn" data-a="pref">Ayarlar</button></div></div>
+  <div class="col"><div class="row iki"><button class="btn pri" data-a="play">Oyna</button><button class="btn onlb" data-a="onl">Online</button></div><div class="row"><button class="btn" data-a="coll">Koleksiyon${dot(fresh('tile') + fresh('rack') + fresh('char'))}</button><button class="btn" data-a="ach">Başarımlar</button><button class="btn" data-a="stats">İstatistikler</button><button class="btn" data-a="pref">Ayarlar</button></div></div>
   ${isIOS && !standalone() ? '<div class="tip">Safari\'de <b>Paylaş</b> → <b>Ana Ekrana Ekle</b> de ve oyunu hep oradan aç.</div>' : ''}
   <div class="low">Sürüm ${VERSION} <button class="btn sm ${Upd.ready() ? 'yeni' : ''}" data-a="upd">${Upd.ready() ? 'Yeni sürümü yükle' : 'Güncellemeleri kontrol et'}</button>${Upd.ready() ? '<span class="etiket">Güncelleme var!</span>' : ''}</div></div>`,
   { play: settings, onl: ON.door, coll: collection, ach: achievements, pref: prefs, stats, upd: Upd.check, prof: Prof.panel });
@@ -2203,9 +2292,9 @@ const SES = ['Kapalı', 'Kısık', 'Orta', 'Yüksek'];
 function prefs() {
   screen('prefs', `<div class="screen"><div class="panel">${head('Ayarlar')}<div class="bd">
   <div class="opt">Ses<div class="seg" style="max-width:420px">${SES.map((t, i) => `<button data-a="s" data-v="${i}" class="${D.sound === i ? 'on' : ''}">${t}</button>`).join('')}</div></div>
-  <div class="opt" style="margin-top:14px"><div>Ana karakter: <b class="gold">${D.main || 'Seçilmedi'}</b></div><div class="chars" style="margin-top:9px">${E.NAMES.map(n => `<button class="char ${D.main === n ? 'on' : ''}" data-a="m" data-v="${n}">${ART.avatar(n)}${n}${D.main === n ? '<b class="sen">Sen</b>' : ''}</button>`).join('')}</div>
+  <div class="opt" style="margin-top:14px"><div>Ana karakter: <b class="gold">${D.main || 'Seçilmedi'}</b></div><div class="chars" style="margin-top:9px">${E.NAMES.map(n => `<div class="kut"><button class="char ${D.main === n ? 'on' : ''}" data-a="m" data-v="${n}">${ART.avatar(giyili(n) || n)}${n}${D.main === n ? '<b class="sen">Sen</b>' : ''}</button>${kosAlt(n)}</div>`).join('')}</div>
   <div class="note">Karakter seçme ekranında bu karakter kendiliğinden senin olur. Kaldırmak için tekrar dokun.</div></div></div></div></div>`, {
-    back: home, s: v => { D.sound = +v; save(); Snd.wake(); prefs(); Snd.play('place'); },
+    back: home, ks: v => { giy(v); prefs(); }, s: v => { D.sound = +v; save(); Snd.wake(); prefs(); Snd.play('place'); },
     m: v => { D.main = D.main === v ? null : v; if (!D.main) picks[0] = null; save(); prefs(); },
   });
 }
@@ -2234,10 +2323,10 @@ function pickChars() {
   const es = D.cfg.esli, lab = es ? ['Sen', 'Eşin', '1. rakip', '2. rakip'] : ['Sen', '1. rakip', '2. rakip', '3. rakip'];
   const next = picks.indexOf(null);
   screen('pick', `<div class="screen"><div class="panel">${head(next < 0 ? 'Herkes hazır' : next === 0 ? 'Kendi karakterini seç' : next === 1 && es ? 'Eşini seç' : 'Rakibini seç')}<div class="bd">
-  <div class="slots">${picks.map((p, i) => `<div class="slot ${p ? 'full' : ''}">${p ? ART.avatar(p) : '<i></i>'}<div><small>${lab[i]}</small>${p || 'Seçilmedi'}</div></div>`).join('')}</div>
-  <div class="chars">${E.NAMES.map(n => { const i = picks.indexOf(n); return `<button class="char ${i >= 0 ? 'on' : ''}" data-a="p" data-v="${n}">${ART.avatar(n)}${n}${i >= 0 ? `<b class="${i === 0 ? 'sen' : i === 1 && es ? 'es' : ''}">${lab[i]}</b>` : ''}</button>`; }).join('')}</div>
+  <div class="slots">${picks.map((p, i) => `<div class="slot ${p ? 'full' : ''}">${p ? ART.avatar(i ? p : giyili(p) || p) : '<i></i>'}<div><small>${lab[i]}</small>${p || 'Seçilmedi'}</div></div>`).join('')}</div>
+  <div class="chars">${E.NAMES.map(n => { const i = picks.indexOf(n); return `<div class="kut"><button class="char ${i >= 0 ? 'on' : ''}" data-a="p" data-v="${n}">${ART.avatar(i > 0 ? n : giyili(n) || n)}${n}${i >= 0 ? `<b class="${i === 0 ? 'sen' : i === 1 && es ? 'es' : ''}">${lab[i]}</b>` : ''}</button>${kosAlt(n)}</div>`; }).join('')}</div>
   </div><div class="ft"><button class="btn pri" data-a="go" ${next < 0 ? '' : 'disabled'}>Başla</button></div></div></div>`, {
-    back: settings,
+    back: settings, ks: v => { giy(v); pickChars(); },
     p: n => { const i = picks.indexOf(n), f = picks.indexOf(null); if (i >= 0) picks[i] = null; else if (f >= 0) picks[f] = n; pickChars(); },
     go: () => {
       const s = es ? [picks[0], picks[2], picks[1], picks[3]] : [picks[0], picks[1], picks[2], picks[3]];
@@ -2268,6 +2357,8 @@ const ITEMS = {
     dr('kamui', ['asker']), dr('koi', ['dost']), dr('synth', ['doymadin']), dr('osmanli', ['yoldas']), dr('istanbul', ['salon']), dr('uzay', ['yildiz']), dr('kurye', ['meslek']),
     dr('yayla'), dr('volkan'), dr('roman'), dr('sandik'), dr('saha'),
   ],
+  // karakter kostümleri: D.kos = {Eren: 'zombi'} o karakterin giydiği
+  char: Object.values(ART.KOST).map(k => ({ id: k.id, name: k.ad, kim: k.k, need: ['k_' + k.id], show: () => ART.avatar(k.id) })),
 };
 ITEMS.rack.forEach(r => { r.show = () => `<div class="rackbox ${r.cls}"></div>`; });
 document.head.appendChild(document.createElement('style')).textContent =
@@ -2275,8 +2366,15 @@ document.head.appendChild(document.createElement('style')).textContent =
 const LOOKS = [...ITEMS.tile, ...ITEMS.rack].map(i => i.cls).filter(c => c && c !== 'ahsap');
 const ozel = it => it.bek || it.need.length > 0; // baştan açık olmayan
 const unlocked = it => it.bek ? D.kodla.some(k => k.split(':')[1] === it.id) : it.need.every(a => D.ach[a] || D.pas[a]); // pas: hediye koduyla geçilen başarım
+const TUR = ['tile', 'rack', 'char'];
+const kostumu = n => ITEMS.char.filter(it => it.kim === n), sahip = n => kostumu(n).filter(unlocked);
+const giyili = n => { const k = D.kos[n]; return k && sahip(n).some(it => it.id === k) ? k : null; };
+const kosGecerli = (k, n) => typeof k === 'string' && Object.hasOwn(ART.KOST, k) && ART.KOST[k].k === n ? k : null; // odadan gelen
+function giy(id) { const it = ITEMS.char.find(x => x.id === id); if (!it || !unlocked(it)) return; if (D.kos[it.kim] === id) delete D.kos[it.kim]; else D.kos[it.kim] = id; D.used[keyOf('char', it)] = 1; save(); }
+// seçme ekranlarında karakterin altı: açılan kostümler birikir, hiç yoksa yalnız sayısı
+const kosAlt = n => { const s = sahip(n), t = kostumu(n).length; return `<div class="kosl">${s.map(it => `<button class="kosb ${D.kos[n] === it.id ? 'on' : ''}" data-a="ks" data-v="${it.id}" aria-label="${it.name}">${ART.avatar(it.id)}${D.used[keyOf('char', it)] ? '' : '<b></b>'}</button>`).join('')}${s.length ? '' : `<small>${t} kostüm</small>`}</div>`; };
 const keyOf = (k, it) => k + ':' + it.id;
-function syncOwn() { for (const k of ['tile', 'rack']) for (const it of ITEMS[k]) if (ozel(it) && unlocked(it) && !D.own.includes(keyOf(k, it))) D.own.push(keyOf(k, it)); }
+function syncOwn() { for (const k of TUR) for (const it of ITEMS[k]) if (ozel(it) && unlocked(it) && !D.own.includes(keyOf(k, it))) D.own.push(keyOf(k, it)); }
 const fresh = k => D.own.filter(o => o.startsWith(k + ':') && !D.used[o]).length; // kazanılıp hiç kullanılmayan
 const dot = n => n ? `<span class="bild">${n}</span>` : '';
 // standart ürün hep 1., sonra en yeni kazanılan, en sonda kilitliler
@@ -2288,19 +2386,20 @@ let collTab = 'tile';
 function collection() {
   app.classList.remove(...LOOKS);
   const card = it => {
-    const on = D.look[collTab] === it.id, op = unlocked(it), one = it.need.length === 1;
+    const on = collTab === 'char' ? D.kos[it.kim] === it.id : D.look[collTab] === it.id, op = unlocked(it), one = it.need.length === 1;
     const req = op ? '' : it.bek ? '<div class="req"><b>Yakında</b>Başarımı yakında belli olacak.</div>' : `<div class="req"><b>Açmak için:</b>${it.need.map(k => { const x = ACH.find(q => q.id === k); return `<div class="${D.ach[k] ? 'ok' : ''}">${D.ach[k] ? '✓' : '•'} ${x.name}${one ? `: ${x.text}` : ''}</div>`; }).join('')}</div>`;
     const yeni = op && ozel(it) && !D.used[keyOf(collTab, it)];
     return `<div class="item"><button class="pick ${on ? 'on' : ''} ${op ? '' : 'lock'}" data-a="l" data-v="${it.id}"><div class="show ${collTab === 'tile' ? it.cls : ''}">${it.show()}</div>${it.name}${on ? ' ✓' : ''}${op ? '' : ART.lock}${yeni ? dot('!') : ''}</button>${req}</div>`;
   };
   screen('coll', `<div class="screen"><div class="panel" style="width:760px">${head('Koleksiyon')}<div class="bd">
-  <div class="tabs"><button class="btn ${collTab === 'tile' ? 'pri' : ''}" data-a="t" data-v="tile">Taşlar${dot(fresh('tile'))}</button><button class="btn ${collTab === 'rack' ? 'pri' : ''}" data-a="t" data-v="rack">Istakalar${dot(fresh('rack'))}</button></div>
+  <div class="tabs"><button class="btn ${collTab === 'tile' ? 'pri' : ''}" data-a="t" data-v="tile">Taşlar${dot(fresh('tile'))}</button><button class="btn ${collTab === 'rack' ? 'pri' : ''}" data-a="t" data-v="rack">Istakalar${dot(fresh('rack'))}</button><button class="btn ${collTab === 'char' ? 'pri' : ''}" data-a="t" data-v="char">Karakterler${dot(fresh('char'))}</button></div>${collTab === 'char' ? '<div class="note" style="margin:0 0 10px">Kostümü giydirmek ya da çıkarmak için dokun. O karakteri seçince bu haliyle oynarsın, online masadakiler de görür.</div>' : ''}
   <div class="items">${sorted(collTab).map(card).join('')}</div><div class="hediye"><span>Hediye kodun mu var?</span><button class="btn pri sm" data-a="kod">Kod gir</button></div></div></div></div>`, {
     kod: () => kodGir(''),
     back: () => { look(); home(); }, t: v => { collTab = v; $('#screen').dataset.n = ''; collection(); },
     l: v => {
       const it = ITEMS[collTab].find(x => x.id === v);
       if (!unlocked(it)) { Snd.play('no'); return toast(it.bek ? 'Bu ürün kilitli. Başarımı yakında belli olacak.' : 'Bu ürün kilitli. Altında yazan başarımı tamamla.'); }
+      if (collTab === 'char') { giy(v); return collection(); }
       D.look[collTab] = v; D.used[keyOf(collTab, it)] = 1; save(); collection();
     },
   });
@@ -2321,11 +2420,11 @@ const pasGec = l => l.forEach(it => it.need.forEach(a => { if (!D.ach[a]) D.pas[
 function kodDene(s) {
   const k = KODLAR[kodOzet(s)];
   if (!k) { Snd.play('no'); return kodGir('', 'Bu kod geçerli değil.'); }
-  const l = ['tile', 'rack'].flatMap(q => ITEMS[q].filter(it => ozel(it) && (k === 'hepsi' || k === keyOf(q, it)) && !unlocked(it)).map(it => [q, it]));
+  const l = TUR.flatMap(q => ITEMS[q].filter(it => ozel(it) && (k === 'hepsi' || k === keyOf(q, it)) && !unlocked(it)).map(it => [q, it]));
   if (!l.length) return kodGir('', k === 'hepsi' ? 'Bütün ürünler sende zaten açık.' : 'Bu ürün sende zaten açık.');
   l.forEach(([q, it]) => { if (it.bek) D.kodla.push(keyOf(q, it)); }); pasGec(l.map(x => x[1])); syncOwn(); save();
   if (l.length === 1) collTab = l[0][0]; $('#screen').dataset.n = ''; collection();
-  achQ.push({ t: 'Hediye açıldı', n: l.length > 1 ? l.length + ' ürün birden' : l[0][1].name + (l[0][0] === 'tile' ? ' taşlar' : ' ıstaka') }); if (!achT) achShow();
+  achQ.push({ t: 'Hediye açıldı', n: l.length > 1 ? l.length + ' ürün birden' : l[0][1].name + EK(l[0][1]) }); if (!achT) achShow();
 }
 function stats() {
   const s = D.stats, b = (v, t, c = '') => `<div class="stat ${c}"><b>${v}</b><span>${t}</span></div>`, yz = (k, y) => k + y ? '%' + Math.round(k / (k + y) * 100) : '-';
@@ -2411,7 +2510,16 @@ const ACH = [
   { id: 'kordovus', g: 'Zor', name: 'Kör Dövüşü', text: 'Yardımsız ve katlamalı modda hiç ceza yemeden maç kazan' },
   { id: 'efsane', g: 'Zor', name: 'Efsane', text: '200 maç kazan', say: () => [D.stats.basMac, 200] },
   { id: 'kapiduvar', g: 'Zor', name: 'Kapı Duvar', text: 'Diğer üç oyuncu hiç açamadan eli bitir' },
+  { id: 'k_zombi', g: 'Karakter', name: 'Yaşayan Ölü', text: 'Eren ile 1 el kazan' },
+  { id: 'k_kose', g: 'Karakter', name: 'Sinekkaydı', text: 'Doğuş ile 1 el kazan' },
+  { id: 'k_parti', g: 'Karakter', name: 'Gece Kuşu', text: 'Aziz ile 1 el kazan' },
+  { id: 'k_burger', g: 'Karakter', name: 'Ayın Elemanı', text: 'Okan ile 1 el kazan' },
+  { id: 'k_kurt', g: 'Karakter', name: 'Dolunay', text: 'Yiğit ile 1 el kazan' },
+  { id: 'k_asker', g: 'Karakter', name: 'Hazır Ol', text: 'Metin ile 1 el kazan' },
+  { id: 'k_usta', g: 'Karakter', name: 'Sanayi Çocuğu', text: 'Fatih ile 1 el kazan' },
+  { id: 'k_gercek', g: 'Karakter', name: 'Gözüm Açıldı', text: 'Muhammet ile 1 el kazan' },
 ];
+const EK = it => ITEMS.tile.includes(it) ? ' taşlar' : ITEMS.rack.includes(it) ? ' ıstaka' : '';
 const REWARD = k => Object.values(ITEMS).flat().filter(it => it.need.includes(k));
 let achQ = [], achT = 0;
 function award(id, quiet) {
@@ -2419,7 +2527,7 @@ function award(id, quiet) {
   const once = REWARD(id).filter(unlocked); D.ach[id] = 1; delete D.pas[id]; syncOwn();
   if (quiet) return;
   achQ.push({ t: 'Başarım açıldı', n: ACH.find(a => a.id === id).name });
-  REWARD(id).filter(it => unlocked(it) && !once.includes(it)).forEach(it => achQ.push({ t: 'Koleksiyona eklendi', n: it.name + (ITEMS.tile.includes(it) ? ' taşlar' : ' ıstaka') }));
+  REWARD(id).filter(it => unlocked(it) && !once.includes(it)).forEach(it => achQ.push({ t: 'Koleksiyona eklendi', n: it.name + EK(it) }));
   if (!achT) achT = setTimeout(achShow, 700);
 }
 function achShow() {
@@ -2434,7 +2542,7 @@ function achievements() {
   const n = ACH.filter(a => D.ach[a.id]).length, np = ACH.filter(a => !D.ach[a.id] && D.pas[a.id]).length;
   const card = a => {
     const ok = !!D.ach[a.id], pas = !ok && !!D.pas[a.id], r = REWARD(a.id), [v, m] = a.say ? a.say() : [0, 0];
-    return `<div class="ach ${ok ? 'ok' : pas ? 'pas' : ''}">${ART.medal(ok)}<div><b>${a.name}${pas ? '<i>PAS</i>' : ''}</b>${a.text}${a.say && !ok ? `<div class="bar"><i style="width:${Math.min(100, v / m * 100)}%"></i><span>${v}/${m}</span></div>` : ''}${a.ek && !ok ? `<small>${a.ek()}</small>` : ''}${r.length ? `<em>${pas ? 'Hediye koduyla açıldı' : 'Ödül'}: ${r.map(x => x.name + (ITEMS.tile.includes(x) ? ' taşlar' : ' ıstaka')).join(', ')}</em>` : ''}</div></div>`;
+    return `<div class="ach ${ok ? 'ok' : pas ? 'pas' : ''}">${ART.medal(ok)}<div><b>${a.name}${pas ? '<i>PAS</i>' : ''}</b>${a.text}${a.say && !ok ? `<div class="bar"><i style="width:${Math.min(100, v / m * 100)}%"></i><span>${v}/${m}</span></div>` : ''}${a.ek && !ok ? `<small>${a.ek()}</small>` : ''}${r.length ? `<em>${pas ? 'Hediye koduyla açıldı' : 'Ödül'}: ${r.map(x => x.name + EK(x)).join(', ')}</em>` : ''}</div></div>`;
   };
   screen('ach', `<div class="screen"><div class="panel" style="width:740px">${head(`Başarımlar ${n}/${ACH.length}${np ? ` <small>+${np} pas</small>` : ''}`)}<div class="bd">
   ${[...new Set(ACH.map(a => a.g))].map(g => `<h3>${g}</h3><div class="achs">${ACH.filter(a => a.g === g).map(card).join('')}</div>`).join('')}</div></div></div>`, { back: home });
@@ -2477,12 +2585,14 @@ const Upd = (() => {
 })();
 
 // ==== oyun ekranı
+const yuzu = p => ART.avatar((M.kos && M.kos[p]) || M.names[p]);
 let M = null, avs = [], G = {}, botT = 0, els = [], sel = [], drag = null;
 const DIM = 1.36;
 function openGame(fresh, m = D.match) {
   M = m; view = 'game'; bg('table'); look(); sel = []; drag = null; hush(); closeOver();
   $('#screen').hidden = true; $('#screen').innerHTML = ''; $('#screen').dataset.n = ''; $('#game').hidden = false;
-  avs = M.names.map(ART.avatar); buildTiles(); geometry();
+  if (!M.on) M.kos = M.names.map((n, p) => p ? null : giyili(n)); // kostüm yalnız kendi karakterimde
+  avs = [0, 1, 2, 3].map(yuzu); buildTiles(); geometry();
   if (!M.on) { iz(); if (elde()) save(); }
   if (fresh) { dealAnim(); if (!M.izle && M.h.hands[0].includes(M.h.ok.g)) setTimeout(() => toast('Gösterge sende! Çiftte her taşın yerine geçer.', 3200), 1000); } else render();
   loop();
@@ -2744,6 +2854,7 @@ function afterMove(mv = {}) {
     const r = h.result, w = r.winner, hw = E.handWinners(M), good = hw.includes(0);
     if (hw.length) S[good ? 'elK' : 'elY']++;
     if (good && cz) {
+      kostumu(M.names[0]).forEach(it => ver('k_' + it.id));
       const c = M.cfg; if (!c.yardimli) S.yardimsizEl++;
       if (r.pens[0] >= 300) ver('piskin');
       if (c.esli && c.katlamali && c.eseKatlama) S.dostEl++;
@@ -2969,7 +3080,7 @@ function handOver() {
   Snd.play(good && !M.izle ? 'win' : 'place');
   const bekle = M.on && !M.over && !ON.isHost();
   over(`<div class="panel el"><div class="hd"><span>${kindText(r)}</span></div><div class="bd"><table><tr><th></th><th>Kalan</th><th>El</th><th>Ceza</th><th>Toplam</th></tr>
-  ${[0, 1, 2, 3].map(p => `<tr class="${p === r.winner || (r.winner < 0 && hw.includes(p)) ? 'w' : ''}"><td>${ART.avatar(M.names[p])}${nameOf(p)}</td><td>${M.h.hands[p].length} taş</td><td>${r.base[p]}</td><td>${r.pens[p]}</td><td>${M.scores[p]}</td></tr>`).join('')}</table></div>
+  ${[0, 1, 2, 3].map(p => `<tr class="${p === r.winner || (r.winner < 0 && hw.includes(p)) ? 'w' : ''}"><td>${yuzu(p)}${nameOf(p)}</td><td>${M.h.hands[p].length} taş</td><td>${r.base[p]}</td><td>${r.pens[p]}</td><td>${M.scores[p]}</td></tr>`).join('')}</table></div>
   <div class="ft">${bekle ? '<span class="bek">Sonraki el birazdan başlıyor…</span>' : `<button class="btn pri" data-a="n">${M.over ? 'Maç sonucu' : 'Sonraki el'}</button>`}</div></div>`, {
     n: () => { if (M.over) return matchOver(); if (M.on) return ON.next(); E.nextHand(M); save(); openGame(true); },
   });
@@ -2978,7 +3089,7 @@ function matchOver() {
   const rk = E.ranking(M), won = E.humanWon(M);
   Snd.play(M.izle ? 'place' : won ? 'win' : 'lose');
   over(`<div class="panel el"><div class="hd"><span>${M.izle ? 'Maç bitti' : won ? 'Maçı kazandın!' : 'Maçı kaybettin'}</span></div><div class="bd"><table><tr><th>Sıra</th><th>Toplam ceza</th></tr>
-  ${rk.map((x, i) => `<tr class="${x.total === rk[0].total ? 'w' : ''}"><td>${i + 1}. ${x.seats.map(p => ART.avatar(M.names[p])).join('')}${x.seats.map(p => M.names[p]).join(' ve ')}</td><td>${x.total}</td></tr>`).join('')}</table></div>
+  ${rk.map((x, i) => `<tr class="${x.total === rk[0].total ? 'w' : ''}"><td>${i + 1}. ${x.seats.map(yuzu).join('')}${x.seats.map(p => M.names[p]).join(' ve ')}</td><td>${x.total}</td></tr>`).join('')}</table></div>
   <div class="ft"><button class="btn" data-a="h">${M.izle ? 'Odadan çık' : M.on ? 'Masadan kalk' : 'Ana menü'}</button>${M.on && !ON.isHost() ? '<span class="bek">Kurucu yeni maç açabilir</span>' : `<button class="btn pri" data-a="r">${M.on ? 'Lobiye dön' : 'Tekrar oyna'}</button>`}</div></div>`, {
     h: () => { if (M.on) return ON.leave(); D.match = null; save(); home(); }, r: () => { if (M.on) return ON.backToLobby(); const m = M; D.cfg = { ...m.cfg }; startMatch(m.names); },
   });
@@ -3037,7 +3148,7 @@ if (D.achInit < 3) { // cezasız maçlar sayılmasın diye başarım sayaçları
 }
 reach(true);
 // kodla açılan ürüne sonradan başarım bağlanırsa ürün açık kalır, başarımı pas geçilir
-for (const k of ['tile', 'rack']) pasGec(ITEMS[k].filter(it => !it.bek && D.kodla.includes(keyOf(k, it))));
+for (const k of TUR) pasGec(ITEMS[k].filter(it => !it.bek && D.kodla.includes(keyOf(k, it))));
 for (const k of ['tile', 'rack']) if (!ITEMS[k].some(it => it.id === D.look[k] && unlocked(it))) D.look[k] = ITEMS[k][0].id;
 const own0 = JSON.stringify([D.own, D.used]);
 syncOwn(); for (const k of ['tile', 'rack']) D.used[k + ':' + D.look[k]] = 1;
