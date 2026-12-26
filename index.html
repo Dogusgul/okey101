@@ -4365,7 +4365,7 @@ const Mar = (() => {
   return { ac, tazele: () => { if (view === 'market' && !soru) ciz(false); } };
 })();
 
-const VERSION = '1.29.1';
+const VERSION = '1.30.0';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -4840,6 +4840,14 @@ const Upd = (() => {
     last = Date.now(); reg.update().catch(() => {});
   });
   const apply = () => { asked = true; reg.waiting.postMessage('yukle'); };
+  // yeni sürüm inmişse ana menüde kendiliğinden geçer. Maçta, bölümde, odada ya da pencere açıkken beklenir; açılışta bir kez denenir
+  const bos = () => ready() && !asked && !document.hidden && view === 'home' && !$('#over').childElementCount; let bek = 0;
+  setInterval(() => {
+    if (!bos()) { bek = 0; return; } if (++bek < 2) return; // menüye yeni gelindiyse bir an bekle
+    asked = true; toast('Yeni sürüm yükleniyor…', 4000); save(); setTimeout(() => { if (ready() && view === 'home') apply(); else asked = false; }, 900);
+  }, 1000);
+  setInterval(() => { if (reg && navigator.onLine && !document.hidden && Date.now() - last > 6e5) { last = Date.now(); reg.update().catch(() => {}); } }, 60000);
+  setTimeout(() => { const e = D.sur; if (e !== VERSION) { D.sur = VERSION; save(); if (e && view === 'home' && !$('#over').childElementCount) toast('Oyun güncellendi: ' + VERSION, 2600); } }, 900);
   async function check() {
     if (ready()) return apply();
     if (!reg) return toast('Güncelleme, oyun internet adresinden açılınca çalışır.');
