@@ -3617,11 +3617,15 @@ const Prof = (() => {
     let q = null; try { q = r && JSON.parse(r.s); } catch (e) {} if (!q || typeof q !== 'object') return null;
     const o = clean(q), say = v => { const x = {}; for (const k of SAY()) x[k] = no(obj(v)[k]); return x; }; o.eski = !q.st; o.st = {};
     if (o.eski) o.st[/^[A-Z0-9]{12}$/.test(r.c) ? r.c : 'ESKI'] = say(o.stats); else for (const c of Object.keys(obj(q.st)).filter(c => /^[A-Z0-9]{4,12}$/.test(c)).slice(0, 60)) o.st[c] = say(q.st[c]);
-    o.e = no(q.e); o.at = no(q.at); o.sert = no(q.sert); o.adt = no(q.adt); o.seri = o.stats.seri; o.ad = ADOK.test(r.ad) ? r.ad : 'Oyuncu'; return o;
+    o.e = no(q.e); o.at = no(q.at); o.sert = no(q.sert); o.adt = no(q.adt); o.seri = o.stats.seri; o.ad = ADOK.test(r.ad) ? r.ad : 'Oyuncu'; o.ham = q; return o;
   }
+  // daha yeni sürümün yazdığı, bu sürümün tanımadığı ürün ve alanlar silinmez: eski sürümlü telefon yeni alışverişi yok etmesin
+  const dahaYeni = (ham, ben) => Object.fromEntries(Object.entries(obj(ham)).filter(([k]) => !(k in ben)).slice(0, 80));
   function yaz(o) { // st'de yalnız sıfırdan büyükler yazılır
-    const st = {}; for (const c in o.st) st[c] = Object.fromEntries(Object.entries(o.st[c]).filter(x => x[1]));
-    return JSON.stringify({ stats: { ...topla(o.st), seri: o.seri }, st, e: o.e, ach: o.ach, pas: o.pas, meslek: o.meslek, own: o.own, used: o.used, kodla: o.kodla, look: o.look, main: o.main, cfg: o.cfg, sound: o.sound, kos: o.kos, cs: o.cs, hb: o.hb, hed: o.hed, alis: o.alis, cer: o.cer, achInit: 3, at: o.at, sert: o.sert, adt: o.adt });
+    const h = obj(o.ham), st = {}; for (const c in o.st) st[c] = Object.fromEntries([...Object.entries(dahaYeni(obj(h.st)[c], o.st[c])).filter(x => no(x[1])), ...Object.entries(o.st[c]).filter(x => x[1])]);
+    const y = { stats: { ...topla(o.st), seri: o.seri }, st, e: o.e, ach: o.ach, pas: o.pas, meslek: o.meslek, own: o.own, used: o.used, kodla: o.kodla, look: o.look, main: o.main, cfg: o.cfg, sound: o.sound, kos: o.kos, cs: o.cs, hb: o.hb, hed: o.hed, alis: o.alis, cer: o.cer, achInit: 3, at: o.at, sert: o.sert, adt: o.adt };
+    if (o.ham) { for (const k of ['alis', 'hb', 'hed', 'used', 'ach']) y[k] = { ...dahaYeni(h[k], y[k]), ...y[k] }; for (const k of ['own', 'kodla']) y[k] = birlik(y[k], (Array.isArray(h[k]) ? h[k] : []).filter(x => typeof x === 'string').slice(0, 200)); const f = dahaYeni(h, y); if (JSON.stringify(f).length < 3000) Object.assign(y, f); }
+    return JSON.stringify(y);
   }
   // ayar, seri değişimini zamanıyla yakala (internet yokken de)
   function izle() {
@@ -3803,7 +3807,7 @@ const Prof = (() => {
     tusla = k => { if (k === 'Enter') tmm(); else if (k === 'Backspace') sil(); else { const c = k.toLocaleUpperCase('tr'); if ((c === ' ' && !o.anahtar) || K.join('').includes(c) || (c === '!' && !o.anahtar)) ekle(c); } };
   }
   setInterval(() => { if (!document.hidden) yedek(); }, 30000);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) yedek(true); burada(); });
+  document.addEventListener('visibilitychange', () => { yedek(true, !document.hidden); burada(); }); // çıkarken gönder, dönünce öteki cihazdakini al
   // ---- anlık çevrimiçi: okey101/burada/{KOD}/{cihaz} = {y: nerede, t}. Bağlantı kopunca sunucu siler ve son görülmeyi yazar
   let bagli = false, buDin = false, buYol = '', buYer = '';
   const nerede = () => view === 'game' ? (M && M.on ? 'on' : M && M.hik ? 'hik' : 'bot') : { online: 'on', lobi: 'on', sezon: 'hik', harita: 'hik', oku: 'hik', kural: 'hik', market: 'mar', coll: 'kol', yon: 'yon', yond: 'yon', yonh: 'yon' }[view] || 'menu';
@@ -4096,7 +4100,7 @@ const Hik = (() => {
     const n = M.hik, iyi = s === 'kazan'; kapa();
     if (iyi) {
       const ilk = !D.hb[n], od = TUR.flatMap(k => ITEMS[k].filter(it => it.hik === n && !unlocked(it)));
-      D.hb[n] = 1; syncOwn(); delete D.hik.m[n]; D.hik.oyn = 0; M = null; save(); Snd.play('win');
+      D.hb[n] = 1; syncOwn(); delete D.hik.m[n]; D.hik.oyn = 0; M = null; save(); Prof.yedek(true); Snd.play('win');
       oku(sayfalar(n, 'Sonra'), () => { harita(sz(n)); if (ilk) od.forEach(it => achQ.push({ t: 'Koleksiyona eklendi', n: it.name + EK(it) })); if (ilk && n === 12) achQ.push({ t: '2. sezon açıldı', n: 'Yanlış Sandalye' }); if (achQ.length && !achT) achShow(); }, 'Bölümü bitir');
       return;
     }
@@ -4347,7 +4351,7 @@ const Mar = (() => {
     if (b0 < f) { const g = $('.mkg'); g.classList.remove('yok'); void g.offsetWidth; g.classList.add('yok'); Snd.play('no'); return pencere('Gold yetmiyor', `${ad} için ${sayi(f - b0)} gold daha lazım.`); }
     pencere('Emin misin?', `${ad} ${sayi(f)} gold. Alınca ${sayi(b0 - f)} gold kalır.`, () => {
       const L = (p === 'k' ? ['i', 't'] : [p]).filter(k => !vr(s, k)), u = L.reduce((t, k) => t + (k === 'i' ? FI : FT), 0), t0 = bakiye(); if (!u || t0 < u) return ciz(false); // arada hediye gelmiş olabilir
-      for (const k of L) D.alis[keyOf(it(s, k).tur, it(s, k))] = 1; D.stats.harcanan += u; D.goldG = bakiye(); syncOwn(); save(); // önce kayıt, sonra gösteri
+      for (const k of L) D.alis[keyOf(it(s, k).tur, it(s, k))] = 1; D.stats.harcanan += u; D.goldG = bakiye(); syncOwn(); save(); Prof.yedek(true); // önce kayıt, sonra gösteri. Hemen sunucuya da gider, sayfa kapansa da öteki cihazda görünür
       const m = $('#m'), t1 = bakiye(), bas = performance.now(), sy = z => { const q = Math.min(1, (z - bas) / 900), e = $('#gold'); if (!e || !m.isConnected) return; e.textContent = sayi(t0 + (t1 - t0) * q); if (q < 1) requestAnimationFrame(sy); }; requestAnimationFrame(sy);
       const [ax, ay] = yer($('.mkg')), v = $('.vit'), [x, vy] = yer(v), y = vy - v.offsetHeight * .06, x0 = ax - $('.mkg').offsetWidth / 2 + 6, y0 = ay - 13; document.querySelectorAll('#mks button').forEach(e => { e.disabled = true; });
       if (!azH()) for (let k = 0; k < 14; k++) { const e = document.createElement('div'); e.className = 'uc'; e.innerHTML = PARA; m.appendChild(e); const mx = (x0 + x) / 2 + (Math.random() - .5) * 160, my = Math.min(y0, y) + 40 + Math.random() * 70; e.animate([{ transform: `translate(${x0}px,${y0}px)` }, { transform: `translate(${mx}px,${my}px) scale(1.25) rotate(160deg)` }, { transform: `translate(${x}px,${y}px) scale(.4) rotate(340deg)`, opacity: .4 }], { duration: 640, delay: k * 34, easing: 'ease-in', fill: 'both' }).onfinish = () => e.remove(); }
@@ -4361,7 +4365,7 @@ const Mar = (() => {
   return { ac, tazele: () => { if (view === 'market' && !soru) ciz(false); } };
 })();
 
-const VERSION = '1.29.0';
+const VERSION = '1.29.1';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
