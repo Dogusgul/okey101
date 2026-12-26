@@ -185,12 +185,22 @@ th .av{width:22px;height:22px;vertical-align:middle;margin-right:5px}.btn.red:di
 .klv>div{display:flex;gap:4px;justify-content:center;margin-bottom:4px}.klv button{flex:1 1 0;max-width:62px;background:var(--cream);color:var(--k);border:2.500px solid var(--k);border-radius:9px;height:33px;font-weight:900;font-size:16px;padding:0}.klv button:active{background:var(--gold)}
 .kodb i{width:46px;height:50px;line-height:44px;font-size:28px;text-align:center}.profp .kodnot{height:17px;margin:2px 0 3px}.bosluk{flex:1;max-width:190px}
 .sik>.hd{padding:4px 12px;font-size:17px}.sik .bd{padding:6px 12px 2px}.sik p{font-size:13.500px;line-height:1.28;margin-bottom:5px}.sik .adk{height:36px;line-height:30px;font-size:18px}.sik .adk i{height:18px}.sik .kodnot{height:15px;line-height:15px;font-size:12.500px;margin:1px 0 2px}.sik .klv button{height:29px;font-size:15px}.sik .klv>div{margin-bottom:3px}.sik .kodb{margin:2px 0 4px}.sik .kodb i{width:42px;height:42px;line-height:36px;font-size:24px}.sik .ft{padding:3px 12px 8px}
+.stp{width:640px}.stp .bd{display:flex;flex-direction:column;gap:9px}.sat{display:grid;grid-template-columns:62px repeat(4,minmax(0,1fr));gap:8px;align-items:stretch}.sat.iki{grid-template-columns:62px repeat(2,minmax(0,1fr))}.sat h3{align-self:center;font-size:17px;color:var(--cream)}
+.sat .stat{min-width:0;padding:7px 4px 8px;font-size:12.500px;border-radius:13px}.sat .stat b{font-size:26px;line-height:1.05;white-space:nowrap}.sat .stat span{color:#d9bf94}
+.msd{display:grid;grid-template-columns:minmax(0,1fr) 210px minmax(0,1fr);grid-template-rows:50px 58px 50px;gap:7px 10px;align-items:center;justify-items:center;margin-bottom:12px}.msd .slot{width:166px;min-width:0;white-space:nowrap}.msd .slot div{overflow:hidden;text-overflow:ellipsis}
+.k0{grid-area:3/2}.k1{grid-area:2/3;justify-self:start}.k2{grid-area:1/2}.k3{grid-area:2/1;justify-self:end}.kiz{grid-area:3/3;justify-self:end;border-style:dotted!important}.kiz.full{border-style:solid!important;border-color:#b9a6e8}.goz{width:36px;height:36px;flex:none}
+.mst{grid-area:2/2;position:relative;width:100%;height:58px;display:grid;place-items:center}.mst svg{position:absolute;inset:0;width:100%;height:100%}.mst b{position:relative;background:#1f5a3f;color:#fff;border-radius:9px;padding:2px 9px;font-size:12.500px;white-space:nowrap}
+.slot.tk0{border-color:#ffd25e;background:#6b4a22}.slot.tk1{border-color:#7fc4e8;background:#2f4a5c}.slot.tk0 small{color:#ffe08a}.slot.tk1 small{color:#b5dff5}
+.izl{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;background:rgba(20,14,9,.62);border-radius:14px;font-size:14px;text-align:center}.izl b{font-size:24px;color:var(--gold)}#strip .info.sr{box-shadow:0 0 0 3px #ffe08a}
+#sira{position:absolute;left:0;right:0;z-index:40;display:flex;justify-content:center;pointer-events:none}#sira div{background:var(--gold);color:var(--k);border:4px solid var(--k);border-radius:20px;padding:8px 30px;font-size:34px;font-weight:900;box-shadow:0 6px 0 var(--k),0 0 40px rgba(255,214,102,.75);animation:sirag 1.5s ease both}@keyframes sirag{0%{transform:scale(.4);opacity:0}14%{transform:scale(1.12);opacity:1}24%{transform:scale(1)}82%{transform:scale(1);opacity:1}100%{transform:scale(.9);opacity:0}}
+#game.sirada #under .rackbox{box-shadow:0 0 0 4px #ffd25e,0 0 20px 5px rgba(255,210,94,.8)}#game.acele #under .rackbox{animation:acele .5s ease-in-out infinite alternate}@keyframes acele{from{box-shadow:0 0 0 3px #7a1d14,0 0 4px 1px rgba(255,60,40,.3)}to{box-shadow:0 0 0 6px #ff3b2a,0 0 26px 9px rgba(255,60,40,.95)}}
+@media (prefers-reduced-motion:reduce){#sira div{animation:none}#game.acele #under .rackbox{animation:none;box-shadow:0 0 0 6px #ff3b2a}}
 </style>
 </head>
 <body>
 <div id="app">
 <div id="probe"></div><div id="bg"></div>
-<div id="game" hidden><div id="under"></div><div id="tiles"></div><div id="strip"></div><div id="laf"></div><div id="soz"></div><div id="sozler" hidden></div><div id="sure" hidden></div><button class="mbtn" id="menuBtn" aria-label="Menü"><i></i></button></div>
+<div id="game" hidden><div id="under"></div><div id="tiles"></div><div id="strip"></div><div id="laf"></div><div id="soz"></div><div id="sozler" hidden></div><div id="sure" hidden></div><div id="sira"></div><button class="mbtn" id="menuBtn" aria-label="Menü"><i></i></button></div>
 <div id="screen"></div><div id="over"></div><div id="kopuk" hidden>Bağlantı koptu, yeniden bağlanılıyor…</div><div id="ach"></div><div id="toast" role="status"></div>
 </div>
 <script>"use strict";
@@ -1552,7 +1562,7 @@ const KODLAR = {
 // Koltuklar odada 0-3 sabittir; her telefon kendini altta görecek şekilde döndürür.
 const ON = (() => {
   const HARF = 'ABCDEFHKLMNPRSTY', KOP = 8000;
-  let uid = '', code = '', room = null, me = -1, rev = 0, offs = [], chain = Promise.resolve(), timer = 0, tick = 0, linked = true, busy = false, typed = '';
+  let uid = '', code = '', room = null, me = -1, rev = 0, offs = [], chain = Promise.resolve(), timer = 0, tick = 0, linked = true, busy = false, typed = '', izl = false; // izl: izleyici masasındayım (seats.iz)
   const P = x => `rooms/${code}/${x}`, sk = i => 's' + i, seat = i => (room && room.seats && room.seats[sk(i)]) || null;
   const human = i => { const s = seat(i); return !!(s && s.u); }, online = i => human(i) && !!(room.online && room.online[seat(i).u]);
   const isHost = () => room && room.host === uid;
@@ -1566,9 +1576,11 @@ const ON = (() => {
     h.openings.forEach(x => { x.p = N(x.p); }); h.melds.forEach(x => { x.p = N(x.p); });
     h.turn = N(h.turn); h.fresh = N(h.fresh); if (h.okBy) for (const t in h.okBy) h.okBy[t] = N(h.okBy[t]);
     for (const x of ['yd', 'said', 'oc', 'counted']) delete h[x];
-    delete m.rack; delete m.on; delete m.cz;
+    delete m.rack; delete m.on; delete m.cz; delete m.izle;
     return m;
   }
+  const raf = m => { E.syncRack(m); if (m.izle) m.rack.fill(-1); }; // izleyicinin ıstakası boş, el görünmez
+  const iz = () => (room && room.seats && room.seats.iz) || null;
   const pack = () => JSON.stringify(view(M, (4 - me) % 4));
   // odadan gelen metin ekrana basılır: beklenmeyen karakter ya da bozuk deste kabul edilmez
   function unpack(s) {
@@ -1617,18 +1629,23 @@ const ON = (() => {
     if (!r || !r.seats) { toast('Bu kodda oda yok.'); return door(); }
     const mineAt = [0, 1, 2, 3].find(i => r.seats[sk(i)] && r.seats[sk(i)].u === uid);
     if (mineAt === undefined) {
-      if (r.status !== 'lobi') { toast('Bu masada oyun başlamış.'); return door(); }
+      // yer yoksa ya da oyun başladıysa izleyici masası; kopmuş izleyicinin yeri boş sayılır
+      const bos = !r.seats.iz || !(r.online && r.online[r.seats.iz.u]), oyun = r.status !== 'lobi';
+      if (oyun && !bos) { toast('Oyun başlamış, izleyici yeri de dolu.'); return door(); }
       await FB.set(`rooms/${c}/members/${uid}`, true);
       const t = await FB.tx(`rooms/${c}/seats`, s => {
         if (Object.values(s).some(x => x.u === uid)) return s;
-        const i = [0, 1, 2, 3].find(q => !s[sk(q)]); if (i === undefined) return;
+        const i = oyun ? undefined : [0, 1, 2, 3].find(q => !s[sk(q)]);
+        if (i === undefined) { if (s.iz && !(bos && r.seats.iz && s.iz.u === r.seats.iz.u)) return; s.iz = { u: uid, a: adim() }; return s; }
         s[sk(i)] = { u: uid, n: D.main && !Object.values(s).some(x => x.n === D.main) ? D.main : '' }; return s;
       });
       if (!t.ok || !Object.values(t.val).some(x => x.u === uid)) { FB.remove(`rooms/${c}/members/${uid}`).catch(() => {}); toast('Oda dolu.'); return door(); }
+      if (t.val.iz && t.val.iz.u === uid) { toast(oyun ? 'Oyun başlamış, izleyici olarak girdin.' : 'Masa dolu, izleyici olarak girdin.', 2600); return await enter(c); }
     }
     toast('Odaya girdin.', 900); await enter(c);
   });
 
+  const adim = () => (D.prof && D.prof.ad) || '';
   async function enter(c) {
     stop(); code = c; rev = 0; room = null; me = -1;
     if (!D.online || D.online.code !== c) D.online = { code: c }; save();
@@ -1639,38 +1656,38 @@ const ON = (() => {
     offs.push(FB.on('rooms/' + c, got, () => lost('Odaya erişilemiyor.')));
     clearInterval(tick); tick = setInterval(clock, 500);
   }
-  function stop() { offs.forEach(f => f()); offs = []; clearTimeout(timer); clearInterval(tick); $('#sure').hidden = true; $('#kopuk').hidden = true; $('#soz').innerHTML = ''; $('#sozler').hidden = true; }
+  function stop() { offs.forEach(f => f()); offs = []; clearTimeout(timer); clearInterval(tick); $('#sure').hidden = true; $('#kopuk').hidden = true; $('#soz').innerHTML = ''; $('#sozler').hidden = true; sirasil(); }
   function lost(t) { stop(); code = ''; room = null; D.online = null; save(); if (M && M.on) M = null; home(); toast(t, 3500); }
 
   // odadaki her değişiklik buraya gelir
   function got(r) {
     if (!r || !r.seats) return lost('Oda kapandı.');
     const was = isHost(); room = r; me = [0, 1, 2, 3].findIndex(i => r.seats[sk(i)] && r.seats[sk(i)].u === uid);
+    izl = me < 0 && !!r.seats.iz && r.seats.iz.u === uid; if (izl) me = 0; // izleyici masaya 0 numaralı koltuktan bakar
     if (me < 0) return lost('Masadan ayrıldın.');
     if (r.status === 'oyun' && r.game) { if (r.game.rev !== rev || !(M && M.on)) apply(r.game); else { render(); loop(); }
       // kuruculuk el sonunda geçtiyse düğmeleri yenile
       if (!was && isHost() && M && M.on && M.h.phase === 'over' && $('#over .el')) { if ($('#over [data-a=h]')) matchOver(); else handOver(); }
       hear(); }
-    else { rev = 0; if (M && M.on) { M = null; clearTimeout(timer); $('#sure').hidden = true; } lobby(); }
+    else { rev = 0; if (M && M.on) { M = null; clearTimeout(timer); $('#sure').hidden = true; sirasil(); } lobby(); }
   }
   function apply(g) {
     if (g.rev < rev && M && M.on) return; // kendi hamlemin eski yankısı
     const c = unpack(g.s); if (!c) return;
-    const o = M && M.on ? M : null, m = view(c, me), key = `${m.handNo}-${m.h.ind}-${c.rng}`; m.on = true;
+    const o = M && M.on ? M : null, m = view(c, me), key = `${m.handNo}-${m.h.ind}-${c.rng}`; m.on = true; if (izl) m.izle = true;
     const fresh = !o || o.key !== key; m.key = key; rev = g.rev;
     if (fresh) {
       const k = D.online && D.online.key === key && D.online.rack; m.rack = k || Array(32).fill(-1);
       if (!k) m.h.hands[0].forEach((t, i) => { m.rack[i < 11 ? i : 5 + i] = t; });
     } else m.rack = o.rack;
     if (drag && drag.ids) { drag.ids.forEach(i => els[i] && els[i].classList.remove('drag')); drag = null; }
-    if (fresh) { M = m; E.syncRack(M); save(); return openGame(!(D.online.seen === key), M); }
-    M = m; E.syncRack(M); sel = sel.filter(i => M.h.hands[0].includes(i)); save(); render();
+    if (fresh) { M = m; raf(M); save(); return openGame(!(D.online.seen === key), M); }
+    M = m; raf(M); sel = sel.filter(i => M.h.hands[0].includes(i)); save(); render();
     // başkasının hamlesi: ses, açılış, ceza
     const a = g.a || {}; if (/^[a-z]{1,8}$/.test(a.k || '')) Snd.play(a.k);
     M.h.openings.forEach(x => { if (!o.h.openings.some(y => y.p === x.p)) openPop(x.p); });
     const pn = []; M.h.pens.forEach((l, p) => l.slice(o.h.pens[p].length).forEach(x => pn.push({ p, kind: x.kind, amt: x.amt }))); showPens({ pens: pn });
     if (a.k === 'okey' && a.p >= 0) pop((a.p - me + 4) % 4, 'Okeyi aldı!', true);
-    if (M.h.turn === 0 && M.h.phase === 'draw' && o.h.turn !== 0) setTimeout(() => Snd.play('turn'), 260);
     if (M.h.phase !== 'over' && $('#over .el')) closeOver();
     loop();
   }
@@ -1685,11 +1702,11 @@ const ON = (() => {
     }).catch(() => { rev = 0; });
   }
   // bot ve süresi dolan oyuncu: önce masadaki ilk çevrimiçi oyuncu oynatır, o uyuyorsa sıradaki
-  const rank = () => { const l = [0, 1, 2, 3].filter(online), i = l.indexOf(me); return i < 0 ? 4 : i; };
+  const rank = () => { const l = [0, 1, 2, 3].filter(online), i = izl ? -1 : l.indexOf(me); return i < 0 ? 4 : i; };
   const turnSeat = () => (M.h.turn + me) % 4, limit = () => (!human(turnSeat()) ? 0 : online(turnSeat()) ? M.cfg.sure * 1000 || 30000 : KOP);
   const left = () => room && room.game && room.game.tt ? room.game.tt + limit() - FB.now() : limit();
   function loopOn() {
-    clearTimeout(timer); badge();
+    clearTimeout(timer); badge(); siraBak();
     if (!M || !M.on || view_() !== 'game') return;
     if (M.h.phase === 'over') {
       if (!$('#over .el')) timer = setTimeout(handOver, 900);
@@ -1701,20 +1718,34 @@ const ON = (() => {
   }
   function bot(all) {
     const t = M.h.turn, p0 = M.h.pens.map(l => l.length), op = M.h.openings.length, r = all ? E.playOut(M) : E.botStep(M), k = { draw: 'draw', side: 'draw', lay: 'meld', off: 'off', okey: 'okey', discard: 'discard' }[r.act] || 'place';
-    E.syncRack(M); save(); render(); Snd.play(k); if (M.h.openings.length > op) openPop(M.h.openings[op].p); if (k === 'okey') pop(t, 'Okeyi aldı!', true);
+    raf(M); save(); render(); Snd.play(k); if (M.h.openings.length > op) openPop(M.h.openings[op].p); if (k === 'okey') pop(t, 'Okeyi aldı!', true);
     showPens({ pens: M.h.pens.flatMap((l, p) => l.slice(p0[p]).map(x => ({ p, kind: x.kind, amt: x.amt }))) });
-    if (all && t === 0) toast('Süren doldu, bot senin yerine oynadı.');
+    if (all && t === 0 && !M.izle) toast('Süren doldu, bot senin yerine oynadı.');
     push(k, M.h.turn !== t || M.h.phase === 'over'); loopOn();
   }
   const view_ = () => view0();
+  // ---- sıra bende: yazı + ses, sıra boyunca ıstaka parlar, son 10 saniyede kırmızı yanıp söner ve tık sesi gelir
+  let sonSira = '', sonTik = -1;
+  const benim = () => !!(M && M.on && !M.izle && view0() === 'game' && M.h.turn === 0 && M.h.phase !== 'over');
+  function sirasil() { $('#game').classList.remove('sirada', 'acele'); $('#sira').innerHTML = ''; }
+  function siraBak() {
+    const b = benim(); $('#game').classList.toggle('sirada', b); if (!b) { $('#game').classList.remove('acele'); $('#sira').innerHTML = ''; sonTik = -1; return; }
+    const k = `${M.key}|${M.h.turns.join()}`; if (k === sonSira) return; sonSira = k; sonTik = -1;
+    const goster = () => { if (!benim() || k !== sonSira) return; $('#sira').innerHTML = '<div>Sıra sende!</div>'; $('#sira').style.top = G.my + G.mh * 0.42 + 'px'; Snd.play('sira'); setTimeout(() => { if (k === sonSira) $('#sira').innerHTML = ''; }, 1500); };
+    setTimeout(goster, M.h.turns.some(Boolean) ? 250 : 1000);
+  }
+  function tikBak(ms) { // yarım saniyede bir gelir
+    const s = Math.ceil(ms / 1000), a = benim() && s <= 10 && s > 0; $('#game').classList.toggle('acele', a); if (!a) return;
+    const n = s <= 3 ? Math.ceil(ms / 500) + 100 : s; if (n === sonTik) return; sonTik = n; Snd.play(s <= 3 ? 'tikson' : 'tik');
+  }
   function clock() {
     const e = $('#sure');
     if (!M || !M.on || view0() !== 'game' || M.h.phase === 'over' || !human(turnSeat())) { e.hidden = true; }
-    else { const s = Math.max(0, Math.ceil(left() / 1000)), q = seatPt(M.h.turn); e.hidden = false; e.textContent = s; e.className = s <= 10 ? 'az' : ''; e.style.left = (M.h.turn === 0 ? G.l + 84 : q[0] + 17) + 'px'; e.style.top = (M.h.turn === 0 ? G.strip : q[1] - 24) + 'px'; }
+    else { tikBak(left()); const s = Math.max(0, Math.ceil(left() / 1000)), q = seatPt(M.h.turn); e.hidden = false; e.textContent = s; e.className = s <= 10 ? 'az' : ''; e.style.left = (M.h.turn === 0 ? G.l + 84 : q[0] + 17) + 'px'; e.style.top = (M.h.turn === 0 ? G.strip : q[1] - 24) + 'px'; }
     if (M && M.on && M.h.phase === 'over' && !M.over && room && room.game && room.game.tt && FB.now() - room.game.tt > 20000 + rank() * 4000 && linked) next();
   }
   function badge() { const k = $('#kopuk'); k.hidden = linked || !code; }
-  function next() { if (M.h.phase !== 'over' || M.over) return; E.nextHand(M); push('deal', true); const c = view(JSON.parse(pack()), me); M.key = `${M.handNo}-${M.h.ind}-${c.rng}`; openGame(true, M); }
+  function next() { if (M.h.phase !== 'over' || M.over) return; E.nextHand(M); push('deal', true); const c = view(JSON.parse(pack()), me); M.key = `${M.handNo}-${M.h.ind}-${c.rng}`; if (izl) M.izle = true; raf(M); openGame(true, M); }
 
   // ---- hazır mesajlar
   const SOZ = ['Seri oyna', 'El bok gibi', 'Gösterge bende', 'Okey bende', 'Nasıl çaktım cezayı'], heard = {};
@@ -1744,25 +1775,32 @@ const ON = (() => {
     q.appendChild(e); Snd.play('laf'); setTimeout(() => e.remove(), 4000);
   }
 
-  // ---- lobi
+  // ---- lobi: ortada masa, ben altta, sağ altta izleyici masası
+  const adOk = a => typeof a === 'string' && /^[A-Za-zÇĞİÖŞÜçğıöşü0-9 ]{1,12}$/.test(a) ? a : '';
   function lobby() {
-    const c = cfgOf(room.cfg), host = isHost(), mineS = seat(me), taken = [0, 1, 2, 3].map(i => seat(i) && seat(i).n), n = [0, 1, 2, 3].filter(human).length;
-    const lab = i => c.esli ? (i === me ? 'Sen' : (i + 2) % 4 === me ? 'Eşin' : 'Rakip') : i === me ? 'Sen' : 'Rakip', ready = n > 1 && [0, 1, 2, 3].every(i => !human(i) || seat(i).n);
+    const c = cfgOf(room.cfg), host = isHost(), mineS = izl ? {} : seat(me), taken = [0, 1, 2, 3].map(i => seat(i) && seat(i).n), n = [0, 1, 2, 3].filter(human).length, Z = iz(), tum = n + (Z ? 1 : 0);
+    const lab = i => izl ? (c.esli ? (i % 2 ? '2. takım' : '1. takım') : 'Oyuncu') : i === me ? 'Sen' : c.esli && (i + 2) % 4 === me ? 'Eşin' : 'Rakip', ready = n > 0 && tum > 1 && [0, 1, 2, 3].every(i => !human(i) || seat(i).n);
     const sg = (k, o) => `<div class="seg">${o.map(([v, t]) => `<button data-a="set" data-v="${k}:${v}" ${host ? '' : 'disabled'} class="${String(c[k]) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`, op = (t, h) => `<div class="opt">${t}${h}</div>`;
+    const kol = q => { const i = (me + q) % 4, s = seat(i), nm = s && E.NAMES.includes(s.n) ? s.n : ''; return `<button class="slot k${q} ${c.esli ? 'tk' + (q % 2) : ''} ${s ? 'full' : ''} ${s && !online(i) ? 'kop' : ''}" data-a="otur" data-v="${i}">${nm ? ART.avatar(nm) : '<i></i>'}<div><small>${s ? lab(i) + (room.host === s.u ? ' · kurucu' : '') : c.esli ? 'Boş · ' + (izl ? lab(i) : q === 2 ? 'eşinin yeri' : 'rakip') : 'Boş yer'}</small>${s ? (nm || 'Seçiyor…') : 'Bot oturur'}${s && !online(i) ? ' (koptu)' : ''}</div></button>`; };
+    const izz = `<button class="slot kiz ${Z ? 'full' : ''} ${Z && !(room.online && room.online[Z.u]) ? 'kop' : ''}" data-a="otur" data-v="iz"><svg viewBox="0 0 40 40" class="goz"><path d="M3 20Q20 3 37 20Q20 37 3 20Z" fill="#fff" stroke="#17100c" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="20" r="7" fill="#17100c"/><circle cx="22.500" cy="17.500" r="2.300" fill="#fff"/></svg><div><small>İzleyici masası${Z && room.host === Z.u ? ' · kurucu' : ''}</small>${Z ? (Z.u === uid ? 'Sen izliyorsun' : adOk(Z.a) || 'Dolu') : 'Boş'}</div></button>`;
     screen('lobi', `<div class="screen"><div class="panel" style="width:760px">${head(`Oda <b class="kd">${code}</b>`)}<div class="bd">
-      <div class="slots">${[0, 1, 2, 3].map(i => { const s = seat(i), nm = s && E.NAMES.includes(s.n) ? s.n : ''; return `<button class="slot ${s ? 'full' : ''} ${s && !online(i) ? 'kop' : ''}" data-a="otur" data-v="${i}">${nm ? ART.avatar(nm) : '<i></i>'}<div><small>${s ? lab(i) + (room.host === s.u ? ' · kurucu' : '') : 'Boş yer'}</small>${s ? (nm || 'Seçiyor…') : 'Bot oturur'}${s && !online(i) ? ' (koptu)' : ''}</div></button>`; }).join('')}</div>
+      <div class="msd ${c.esli ? 'esli' : ''}">${[0, 1, 2, 3].map(kol).join('')}<div class="mst"><svg viewBox="0 0 240 78" preserveAspectRatio="none"><rect x="3" y="3" width="234" height="72" rx="24" fill="#35875f" stroke="#17100c" stroke-width="5"/><rect x="10" y="10" width="220" height="58" rx="18" fill="none" stroke="#b87443" stroke-width="4"/>${c.esli ? '<path d="M120 12V66" stroke="#ffd25e" stroke-width="5" stroke-dasharray="7 6"/><path d="M14 39H226" stroke="#7fc4e8" stroke-width="5" stroke-dasharray="7 6"/>' : ''}</svg><b>${c.esli ? 'Karşılıklı oturanlar eş' : 'Herkes tek'}</b></div>${izz}</div>
       <div class="chars">${E.NAMES.map(x => { const i = taken.indexOf(x), my = mineS.n === x; return `<button class="char ${i >= 0 ? 'on' : ''} ${i >= 0 && !my ? 'dolu' : ''}" data-a="kar" data-v="${x}">${ART.avatar(x)}${x}${i >= 0 ? `<b class="${my ? 'sen' : ''}">${my ? 'Sen' : 'Dolu'}</b>` : ''}</button>`; }).join('')}</div>
       <div class="opts" style="margin-top:14px">${op('Oyun türü', sg('esli', [[false, 'Tekli'], [true, 'Eşli']]))}${op('El açma', sg('katlamali', [[false, 'Katlamasız'], [true, 'Katlamalı']]))}${c.esli && c.katlamali ? op('Eşe katlama var mı?', sg('eseKatlama', [[true, 'Var'], [false, 'Yok']])) : ''}
       ${op('El sayısı', sg('eller', [1, 3, 5, 7, 11].map(x => [x, x])))}${op('İşlek cezası', sg('islek', [[true, 'Var'], [false, 'Yok']]))}${op('Yardım', sg('yardimli', [[true, 'Yardımlı'], [false, 'Yardımsız']]))}${op('Hamle süresi', sg('sure', [[30, '30 sn'], [60, '60 sn']]))}</div>
       <div class="note">Online maçlar başarımlara ve istatistiklere sayılmaz.</div></div>
-      <div class="ft"><button class="btn" data-a="davet">Kodu gönder</button>${host ? `<button class="btn pri" data-a="go" ${ready ? '' : 'disabled'}>${n < 2 ? 'Arkadaş bekleniyor' : ready ? 'Başlat' : 'Karakter seçiliyor'}</button>` : '<span class="bek">Kurucunun başlatması bekleniyor…</span>'}</div></div></div>`, {
+      <div class="ft"><button class="btn" data-a="davet">Kodu gönder</button>${host ? `<button class="btn pri" data-a="go" ${ready ? '' : 'disabled'}>${tum < 2 ? 'Arkadaş bekleniyor' : !n ? 'Masaya oyuncu gerek' : ready ? 'Başlat' : 'Karakter seçiliyor'}</button>` : '<span class="bek">Kurucunun başlatması bekleniyor…</span>'}</div></div></div>`, {
       back: () => leave(), davet: share,
-      kar: x => FB.tx(P('seats'), s => { const t = Object.values(s); if (t.some(q => q.n === x && q.u !== uid)) return; const q = t.find(v => v.u === uid); if (!q) return; q.n = q.n === x ? '' : x; return s; }).catch(() => {}),
-      otur: i => FB.tx(P('seats'), s => { if (s[sk(i)]) return; const k = Object.keys(s).find(q => s[q].u === uid); if (!k) return; s[sk(i)] = s[k]; delete s[k]; return s; }).catch(() => {}),
+      kar: x => izl ? toast('Karakter seçmek için masaya otur.') : FB.tx(P('seats'), s => { const t = Object.values(s); if (t.some(q => q.n === x && q.u !== uid)) return; const q = t.find(v => v.u === uid); if (!q || q === s.iz) return; q.n = q.n === x ? '' : x; return s; }).catch(() => {}),
+      otur: i => FB.tx(P('seats'), s => {
+        const y = i === 'iz' ? 'iz' : sk(i), k = Object.keys(s).find(q => s[q].u === uid); if (!k || (s[y] && !(y === 'iz' && Z && s.iz.u === Z.u && !(room.online && room.online[Z.u])))) return;
+        const n = s[k].n || (D.main && !Object.values(s).some(x => x.n === D.main) ? D.main : ''); delete s[k]; s[y] = y === 'iz' ? { u: uid, a: adim() } : { u: uid, n }; return s;
+      }).catch(() => {}),
       set: v => { if (!host) return; const [k, x] = v.split(':'); FB.set(P('cfg'), cfgOf({ ...c, [k]: x === 'true' ? true : x === 'false' ? false : +x })).catch(() => {}); },
       go: guard(async () => {
         const free = E.NAMES.filter(x => !taken.includes(x)), names = [], seats = {};
         for (let i = 0; i < 4; i++) { const s = seat(i), nm = s ? s.n : free.splice(Math.floor(Math.random() * free.length), 1)[0]; names.push(nm); seats[sk(i)] = s ? { u: s.u, n: nm } : { b: true, n: nm }; }
+        if (iz()) seats.iz = iz();
         const m = E.newMatch(c, names, crypto.getRandomValues(new Uint32Array(1))[0]); delete m.rack;
         await FB.update('rooms/' + code, { seats, status: 'oyun', game: { rev: 1, s: JSON.stringify(m), t: FB.TS, tt: FB.TS, a: { k: 'deal', p: -1 } } });
       }),
@@ -1774,18 +1812,18 @@ const ON = (() => {
   }
   // masadan kalkma: lobide yer boşalır, oyunda yerine bot geçer, son kişi çıkınca oda silinir
   async function leave() {
-    const c = code, i = me, r = room; if (!c) return home();
+    const c = code, i = me, r = room, zz = izl; if (!c) return home();
     stop(); code = ''; room = null; D.online = null; if (M && M.on) M = null; save(); home();
     try {
       await FB.stay(`rooms/${c}/online/${uid}`);
-      const rest = [0, 1, 2, 3].filter(q => q !== i && r.seats[sk(q)] && r.seats[sk(q)].u);
+      const rest = [0, 1, 2, 3].map(q => (r.seats[sk(q)] || {}).u).filter(u => u && u !== uid); if (r.status === 'lobi' && r.seats.iz && !zz) rest.push(r.seats.iz.u); // oyunda yalnız izleyici kaldıysa masa kapanır
       if (!rest.length) return await FB.remove('rooms/' + c);
-      if (r.host === uid) await FB.set(`rooms/${c}/host`, r.seats[sk(rest.find(q => r.online && r.online[r.seats[sk(q)].u]) ?? rest[0])].u);
-      await FB.set(`rooms/${c}/seats/${sk(i)}`, r.status === 'oyun' ? { b: true, n: r.seats[sk(i)].n } : null);
+      if (r.host === uid) await FB.set(`rooms/${c}/host`, rest.find(u => r.online && r.online[u]) || rest[0]);
+      await FB.set(`rooms/${c}/seats/${zz ? 'iz' : sk(i)}`, r.status === 'oyun' && !zz ? { b: true, n: r.seats[sk(i)].n } : null);
       await FB.remove(`rooms/${c}/online/${uid}`); await FB.remove(`rooms/${c}/members/${uid}`);
     } catch (e) {}
   }
-  const backToLobby = guard(async () => { const seats = {}; for (let i = 0; i < 4; i++) if (human(i)) seats[sk(i)] = seat(i); await FB.update('rooms/' + code, { seats, status: 'lobi', game: null }); });
+  const backToLobby = guard(async () => { const seats = {}; for (let i = 0; i < 4; i++) if (human(i)) seats[sk(i)] = seat(i); if (iz()) seats.iz = iz(); await FB.update('rooms/' + code, { seats, status: 'lobi', game: null }); });
   async function resume() { // uygulama kapanıp açılınca aynı masaya dön
     const c = D.online && D.online.code; if (!c) return home();
     home(); toast('Masana dönülüyor…', 9000); if (!await begin()) return;
@@ -1980,7 +2018,7 @@ const Prof = (() => {
   return { kapi, panel, rozet, yedek };
 })();
 
-const VERSION = '1.21.0';
+const VERSION = '1.22.0';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -2077,6 +2115,9 @@ const Snd = (() => {
     laf: () => { tone(340, 0, 0.09, 0.2, 'triangle', 420); tone(300, 0.1, 0.12, 0.2, 'triangle', 380); },
     no: () => tone(230, 0, 0.12, 0.25, 'triangle', 180),
     turn: () => { tone(660, 0, 0.14, 0.13); tone(880, 0.09, 0.2, 0.13); },
+    sira: () => [659, 880, 1319].forEach((f, i) => { tone(f, i * 0.1, 0.28, 0.3, 'triangle'); tone(f / 2, i * 0.1, 0.22, 0.12); }),
+    tik: () => { tone(1150, 0, 0.05, 0.3, 'square', 900); hit(0, 0.03, 0.35, 3200, 3); },
+    tikson: () => { tone(1500, 0, 0.09, 0.38, 'square', 1200); hit(0, 0.03, 0.45, 3600, 3); },
     btn: () => tone(440, 0, 0.06, 0.2, 'triangle', 620),
     win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => { tone(f, i * 0.12, 0.35, 0.24, 'triangle'); tone(f / 2, i * 0.12, 0.35, 0.12); }),
     lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, i * 0.17, 0.4, 0.22, 'triangle')),
@@ -2287,11 +2328,10 @@ function kodDene(s) {
   achQ.push({ t: 'Hediye açıldı', n: l.length > 1 ? l.length + ' ürün birden' : l[0][1].name + (l[0][0] === 'tile' ? ' taşlar' : ' ıstaka') }); if (!achT) achShow();
 }
 function stats() {
-  const s = D.stats, b = (v, t, c = '') => `<div class="stat ${c}"><b>${v}</b>${t}</div>`;
-  screen('stats', `<div class="screen"><div class="panel">${head('İstatistikler')}<div class="bd"><div class="stats">
-  ${b(s.macK + s.macY, 'Toplam maç')}${b(s.macK, 'Kazanılan maç')}${b(s.macY, 'Kaybedilen maç', 'k')}${b(s.elK, 'Kazanılan el')}${b(s.elY, 'Kaybedilen el', 'k')}</div>
-  <div class="stats iki">${b(s.yenen, 'Yenilen ceza', 'k')}${b(s.yedirilen, 'Yedirilen ceza')}</div>
-  <div class="sifir"><button class="btn red sm" data-a="r">Profili Sıfırla</button></div></div></div></div>`, { back: home, r: askReset });
+  const s = D.stats, b = (v, t, c = '') => `<div class="stat ${c}"><b>${v}</b><span>${t}</span></div>`, yz = (k, y) => k + y ? '%' + Math.round(k / (k + y) * 100) : '-';
+  const sat = (ad, k, y) => `<div class="sat"><h3>${ad}</h3>${b(k + y, 'Toplam')}${b(k, 'Kazanılan')}${b(y, 'Kaybedilen', 'k')}${b(yz(k, y), 'Kazanma')}</div>`;
+  screen('stats', `<div class="screen"><div class="panel stp"><div class="hd"><button class="btn sm" data-a="back">Geri</button><span>İstatistikler</span><button class="btn red sm" data-a="r">Profili Sıfırla</button></div><div class="bd">
+  ${sat('Maç', s.macK, s.macY)}${sat('El', s.elK, s.elY)}<div class="sat iki"><h3>Ceza</h3>${b(s.yenen, 'Yenilen', 'k')}${b(s.yedirilen, 'Yedirilen')}</div></div></div></div>`, { back: home, r: askReset });
 }
 
 // iki kez onay; sonuncusunda düğme 10 saniye sonra açılır
@@ -2444,7 +2484,7 @@ function openGame(fresh, m = D.match) {
   $('#screen').hidden = true; $('#screen').innerHTML = ''; $('#screen').dataset.n = ''; $('#game').hidden = false;
   avs = M.names.map(ART.avatar); buildTiles(); geometry();
   if (!M.on) { iz(); if (elde()) save(); }
-  if (fresh) { dealAnim(); if (M.h.hands[0].includes(M.h.ok.g)) setTimeout(() => toast('Gösterge sende! Çiftte her taşın yerine geçer.', 3200), 1000); } else render();
+  if (fresh) { dealAnim(); if (!M.izle && M.h.hands[0].includes(M.h.ok.g)) setTimeout(() => toast('Gösterge sende! Çiftte her taşın yerine geçer.', 3200), 1000); } else render();
   loop();
 }
 function buildTiles() {
@@ -2508,7 +2548,7 @@ function render() {
   $('#tiles').style.setProperty('--tw', G.tw + 'px'); els.forEach(e => e.style.setProperty('--tw', G.tw + 'px'));
   h.stock.forEach(i => pose(i, G.stock[0], G.stock[1], G.pw, 0, 1, true));
   pose(h.ind, G.ind[0], G.ind[1], G.pw, 1, 2);
-  for (let p = 1; p < 4; p++) { const [x, y] = seatPt(p); h.hands[p].forEach(i => pose(i, x - 8, y - 10, 16, 0, 5, true)); }
+  for (let p = M.izle ? 0 : 1; p < 4; p++) { const [x, y] = seatPt(p); h.hands[p].forEach(i => pose(i, x - 8, y - 10, 16, 0, 5, true)); }
   M.rack.forEach((i, k) => { if (i >= 0) pose(i, G.tx + (k % 16) * G.tw, G.rowY[k >> 4], G.tw, 1, 10 + k); });
   h.piles.forEach((l, p) => l.forEach((i, k) => pose(i, G.pile[p][0] + (l.length - 1 - k ? -2 : 0), G.pile[p][1] + (l.length - 1 - k ? 2 : 0), G.pw, k >= l.length - 2 ? 1 : 0, k + 2)));
   LM = layoutMelds();
@@ -2517,27 +2557,29 @@ function render() {
   hud();
 }
 function hud() {
-  const h = M.h, my = h.turn === 0 && h.phase !== 'over', q = [];
+  const h = M.h, my = h.turn === 0 && h.phase !== 'over' && !M.izle, q = [];
   const box = (c, x, y, w, hh, s = '') => `<div class="${c}" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px">${s}</div>`;
   h.piles.forEach((l, p) => q.push(box('spot' + (p === 3 && my && h.phase === 'draw' && l.length ? ' hot' : ''), G.pile[p][0] - 3, G.pile[p][1] - 3, G.pw + 6, G.ph + 6)));
   G.zone.forEach((z, p) => q.push(`<div class="area a${p}" style="left:${z.x}px;top:${z.y}px;width:${z.w}px;height:${z.h}px">${avs[p]}</div>`));
   LM.list.forEach(m => q.push(box('plate' + (m.pend !== undefined ? ' pend' : ''), m.x - 2.5, m.y - 2.5, m.w + 5, m.h + 5)));
   q.push(`<div class="rackbox" style="left:${G.rx}px;top:${G.ry}px;width:${G.rw}px;height:${G.rh}px"></div>`);
+  if (M.izle) q.push(`<div class="izl" style="left:${G.rx}px;top:${G.ry}px;width:${G.rw}px;height:${G.rh}px"><b>İzliyorsun</b>Oyuncuların elleri gizli, atılan ve açılan taşları görürsün.</div>`);
   const draw = my && h.phase === 'draw';
   q.push(`<div class="spot ${draw ? 'hot' : ''}" id="stock" style="left:${G.stock[0] - 3}px;top:${G.stock[1] - 3}px;width:${G.pw + 6}px;height:${G.ph + 6}px">${h.stock.length ? `<div class="tile back" style="--tw:${G.pw}px"><div class="f"></div><div class="bk"></div></div>` : ''}<div class="cnt">${h.stock.length}</div></div>`);
   q.push(`<div class="badge" style="left:${G.l}px;top:${G.t}px">${M.cfg.eller} elde<br>${M.handNo}. el</div>`);
   for (let p = 1; p < 4; p++) {
     const o = h.openings.find(x => x.p === p), [x, y] = G.seat[p];
     const op = o ? `<u>${o.type === 'cift' ? o.val + ' çift' : o.val} açtı</u>` : '';
-    q.push(`<div class="seat ${h.turn === p && h.phase !== 'over' ? 'turn' : ''}" style="left:${x - 52}px;width:104px;top:${y}px">${avs[p]}<div class="nm">${M.names[p]}${E.partner(M, 0) === p ? ' (eş)' : ''}${ON.offline(p) ? ' · koptu' : ON.isBot(p) ? ' · bot' : ''}<br>Ceza <em>${E.total(M, p)}</em>${op ? '<br>' + op : ''}</div></div>`);
+    q.push(`<div class="seat ${h.turn === p && h.phase !== 'over' ? 'turn' : ''}" style="left:${x - 52}px;width:104px;top:${y}px">${avs[p]}<div class="nm">${M.names[p]}${!M.izle && E.partner(M, 0) === p ? ' (eş)' : ''}${ON.offline(p) ? ' · koptu' : ON.isBot(p) ? ' · bot' : ''}<br>Ceza <em>${E.total(M, p)}</em>${op ? '<br>' + op : ''}</div></div>`);
   }
   $('#under').innerHTML = q.join('');
   $('#menuBtn').style.cssText = `right:${W - G.r}px;top:${G.t}px`;
   // şerit
   const s = [], as = M.cfg.yardimli, side = my ? E.sideOpen(h) : -1, o0 = h.openings.find(x => x.p === 0);
-  if (M.on) s.push('<button class="soz" data-g="soz" aria-label="Mesaj gönder"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#fff" stroke="#3a2a1c" stroke-width="2.2" stroke-linejoin="round"/><g fill="#3a2a1c"><circle cx="7.500" cy="10.500" r="1.500"/><circle cx="12" cy="10.500" r="1.500"/><circle cx="16.500" cy="10.500" r="1.500"/></g></svg></button>');
-  s.push(`<div class="info me">${avs[0]} Cezan <b>${E.total(M, 0)}</b></div>`);
-  if (h.phase !== 'over') {
+  if (M.on && !M.izle) s.push('<button class="soz" data-g="soz" aria-label="Mesaj gönder"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#fff" stroke="#3a2a1c" stroke-width="2.2" stroke-linejoin="round"/><g fill="#3a2a1c"><circle cx="7.500" cy="10.500" r="1.500"/><circle cx="12" cy="10.500" r="1.500"/><circle cx="16.500" cy="10.500" r="1.500"/></g></svg></button>');
+  if (M.izle) s.push(`<div class="info me ${h.turn === 0 && h.phase !== 'over' ? 'sr' : ''}">${avs[0]} ${M.names[0]}${ON.offline(0) ? ' · koptu' : ON.isBot(0) ? ' · bot' : ''} · Ceza <b>${E.total(M, 0)}</b></div>`, o0 ? `<div class="info ok"><b>${o0.type === 'cift' ? o0.val + ' çift' : o0.val}</b> açtı</div>` : '', M.cfg.esli ? `<div class="info">${M.names[0]} ve ${M.names[2]} eş</div>` : '');
+  else s.push(`<div class="info me">${avs[0]} Cezan <b>${E.total(M, 0)}</b></div>`);
+  if (h.phase !== 'over' && !M.izle) {
     if (as) {
       s.push('<button class="btn" data-g="seri">Seri diz</button><button class="btn" data-g="cift">Çift diz</button>');
       const a = assist(); s.push(`<div class="info ${(a.ok ?? a.can) ? 'ok' : ''}">${a.text}</div>`);
@@ -2752,7 +2794,7 @@ function done(r, snd, want = -1) {
   loop();
   return true;
 }
-const mine = () => M.h.turn === 0 && M.h.phase !== 'over';
+const mine = () => !M.izle && M.h.turn === 0 && M.h.phase !== 'over';
 function doDraw(want = -1) { const r = E.drawStock(M); done(r, 'draw', want); }
 function doSide(want = -1) { const r = E.takeSide(M); done(r, 'draw', want); }
 function restGroups(id) { // atılacak taş dışındakiler per halinde mi
@@ -2915,7 +2957,7 @@ function over(html, on) {
   $('#over').innerHTML = `<div class="over">${html}</div>`; slider($('#over'));
   $('#over').onclick = e => { const b = e.target.closest('[data-a]'); if (b) on[b.dataset.a] && on[b.dataset.a](b.dataset.v); };
 }
-const nameOf = p => M.names[p] + (p === 0 ? ' (sen)' : E.partner(M, 0) === p ? ' (eş)' : '');
+const nameOf = p => M.names[p] + (M.izle ? '' : p === 0 ? ' (sen)' : E.partner(M, 0) === p ? ' (eş)' : '');
 function kindText(r) {
   if (r.winner < 0) return `Taş bitti, eli ${E.handWinners(M).map(p => M.names[p]).join(' ve ')} aldı`;
   const k = [r.elden && 'kafa atarak', r.cift && 'çiftten', r.okey && 'okey atarak'].filter(Boolean).join(', ');
@@ -2924,7 +2966,7 @@ function kindText(r) {
 function handOver() {
   if (view !== 'game' || M.h.phase !== 'over') return;
   const r = M.h.result, hw = E.handWinners(M), good = hw.includes(0);
-  Snd.play(good ? 'win' : 'place');
+  Snd.play(good && !M.izle ? 'win' : 'place');
   const bekle = M.on && !M.over && !ON.isHost();
   over(`<div class="panel el"><div class="hd"><span>${kindText(r)}</span></div><div class="bd"><table><tr><th></th><th>Kalan</th><th>El</th><th>Ceza</th><th>Toplam</th></tr>
   ${[0, 1, 2, 3].map(p => `<tr class="${p === r.winner || (r.winner < 0 && hw.includes(p)) ? 'w' : ''}"><td>${ART.avatar(M.names[p])}${nameOf(p)}</td><td>${M.h.hands[p].length} taş</td><td>${r.base[p]}</td><td>${r.pens[p]}</td><td>${M.scores[p]}</td></tr>`).join('')}</table></div>
@@ -2934,10 +2976,10 @@ function handOver() {
 }
 function matchOver() {
   const rk = E.ranking(M), won = E.humanWon(M);
-  Snd.play(won ? 'win' : 'lose');
-  over(`<div class="panel el"><div class="hd"><span>${won ? 'Maçı kazandın!' : 'Maçı kaybettin'}</span></div><div class="bd"><table><tr><th>Sıra</th><th>Toplam ceza</th></tr>
+  Snd.play(M.izle ? 'place' : won ? 'win' : 'lose');
+  over(`<div class="panel el"><div class="hd"><span>${M.izle ? 'Maç bitti' : won ? 'Maçı kazandın!' : 'Maçı kaybettin'}</span></div><div class="bd"><table><tr><th>Sıra</th><th>Toplam ceza</th></tr>
   ${rk.map((x, i) => `<tr class="${x.total === rk[0].total ? 'w' : ''}"><td>${i + 1}. ${x.seats.map(p => ART.avatar(M.names[p])).join('')}${x.seats.map(p => M.names[p]).join(' ve ')}</td><td>${x.total}</td></tr>`).join('')}</table></div>
-  <div class="ft"><button class="btn" data-a="h">${M.on ? 'Masadan kalk' : 'Ana menü'}</button>${M.on && !ON.isHost() ? '<span class="bek">Kurucu yeni maç açabilir</span>' : `<button class="btn pri" data-a="r">${M.on ? 'Lobiye dön' : 'Tekrar oyna'}</button>`}</div></div>`, {
+  <div class="ft"><button class="btn" data-a="h">${M.izle ? 'Odadan çık' : M.on ? 'Masadan kalk' : 'Ana menü'}</button>${M.on && !ON.isHost() ? '<span class="bek">Kurucu yeni maç açabilir</span>' : `<button class="btn pri" data-a="r">${M.on ? 'Lobiye dön' : 'Tekrar oyna'}</button>`}</div></div>`, {
     h: () => { if (M.on) return ON.leave(); D.match = null; save(); home(); }, r: () => { if (M.on) return ON.backToLobby(); const m = M; D.cfg = { ...m.cfg }; startMatch(m.names); },
   });
 }
@@ -2949,8 +2991,8 @@ function menu() {
   });
 }
 function quit() {
-  over(`<div class="panel"><div class="hd"><span>Maçtan çık</span></div><div class="bd" style="max-width:380px">${M.on ? 'Masadan kalkarsan yerine <b>bot</b> geçer ve bu maça geri dönemezsin.' : 'Çıkarsan maç <b>kayıp</b> sayılır. Ara vermek için çıkmana gerek yok: oyunu kapat, açınca kaldığın yerden sürer.'}</div>
-  <div class="ft"><button class="btn" data-a="c">Vazgeç</button><button class="btn red" data-a="x">${M.on ? 'Masadan kalk' : 'Çık ve kaybet'}</button></div></div>`, {
+  over(`<div class="panel"><div class="hd"><span>${M.izle ? 'İzlemeyi bırak' : 'Maçtan çık'}</span></div><div class="bd" style="max-width:380px">${M.izle ? 'İzlemeyi bırakıp odadan çıkıyorsun. Oyun devam eder, kodla yeniden girebilirsin.' : M.on ? 'Masadan kalkarsan yerine <b>bot</b> geçer ve bu maça geri dönemezsin.' : 'Çıkarsan maç <b>kayıp</b> sayılır. Ara vermek için çıkmana gerek yok: oyunu kapat, açınca kaldığın yerden sürer.'}</div>
+  <div class="ft"><button class="btn" data-a="c">Vazgeç</button><button class="btn red" data-a="x">${M.izle ? 'Çık' : M.on ? 'Masadan kalk' : 'Çık ve kaybet'}</button></div></div>`, {
     c: menu, x: () => { if (M.on) return ON.leave(); if (!M.over) { D.stats.macY++; if (M.cfg.islek) D.stats.seri = 0; } D.match = null; save(); home(); },
   });
 }
@@ -2959,7 +3001,7 @@ function scores() {
   over(`<div class="panel"><div class="hd"><button class="btn sm" data-a="b">Geri</button><span>Puan tablosu</span></div><div class="bd"><table><tr><th>El</th>${cols.map(p => `<th>${avs[p]}${nameOf(p)}</th>`).join('')}</tr>
   ${M.history.map(r => `<tr><td>${r.handNo}</td>${cols.map(p => `<td style="border-radius:0;color:inherit;font-weight:600">${r.delta[p]}</td>`).join('')}</tr>`).join('')}
   ${M.h.phase === 'over' ? '' : `<tr><td>${M.handNo} (şu an)</td>${cols.map(p => `<td style="border-radius:0;color:inherit;font-weight:600">${E.total(M, p) - M.scores[p]}</td>`).join('')}</tr>`}
-  <tr class="w"><td>Toplam</td>${cols.map(p => `<td style="border-radius:0">${E.total(M, p)}</td>`).join('')}</tr></table>${M.cfg.esli ? `<p style="margin-top:8px">Sen ve eşin: <b>${E.total(M, 0) + E.total(M, 2)}</b> · Rakipler: <b>${E.total(M, 1) + E.total(M, 3)}</b></p>` : ''}</div></div>`, { b: menu });
+  <tr class="w"><td>Toplam</td>${cols.map(p => `<td style="border-radius:0">${E.total(M, p)}</td>`).join('')}</tr></table>${M.cfg.esli ? `<p style="margin-top:8px">${M.izle ? `${M.names[0]} ve ${M.names[2]}` : 'Sen ve eşin'}: <b>${E.total(M, 0) + E.total(M, 2)}</b> · ${M.izle ? `${M.names[1]} ve ${M.names[3]}` : 'Rakipler'}: <b>${E.total(M, 1) + E.total(M, 3)}</b></p>` : ''}</div></div>`, { b: menu });
 }
 function rules() {
   over(`<div class="panel"><div class="hd"><button class="btn sm" data-a="b">Geri</button><span>Kurallar</span></div><div class="bd rules">
