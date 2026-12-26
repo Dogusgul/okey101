@@ -179,6 +179,12 @@ th .av{width:22px;height:22px;vertical-align:middle;margin-right:5px}.btn.red:di
 .hediye{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 4px;padding:10px 16px;background:rgba(0,0,0,.22);border-radius:14px;width:fit-content;font-weight:700}
 .kod.uzun{gap:5px}.kod.uzun i{width:36px;height:42px;line-height:36px;font-size:22px;text-align:center}.kod.uzun u{width:10px}.kodnot{height:18px;font-size:13px;text-align:center;color:#ffb9a3;margin-bottom:6px}.tus.sekiz{grid-template-columns:repeat(8,1fr)}
 .ach.pas{border:2px dashed #7fc4e8}.ach.pas b i{font-style:normal;font-size:10.500px;background:#7fc4e8;color:var(--k);border-radius:7px;padding:1px 6px;margin-left:6px;vertical-align:1px}.hd small{font-size:14px;color:#7fc4e8;margin-left:6px}
+.profil{position:absolute;left:calc(12px + var(--sl));top:calc(10px + var(--st));display:flex;align-items:center;gap:8px;background:rgba(51,36,26,.86);color:var(--cream);border:3px solid var(--k);border-radius:30px;padding:3px 15px 3px 4px;font-weight:800;font-size:16px;white-space:nowrap}.profil .av{width:42px;height:42px;display:block}
+.profp{width:600px}.profp .bd{padding:9px 14px 4px}.profp p{font-size:14.500px;font-weight:600;line-height:1.35;margin-bottom:8px}.profp .orta{text-align:center}.profp .ft{padding:6px 12px 10px;gap:9px}
+.adk{position:relative;background:#fff;color:var(--k);border:3px solid var(--k);border-radius:13px;height:40px;line-height:34px;padding:0 60px 0 14px;font-size:20px;font-weight:800;white-space:nowrap}.adk.bos{color:#a89a82;font-weight:600}.adk i{display:inline-block;width:2.500px;height:21px;background:var(--k);vertical-align:-4px;margin-left:2px;animation:imlec 1s steps(2) infinite}@keyframes imlec{50%{opacity:0}}.adk small{position:absolute;right:12px;top:0;font-size:12.500px;color:#8a7a62}
+.klv>div{display:flex;gap:4px;justify-content:center;margin-bottom:4px}.klv button{flex:1 1 0;max-width:62px;background:var(--cream);color:var(--k);border:2.500px solid var(--k);border-radius:9px;height:33px;font-weight:900;font-size:16px;padding:0}.klv button:active{background:var(--gold)}
+.kodb i{width:46px;height:50px;line-height:44px;font-size:28px;text-align:center}.profp .kodnot{height:17px;margin:2px 0 3px}.bosluk{flex:1;max-width:190px}
+.sik>.hd{padding:4px 12px;font-size:17px}.sik .bd{padding:6px 12px 2px}.sik p{font-size:13.500px;line-height:1.28;margin-bottom:5px}.sik .adk{height:36px;line-height:30px;font-size:18px}.sik .adk i{height:18px}.sik .kodnot{height:15px;line-height:15px;font-size:12.500px;margin:1px 0 2px}.sik .klv button{height:29px;font-size:15px}.sik .klv>div{margin-bottom:3px}.sik .kodb{margin:2px 0 4px}.sik .kodb i{width:42px;height:42px;line-height:36px;font-size:24px}.sik .ft{padding:3px 12px 8px}
 </style>
 </head>
 <body>
@@ -989,6 +995,9 @@ ${c.glasses ? `<g fill="#fff" fill-opacity=".18" stroke="${c.glasses}" stroke-wi
 ${c.front(h)}</g></g><circle cx="50" cy="50" r="47" fill="none" stroke="${K}" stroke-width="5"/></svg>`;
   }
 
+  // profil: içi siyah karakter
+  const golge = () => `<svg viewBox="0 0 100 100" class="av"><defs><clipPath id="glg"><circle cx="50" cy="50" r="47"/></clipPath></defs><circle cx="50" cy="50" r="47" fill="#ead7ae"/><g clip-path="url(#glg)" fill="#0d0a08"><path d="M12 104Q12 76 38 73V62H62V73Q88 76 88 104Z"/><circle cx="27" cy="47" r="6"/><circle cx="73" cy="47" r="6"/><path d="M27 42Q24 16 50 15Q76 16 73 42V50Q71 72 50 73Q29 72 27 50Z"/></g><circle cx="50" cy="50" r="47" fill="none" stroke="${K}" stroke-width="5"/></svg>`;
+
   // ---- okey salonu
   const cay = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><ellipse cx="0" cy="1" rx="13" ry="4" fill="#fff" ${st(2.5)}/><path d="M-6 -21Q-4 -13 -7 -7Q-7 -1 0 -1Q7 -1 7 -7Q4 -13 6 -21Z" fill="#c4481f" ${st(2.5)}/><path d="M-6 -21H6L5 -17H-5Z" fill="#fbeedd"/><path d="M-2 -28q-3 -4 0 -8M3 -28q-3 -4 0 -8" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/></g>`;
   const sandalye = (x, y, k, f = 1) => `<g transform="translate(${x} ${y}) scale(${k * f} ${k})"><path d="M-20 0V-50M20 0V-50" ${st(11)}/><path d="M-20 0V-50M20 0V-50" stroke="#8a4f2a" stroke-width="6" stroke-linecap="round"/><path d="M-23 -112Q0 -122 23 -112L21 -52H-21Z" fill="#a8623a" ${st(3.5)}/><path d="M-12 -104V-60M0 -107V-60M12 -104V-60" stroke="#7a4424" stroke-width="5" stroke-linecap="round"/><path d="M-26 -58H26L29 -46H-29Z" fill="#c9503f" ${st(3.5)}/></g>`;
@@ -1020,7 +1029,7 @@ ${c.front(h)}</g></g><circle cx="50" cy="50" r="47" fill="none" stroke="${K}" st
   const icon = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#2f8059"/><ellipse cx="110" cy="110" rx="130" ry="70" fill="#3f9a6b"/><ellipse cx="420" cy="380" rx="140" ry="80" fill="#276f4d"/><ellipse cx="256" cy="440" rx="170" ry="26" fill="#143d2a" opacity=".4"/>
 <g transform="rotate(-9 180 260)"><rect x="70" y="98" width="196" height="300" rx="34" fill="#cfd3d8" stroke="${K}" stroke-width="15"/><rect x="70" y="82" width="196" height="292" rx="34" fill="#fff" stroke="${K}" stroke-width="15"/><text x="168" y="282" text-anchor="middle" font-family="DejaVu Sans" font-weight="900" font-size="150" textLength="150" lengthAdjust="spacingAndGlyphs" fill="#d5453a">10</text></g>
 <g transform="rotate(8 350 260)"><rect x="262" y="118" width="180" height="290" rx="34" fill="#cfd3d8" stroke="${K}" stroke-width="15"/><rect x="262" y="102" width="180" height="282" rx="34" fill="#fff" stroke="${K}" stroke-width="15"/><text x="352" y="302" text-anchor="middle" font-family="DejaVu Sans" font-weight="900" font-size="160" fill="#2b74c9">1</text></g></svg>`;
-  return { avatar, menuScene, logo, star, lock, medal, icon };
+  return { avatar, golge, menuScene, logo, star, lock, medal, icon };
 })();
 
 // Taş ve ıstaka tasarımları. Oyun ve Tasarım Atölyesi bu dosyayı ortak kullanır.
@@ -1568,17 +1577,16 @@ const ON = (() => {
   }
   const cfgOf = c => { c = c || {}; return { esli: !!c.esli, katlamali: !!c.katlamali, eseKatlama: !!c.eseKatlama, eller: [1, 3, 5, 7, 11].includes(c.eller) ? c.eller : 5, islek: c.islek !== false, yardimli: c.yardimli !== false, sure: c.sure === 60 ? 60 : 30 }; };
 
-  async function load() {
-    if (window.FB) return;
-    await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'net.js'; s.onload = ok; s.onerror = () => { s.remove(); no(Error('net')); }; document.head.appendChild(s); });
+  let yuk = null;
+  const load = () => window.FB ? Promise.resolve() : yuk = yuk || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'net.js'; s.onload = ok; s.onerror = () => { yuk = null; s.remove(); no(Error('net')); }; document.head.appendChild(s); });
+  async function baglan() { // sessiz: profil yedeği de kullanır
+    if (!navigator.onLine) return false;
+    try { await load(); uid = await Promise.race([FB.start(), new Promise((_, no) => setTimeout(() => no(Error('sure')), 12000))]); return true; } catch (e) { return false; }
   }
   async function begin() {
     if (!navigator.onLine) { toast('Online için internet gerekiyor.'); return false; }
-    try {
-      await load();
-      uid = await Promise.race([FB.start(), new Promise((_, no) => setTimeout(() => no(Error('sure')), 12000))]);
-      return true;
-    } catch (e) { toast('Sunucuya bağlanılamadı. Biraz sonra tekrar dene.', 3500); return false; }
+    if (await baglan()) return true;
+    toast('Sunucuya bağlanılamadı. Biraz sonra tekrar dene.', 3500); return false;
   }
   const guard = f => async (...a) => { if (busy) return; busy = true; try { return await f(...a); } catch (e) { toast('Bağlantı sorunu oldu, tekrar dene.', 3000); } finally { busy = false; } };
 
@@ -1785,10 +1793,137 @@ const ON = (() => {
     if (!r || !r.seats || !Object.values(r.seats).some(x => x.u === uid)) { D.online = null; save(); return toast('Masan kapanmış.'); }
     toast('Masana döndün.', 900); await enter(c);
   }
-  return { door, talk, join: c => join(c), push, loop: loopOn, next, leave, backToLobby, isHost, resume, HARF, offline: p => !!(M && M.on && room) && human((p + me) % 4) && !online((p + me) % 4), isBot: p => !!(M && M.on && room) && !human((p + me) % 4), get code() { return code; } };
+  return { door, talk, baglan, join: c => join(c), push, loop: loopOn, next, leave, backToLobby, isHost, resume, HARF, offline: p => !!(M && M.on && room) && human((p + me) % 4) && !online((p + me) % 4), isBot: p => !!(M && M.on && room) && !human((p + me) % 4), get code() { return code; } };
 })();
 
-const VERSION = '1.19.0';
+// ==== profil: kullanıcı adı + 6 haneli kurtarma kodu. İlerleme internet varken okey101/profiller/{KOD} altına yedeklenir
+const Prof = (() => {
+  const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // karışan 0-O, 1-I-L yok
+  const ADKEY = ['1234567890', 'QWERTYUIOPĞÜ', 'ASDFGHJKLŞİ', 'ZXCVBNMÖÇ'], KODKEY = ['23456789', 'QWERTYUP', 'ASDFGHJK', 'ZXCVBNM'];
+  const ADOK = /^[A-Za-zÇĞİÖŞÜçğıöşü0-9][A-Za-zÇĞİÖŞÜçğıöşü0-9 ]{1,11}$/, test = () => window.OKEY_PROFILSIZ;
+  let run = false, tekrar = false, son = 0, sorma = false;
+  const rast = n => [...crypto.getRandomValues(new Uint32Array(n))].map(x => ABC[x % ABC.length]).join('');
+  const no = v => Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0, obj = v => v && typeof v === 'object' ? v : {};
+  // yedeğe giden ilerleme (yarım maç ve online oda telefonda kalır)
+  const pick = () => { const o = {}; for (const k of ['stats', 'ach', 'pas', 'meslek', 'own', 'used', 'kodla', 'look', 'main', 'cfg', 'sound', 'achInit']) o[k] = D[k]; return o; };
+  // yedekten gelen veri: yalnız bilinen alanlar ve geçerli değerler alınır
+  function clean(o) {
+    o = obj(o); const r = {}, keys = ['tile', 'rack'].flatMap(k => ITEMS[k].map(it => keyOf(k, it))), l = v => [...new Set(Array.isArray(v) ? v : [])];
+    const ids = v => Object.fromEntries(ACH.filter(a => obj(v)[a.id] === 1).map(a => [a.id, 1]));
+    r.stats = {}; for (const k in D.stats) r.stats[k] = no(obj(o.stats)[k]);
+    r.ach = ids(o.ach); r.pas = ids(o.pas); r.meslek = l(o.meslek).filter(n => E.NAMES.includes(n));
+    r.own = l(o.own).filter(k => keys.includes(k)); r.kodla = l(o.kodla).filter(k => keys.includes(k)); r.used = Object.fromEntries(keys.filter(k => obj(o.used)[k]).map(k => [k, 1]));
+    r.look = {}; for (const k of ['tile', 'rack']) r.look[k] = (ITEMS[k].find(it => it.id === obj(o.look)[k]) || ITEMS[k][0]).id;
+    r.main = E.NAMES.includes(o.main) ? o.main : null; r.sound = [0, 1, 2, 3].includes(o.sound) ? o.sound : 2; r.achInit = 3;
+    r.cfg = { ...D.cfg }; for (const k in D.cfg) if (typeof obj(o.cfg)[k] === typeof D.cfg[k] && (k !== 'eller' || [1, 3, 5, 7, 11].includes(o.cfg.eller))) r.cfg[k] = o.cfg[k];
+    return r;
+  }
+  const varMi = () => D.stats.elK + D.stats.elY + Object.keys(D.ach).length > 0;
+  const saat = t => new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+
+  // ---- yedekleme: değişen bir şey varsa, en sık 20 saniyede bir
+  async function yedek(hemen) {
+    const p = D.prof; if (run && hemen) tekrar = true; if (test() || !p || !p.ad || p.kap || run || !navigator.onLine || (!hemen && Date.now() - son < 20000)) return;
+    const s = JSON.stringify(pick()), iz = p.ad + s; if (p.iz === iz.length + kodOzet2(iz)) return;
+    run = true; son = Date.now();
+    try {
+      if (!await ON.baglan()) return;
+      const c = await FB.get(`profiller/${p.kod}/c`); if (D.prof !== p) return;
+      if (c && c !== p.c) {
+        if (p.t) { p.kap = 1; Store.save(); return kapi(); } // profil başka telefonda açılmış
+        p.kod = rast(6); Store.save(); return goster('Kodun başkasıyla çakıştı, yenisini verdik.'); // ilk kayıtta kod doluymuş
+      }
+      const n = ACH.filter(a => D.ach[a.id]).length;
+      await FB.set('profiller/' + p.kod, { ad: p.ad, c: p.c, s, son: FB.TS, bilgi: `${n}/${ACH.length} başarım, ${D.stats.macK + D.stats.macY} maç, son: ${saat(Date.now())}` });
+      p.t = Date.now(); p.iz = iz.length + kodOzet2(iz); Store.save(); const e = $('#yedekz'); if (e) e.textContent = durum();
+    } catch (e) {} finally { run = false; if (tekrar) { tekrar = false; yedek(true); } }
+  }
+  const kodOzet2 = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) | 0; return ':' + h; };
+  const durum = () => D.prof.t ? 'Son yedek: ' + saat(D.prof.t) : 'Henüz yedeklenmedi. İnternet gelince kendiliğinden yedeklenir.';
+
+  // ---- ekranlar. Yazı, oyunun kendi klavyesiyle girilir: telefon klavyesi dik ekranda oyunun üstünü kapatıyor
+  let tusla = null;
+  const klavye = R => `<div class="klv">${R.map(r => `<div>${[...r].map(c => `<button data-a="h" data-v="${c}">${c}</button>`).join('')}</div>`).join('')}</div>`;
+  document.addEventListener('keydown', e => {
+    if (!tusla || !$('#over .profp') || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Enter' || e.key === 'Backspace' || e.key.length === 1) { e.preventDefault(); tusla(e.key); }
+  });
+  function adSor(s, not = '') {
+    const ilk = !D.prof, say = [...s].length, tmm = () => {
+      s = s.trim(); if (!ADOK.test(s)) return adSor(s, 'En az 2 harf yaz.');
+      if (ilk) { D.prof = { ad: s, kod: rast(6), c: rast(12) }; save(); home(); goster(); } else { D.prof.ad = s; save(); home(); panel(); }
+      yedek(true);
+    }, ekle = c => { if ([...s].length < 12 && !(c === ' ' && (!s || s.endsWith(' ')))) s += !s || s.endsWith(' ') ? c.toLocaleUpperCase('tr') : c.toLocaleLowerCase('tr'); adSor(s); }, sil = () => adSor([...s].slice(0, -1).join(''));
+    over(`<div class="panel profp sik"><div class="hd"><span>${ilk ? (varMi() ? 'Yeni profil sistemi geldi!' : 'Hoş geldin!') : 'Adını değiştir'}</span></div><div class="bd">
+    ${ilk ? `<p>${varMi() ? 'Artık herkesin bir profili var. <b>İlerlemen silinmedi</b>, bu profile geçiyor.' : 'Oynamaya başlamadan bir profil aç.'} Telefonun değişse bile kaldığın yerden devam edebileceksin. Kullanıcı adını yaz:</p>` : ''}
+    <div class="adk ${s ? '' : 'bos'}">${s ? s.replace(/ /g, '&nbsp;') : 'Kullanıcı adın'}<i></i><small>${say}/12</small></div><div class="kodnot">${not}</div>${klavye(ADKEY)}</div>
+    <div class="ft">${ilk ? '<button class="btn sm" data-a="kodum">Kodum var</button>' : '<button class="btn sm" data-a="c">Vazgeç</button>'}<button class="btn sm bosluk" data-a="b">Boşluk</button><button class="btn sm" data-a="s">Sil</button><button class="btn pri sm" data-a="t" ${say > 1 ? '' : 'disabled'}>Tamam</button></div></div>`,
+    { h: ekle, b: () => ekle(' '), s: sil, t: tmm, c: panel, kodum: () => kodSor('') });
+    tusla = k => { if (k === 'Enter') { if (say > 1) tmm(); } else if (k === 'Backspace') sil(); else { const c = k.toLocaleUpperCase('tr'); if (c === ' ' || ADKEY.join('').includes(c)) ekle(c); } };
+  }
+  const kodYaz = k => `<div class="kod kodb">${[...k].map(c => `<i>${c}</i>`).join('')}</div>`;
+  async function kopya() { try { await navigator.clipboard.writeText(D.prof.kod); toast('Kod kopyalandı.'); } catch (e) { toast('Kopyalanamadı, kodu elle not al.'); } }
+  function goster(not) {
+    tusla = null;
+    over(`<div class="panel profp"><div class="hd"><span>Hoş geldin, ${D.prof.ad}!</span></div><div class="bd orta">${not ? `<p class="gold">${not}</p>` : ''}<p>Bu senin <b>kurtarma kodun</b>. Telefonun değişirse ya da oyunu silersen profilin bu kodla geri gelir.</p>${kodYaz(D.prof.kod)}
+    <p><b class="gold">Kodunu mutlaka not al</b> ve kimseyle paylaşma. Kodu bilen profilini açabilir.</p></div>
+    <div class="ft"><button class="btn" data-a="k">Kopyala</button><button class="btn pri" data-a="t">Not aldım, tamam</button></div></div>`, { k: kopya, t: closeOver });
+  }
+  function panel() {
+    tusla = null; const p = D.prof; if (!p) return adSor('');
+    over(`<div class="panel profp"><div class="hd"><span>${p.ad}</span></div><div class="bd orta"><p>Kurtarma kodun:</p>${kodYaz(p.kod)}<p id="yedekz">${p.kap ? 'Bu profil başka bir telefonda açık, burada yedeklenmiyor.' : durum()}</p></div>
+    <div class="ft"><button class="btn sm" data-a="k">Kodu kopyala</button><button class="btn sm" data-a="a">Adını değiştir</button><button class="btn sm" data-a="d">Başka kod gir</button><button class="btn pri sm" data-a="c">Kapat</button></div></div>`,
+    { k: kopya, a: () => adSor(p.ad), d: () => kodSor(''), c: closeOver });
+    yedek();
+  }
+  function kodSor(s, not = '') {
+    const ekle = c => { if (s.length < 6) s += c; kodSor(s); if (s.length === 6) setTimeout(() => $('#over .profp') && al(s), 60); }, sil = () => kodSor(s.slice(0, -1)), don = () => D.prof ? panel() : adSor('');
+    over(`<div class="panel profp sik"><div class="hd"><span>Kurtarma kodunu gir</span></div><div class="bd"><div class="kod kodb">${[0, 1, 2, 3, 4, 5].map(i => `<i>${s[i] || ''}</i>`).join('')}</div><div class="kodnot">${not}</div>${klavye(KODKEY)}</div>
+    <div class="ft"><button class="btn sm" data-a="c">Geri</button><button class="btn sm" data-a="y">Yapıştır</button><button class="btn sm" data-a="s" ${s ? '' : 'disabled'}>Sil</button></div></div>`, {
+      c: don, h: ekle, s: sil,
+      y: async () => { try { const m = new RegExp(`(?:^|[^A-Z0-9])([${ABC}]{6})(?![A-Z0-9])`).exec((await navigator.clipboard.readText()).toUpperCase()); if (!m) return kodSor(s, 'Kopyaladığın yazıda kod yok.'); kodSor(m[1]); al(m[1]); } catch (e) { kodSor(s, 'Yapıştırılamadı, harflere basarak gir.'); } },
+    });
+    tusla = k => { if (k === 'Backspace') sil(); else if (ABC.includes(k.toUpperCase())) ekle(k.toUpperCase()); };
+  }
+  // koddaki profili bu telefona getir
+  let alan = false;
+  async function al(k) {
+    if (alan) return; alan = true; tusla = null;
+    try {
+      if (!navigator.onLine) return kodSor('', 'Profili getirmek için internet gerekiyor.');
+      kodSor(k, 'Profil aranıyor…'); tusla = null;
+      if (!await ON.baglan()) return kodSor('', 'Sunucuya bağlanılamadı, biraz sonra dene.');
+      const r = await FB.get('profiller/' + k); let o = null; try { o = r && JSON.parse(r.s); } catch (e) {}
+      if (!o) return kodSor('', 'Bu kodda bir profil yok.');
+      const ad = ADOK.test(r.ad) ? r.ad : 'Oyuncu', ayni = D.prof && D.prof.kod === k, git = async () => {
+        try { const c = D.prof && D.prof.c || rast(12); await FB.update('profiller/' + k, { c, son: FB.TS }); Object.assign(D, clean(o), { match: null, online: null, prof: { ad, kod: k, c, t: Date.now() } }); }
+        catch (e) { return kodSor('', 'Bağlantı sorunu oldu, tekrar dene.'); }
+        M = null; picks = [null, null, null, null]; achQ = []; syncOwn(); save(); look(); home(); toast(`Hoş geldin ${ad}, ilerlemen geri geldi.`, 3000);
+      };
+      if (!varMi() && !D.match) return await git();
+      over(`<div class="panel profp"><div class="hd"><span>${ad} bulundu</span></div><div class="bd" style="max-width:430px">${ayni ? 'Profil bu telefona geçecek ve son yedekteki haline dönecek.' : `Bu telefondaki ilerlemenin yerine <b>${ad}</b> profili gelecek.${D.prof && D.prof.t ? ` Şimdiki profiline sonra <b>${D.prof.kod}</b> koduyla dönebilirsin.` : ' Şimdiki ilerlemen <b>silinecek</b>.'}`}${D.match ? ' Yarım kalan maç kapanır.' : ''}</div>
+      <div class="ft"><button class="btn" data-a="c">Vazgeç</button><button class="btn pri" data-a="t">Profili aç</button></div></div>`, { c: () => D.prof ? panel() : adSor(''), t: git });
+    } catch (e) { kodSor('', 'Bağlantı sorunu oldu, tekrar dene.'); } finally { alan = false; }
+  }
+  // ana menüye her gelişte
+  function kapi() {
+    if (test() || view !== 'home') return;
+    if (!D.prof) return adSor('');
+    if (D.prof.kap && !sorma) {
+      sorma = true; tusla = null;
+      return over(`<div class="panel profp"><div class="hd"><span>Profilin başka telefonda açıldı</span></div><div class="bd" style="max-width:430px"><b>${D.prof.ad}</b> profili en son başka bir telefonda açıldı. Bu telefonda oynadıkların yedeklenmez.</div>
+      <div class="ft"><button class="btn" data-a="c">Tamam</button><button class="btn pri" data-a="t">Bu telefonda aç</button></div></div>`, { c: closeOver, t: () => al(D.prof.kod) });
+    }
+    yedek();
+  }
+  setInterval(() => { if (!document.hidden) yedek(); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) yedek(true); });
+  addEventListener('online', () => yedek(true));
+  const rozet = () => D.prof ? `<button class="profil" data-a="prof">${ART.golge()}<span>${D.prof.ad}</span></button>` : '';
+  return { kapi, panel, rozet, yedek };
+})();
+
+const VERSION = '1.20.0';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -1796,7 +1931,7 @@ const app = $('#app');
 const Store = (() => {
   const K = ['okey101.a', 'okey101.b'];
   const def = () => ({
-    v: 1, seq: 0, match: null, sound: 2, main: null, look: { tile: 'beyaz', rack: 'ahsap' }, picks: null,
+    v: 1, seq: 0, match: null, prof: null, sound: 2, main: null, look: { tile: 'beyaz', rack: 'ahsap' }, picks: null,
     cfg: { esli: false, katlamali: false, eseKatlama: false, eller: 5, islek: true, yardimli: true },
     stats: { elK: 0, elY: 0, macK: 0, macY: 0, yenen: 0, yedirilen: 0, ciftAc: 0, esliK: 0, dostEl: 0, metinEl: 0, dogusEl: 0, basMac: 0, basYenen: 0, seri: 0, yardimsizEl: 0 }, ach: {}, pas: {}, meslek: [], own: [], used: {}, kodla: [], // own: kazanılan ürünler (kazanma sırasıyla), used: en az bir kez seçilenler
   });
@@ -1833,8 +1968,9 @@ const Store = (() => {
   }
   // her şeyi ilk açılıştaki haline döndürür, iki kayıt yuvasını da yeniler
   function reset() {
-    const q = D.seq; for (const k in D) delete D[k];
-    Object.assign(D, def(), { seq: q, achInit: 3 }); save(); save();
+    const q = D.seq, pr = D.prof; for (const k in D) delete D[k];
+    Object.assign(D, def(), { seq: q, prof: pr || null, // ad ve kod kalır
+      achInit: 3 }); save(); save();
   }
   return { D, save, reset };
 })();
@@ -1957,11 +2093,12 @@ const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platfor
 const head = t => `<div class="hd"><button class="btn sm" data-a="back">Geri</button><span>${t}</span></div>`;
 
 function home() {
-  screen('home', `<div class="screen home">${ART.logo()}
+  screen('home', `<div class="screen home">${Prof.rozet()}${ART.logo()}
   <div class="col"><div class="row iki"><button class="btn pri" data-a="play">Oyna</button><button class="btn onlb" data-a="onl">Online</button></div><div class="row"><button class="btn" data-a="coll">Koleksiyon${dot(fresh('tile') + fresh('rack'))}</button><button class="btn" data-a="ach">Başarımlar</button><button class="btn" data-a="stats">İstatistikler</button><button class="btn" data-a="pref">Ayarlar</button></div></div>
   ${isIOS && !standalone() ? '<div class="tip">Safari\'de <b>Paylaş</b> → <b>Ana Ekrana Ekle</b> de ve oyunu hep oradan aç.</div>' : ''}
   <div class="low">Sürüm ${VERSION} <button class="btn sm ${Upd.ready() ? 'yeni' : ''}" data-a="upd">${Upd.ready() ? 'Yeni sürümü yükle' : 'Güncellemeleri kontrol et'}</button>${Upd.ready() ? '<span class="etiket">Güncelleme var!</span>' : ''}</div></div>`,
-  { play: settings, onl: ON.door, coll: collection, ach: achievements, pref: prefs, stats, upd: Upd.check });
+  { play: settings, onl: ON.door, coll: collection, ach: achievements, pref: prefs, stats, upd: Upd.check, prof: Prof.panel });
+  Prof.kapi();
 }
 // genel ayarlar: ses ve ana karakter
 const SES = ['Kapalı', 'Kısık', 'Orta', 'Yüksek'];
@@ -2102,7 +2239,7 @@ function stats() {
 
 // iki kez onay; sonuncusunda düğme 10 saniye sonra açılır
 function askReset() {
-  over(`<div class="panel"><div class="hd"><span>Profil sıfırlansın mı?</span></div><div class="bd" style="max-width:430px">İstatistiklerin, başarımların ve açtığın koleksiyonlar <b>silinir</b>. Oyun ilk açıldığı haline döner.</div>
+  over(`<div class="panel"><div class="hd"><span>Profil sıfırlansın mı?</span></div><div class="bd" style="max-width:430px">İstatistiklerin, başarımların ve açtığın koleksiyonlar <b>silinir</b>. Oyun ilk açıldığı haline döner, yedeğin de sıfırlanır. Kullanıcı adın ve kodun kalır.</div>
   <div class="ft"><button class="btn" data-a="c">Vazgeç</button><button class="btn red" data-a="n">Devam et</button></div></div>`, { c: closeOver, n: askReset2 });
 }
 function askReset2() {
