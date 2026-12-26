@@ -1801,10 +1801,10 @@ const Prof = (() => {
   const ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // karışan 0-O, 1-I-L yok
   const ADKEY = ['1234567890', 'QWERTYUIOPĞÜ', 'ASDFGHJKLŞİ', 'ZXCVBNMÖÇ'], KODKEY = ['23456789', 'QWERTYUP', 'ASDFGHJK', 'ZXCVBNM'];
   const ADOK = /^[A-Za-zÇĞİÖŞÜçğıöşü0-9][A-Za-zÇĞİÖŞÜçğıöşü0-9 ]{1,11}$/, test = () => window.OKEY_PROFILSIZ;
-  let run = false, tekrar = false, son = 0, sorma = false;
+  let run = false, tekrar = false, son = 0;
   const rast = n => [...crypto.getRandomValues(new Uint32Array(n))].map(x => ABC[x % ABC.length]).join('');
   const no = v => Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0, obj = v => v && typeof v === 'object' ? v : {};
-  // yedeğe giden ilerleme (yarım maç ve online oda telefonda kalır)
+  // paylaşılan ilerleme (yarım maç ve online oda cihazda kalır)
   const pick = () => { const o = {}; for (const k of ['stats', 'ach', 'pas', 'meslek', 'own', 'used', 'kodla', 'look', 'main', 'cfg', 'sound', 'achInit']) o[k] = D[k]; return o; };
   // yedekten gelen veri: yalnız bilinen alanlar ve geçerli değerler alınır
   function clean(o) {
@@ -1821,22 +1821,83 @@ const Prof = (() => {
   const varMi = () => D.stats.elK + D.stats.elY + Object.keys(D.ach).length > 0;
   const saat = t => new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
-  // ---- yedekleme: değişen bir şey varsa, en sık 20 saniyede bir
-  async function yedek(hemen) {
-    const p = D.prof; if (run && hemen) tekrar = true; if (test() || !p || !p.ad || p.kap || run || !navigator.onLine || (!hemen && Date.now() - son < 20000)) return;
-    const s = JSON.stringify(pick()), iz = p.ad + s; if (p.iz === iz.length + kodOzet2(iz)) return;
+  // ---- eşitleme. Aynı profil birçok cihazda açık olabilir: başarımlar birleşir, her cihaz kendi oynadığını ayrı sayar (st),
+  // toplam = bütün cihazların sayıları. Yarım maç hiç gönderilmez.
+  // D.prof: c bu cihaz, e sıfırlama sayısı, diger öteki cihazların toplamı, at/ay ayarların son değişimi, sert/ser serinin son değişimi, adt adın son değişimi
+  const SAY = () => Object.keys(D.stats).filter(k => k !== 'seri'), AYAR = ['look', 'main', 'cfg', 'sound'], birlik = (a, b) => [...new Set([...a, ...b])];
+  const topla = (st, haric) => { const r = {}; for (const k of SAY()) { r[k] = 0; for (const c in st) if (c !== haric) r[k] += st[c][k]; } return r; };
+  // sunucudaki kaydı okur. 1.20.0'ın yazdığı kayıtta st yoktur, sayılar onu yazan cihazın sayılır
+  function coz(r) {
+    let q = null; try { q = r && JSON.parse(r.s); } catch (e) {} if (!q || typeof q !== 'object') return null;
+    const o = clean(q), say = v => { const x = {}; for (const k of SAY()) x[k] = no(obj(v)[k]); return x; }; o.eski = !q.st; o.st = {};
+    if (o.eski) o.st[/^[A-Z0-9]{12}$/.test(r.c) ? r.c : 'ESKI'] = say(o.stats); else for (const c of Object.keys(obj(q.st)).filter(c => /^[A-Z0-9]{4,12}$/.test(c)).slice(0, 60)) o.st[c] = say(q.st[c]);
+    o.e = no(q.e); o.at = no(q.at); o.sert = no(q.sert); o.adt = no(q.adt); o.seri = o.stats.seri; o.ad = ADOK.test(r.ad) ? r.ad : 'Oyuncu'; return o;
+  }
+  function yaz(o) { // st'de yalnız sıfırdan büyükler yazılır
+    const st = {}; for (const c in o.st) st[c] = Object.fromEntries(Object.entries(o.st[c]).filter(x => x[1]));
+    return JSON.stringify({ stats: { ...topla(o.st), seri: o.seri }, st, e: o.e, ach: o.ach, pas: o.pas, meslek: o.meslek, own: o.own, used: o.used, kodla: o.kodla, look: o.look, main: o.main, cfg: o.cfg, sound: o.sound, achInit: 3, at: o.at, sert: o.sert, adt: o.adt });
+  }
+  // ayar, seri değişimini zamanıyla yakala (internet yokken de)
+  function izle() {
+    const p = D.prof, ay = JSON.stringify(AYAR.map(k => D[k])), se = D.stats.seri + '|' + (D.stats.macK + D.stats.macY - (p.diger ? no(p.diger.macK) + no(p.diger.macY) : 0));
+    if (p.ay !== ay) { if (p.ay !== undefined) p.at = FBnow(); p.ay = ay; } if (p.ser !== se) { if (p.ser !== undefined) p.sert = FBnow(); p.ser = se; }
+  }
+  const FBnow = () => window.FB ? FB.now() : Date.now();
+  // bu cihazın kendi oynadığı
+  function kendi(o, p) {
+    const r = {}, t = topla(o.st), ilk = !p.diger || o.eski, ben = o.st[p.c];
+    for (const k of SAY()) r[k] = Math.max(0, D.stats[k] - (!ilk ? no(p.diger[k]) : ben ? 0 : t[k])); return r;
+  }
+  // sunucudaki o ile bu cihazı birleştirip yeni kaydı verir (D'ye dokunmaz)
+  function birles(o, p) {
+    const e = no(p.e);
+    if (o && o.e > e) return { o, yeni: true }; // başka cihazda sıfırlanmış: eskiler geri gelmez
+    const bos = !o || o.e < e; // sunucuda kayıt yok ya da bu cihazda sıfırlandı
+    if (bos) o = { ...clean({}), st: !o && p.hepsi ? JSON.parse(JSON.stringify(p.hepsi)) : {}, e, at: 0, sert: 0, adt: o ? o.adt : 0, ad: o ? o.ad : p.ad, seri: 0, eski: false };
+    o.st = { ...o.st, [p.c]: kendi(o, p) }; o.eski = false;
+    const ids = (a, b, x) => Object.fromEntries(ACH.filter(q => (a[q.id] || b[q.id]) && !(x && x[q.id])).map(q => [q.id, 1]));
+    o.ach = ids(o.ach, D.ach); o.pas = ids(o.pas, D.pas, o.ach);
+    for (const k of ['own', 'kodla', 'meslek']) o[k] = birlik(o[k], D[k]);
+    o.used = clean({ used: { ...o.used, ...D.used } }).used;
+    if (bos || no(p.at) > o.at) { o.at = no(p.at); for (const k of AYAR) o[k] = D[k]; }
+    if (bos || no(p.sert) > o.sert) { o.sert = no(p.sert); o.seri = D.stats.seri; }
+    if (bos || no(p.adt) > o.adt) { o.adt = no(p.adt); o.ad = p.ad; }
+    return { o, yeni: false };
+  }
+  // birleşmiş kaydı bu cihaza işler; s0: birleştirme anındaki sayılar (arada oynanan kaybolmasın)
+  function uygula({ o, yeni }, p, s0) {
+    const once = JSON.stringify([pick(), p.ad]), diger = topla(o.st, p.c), ben = o.st[p.c] || {};
+    for (const k of SAY()) D.stats[k] = no(ben[k]) + diger[k] + Math.max(0, D.stats[k] - s0[k]);
+    const seriAyni = D.stats.seri === s0.seri; if (seriAyni) D.stats.seri = o.seri;
+    p.diger = diger; p.e = o.e; p.hepsi = { ...o.st }; delete p.hepsi[p.c]; // kayıt sunucudan silinirse öteki cihazların sayıları kaybolmasın
+    if (yeni) { D.ach = o.ach; D.pas = o.pas; D.own = o.own; D.kodla = o.kodla; D.meslek = o.meslek; D.used = o.used; }
+    else { Object.assign(D.ach, o.ach); Object.assign(D.pas, o.pas); for (const k in D.pas) if (D.ach[k]) delete D.pas[k]; Object.assign(D.used, o.used); for (const k of ['own', 'kodla', 'meslek']) D[k] = birlik(D[k], o[k]); }
+    izle(); const gor = JSON.stringify(D.look);
+    if (yeni || o.at >= no(p.at)) { for (const k of AYAR) D[k] = JSON.parse(JSON.stringify(o[k])); p.at = o.at; p.ay = undefined; }
+    if (o.adt >= no(p.adt)) { p.ad = o.ad; p.adt = o.adt; } if (seriAyni) { p.sert = o.sert; p.ser = undefined; }
+    syncOwn(); izle(); if (JSON.stringify(D.look) !== gor && view !== 'coll') look();
+    if (JSON.stringify([pick(), p.ad]) !== once && !$('#over').innerHTML) { const f = { home, coll: collection, ach: achievements, stats }[view]; if (f) f(); } // açık ekran yenilensin
+  }
+  const izi = () => { const s = JSON.stringify([D.prof.ad, D.prof.e, D.prof.at, pick()]); return 'b' + s.length + kodOzet2(s); };
+  let dinle = null;
+  async function yedek(hemen, uzak) {
+    const p = D.prof; if (test() || !p || !p.ad) return; izle();
+    if (run) { if (hemen) tekrar = tekrar || (uzak ? 2 : 1); return; }
+    if (!navigator.onLine || (!hemen && Date.now() - son < 20000) || (!uzak && p.iz === izi() && dinle && dinle.kod === p.kod)) return;
     run = true; son = Date.now();
     try {
       if (!await ON.baglan()) return;
-      const c = await FB.get(`profiller/${p.kod}/c`); if (D.prof !== p) return;
-      if (c && c !== p.c) {
-        if (p.t) { p.kap = 1; Store.save(); return kapi(); } // profil başka telefonda açılmış
-        p.kod = rast(6); Store.save(); return goster('Kodun başkasıyla çakıştı, yenisini verdik.'); // ilk kayıtta kod doluymuş
-      }
-      const n = ACH.filter(a => D.ach[a.id]).length;
-      await FB.set('profiller/' + p.kod, { ad: p.ad, c: p.c, s, son: FB.TS, bilgi: `${n}/${ACH.length} başarım, ${D.stats.macK + D.stats.macY} maç, son: ${saat(Date.now())}` });
-      p.t = Date.now(); p.iz = iz.length + kodOzet2(iz); Store.save(); const e = $('#yedekz'); if (e) e.textContent = durum();
-    } catch (e) {} finally { run = false; if (tekrar) { tekrar = false; yedek(true); } }
+      const yol = 'profiller/' + p.kod, r = await FB.get(yol); if (D.prof !== p) return;
+      if (r && !p.t && r.c !== p.c) { p.kod = rast(6); Store.save(); return goster('Kodun başkasıyla çakıştı, yenisini verdik.'); } // ilk kayıtta kod doluymuş
+      let b, s0; const hazir = v => { s0 = { ...D.stats }; b = birles(coz(v), p); return yaz(b.o); }, paket = s => ({ ad: b.o.ad, c: p.c, s, son: FB.TS, bilgi: `${Object.keys(b.o.ach).length}/${ACH.length} başarım, ${topla(b.o.st).macK + topla(b.o.st).macY} maç, son: ${saat(Date.now())}` });
+      const s = hazir(r);
+      if (!r) await FB.set(yol, paket(s));
+      else if (s !== r.s || b.o.ad !== r.ad) { const t = await FB.tx(yol, v => { const q = hazir(v); return paket(q); }); if (!t.ok) return; }
+      if (D.prof !== p) return;
+      uygula(b, p, s0); p.t = Date.now(); p.iz = izi(); delete p.kap; Store.save();
+      if (!dinle || dinle.kod !== p.kod) { if (dinle) dinle.dur(); const d = dinle = { kod: p.kod }; d.dur = FB.on(yol, v => { if (v && D.prof && D.prof.kod === d.kod && v.c !== D.prof.c) yedek(true, true); }, () => { if (dinle === d) dinle = null; }); }
+      const e = $('#yedekz'); if (e) e.textContent = durum();
+    } catch (e) {} finally { run = false; if (tekrar) { const u = tekrar === 2; tekrar = false; yedek(true, u); } }
   }
   const kodOzet2 = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) | 0; return ':' + h; };
   const durum = () => D.prof.t ? 'Son yedek: ' + saat(D.prof.t) : 'Henüz yedeklenmedi. İnternet gelince kendiliğinden yedeklenir.';
@@ -1851,7 +1912,7 @@ const Prof = (() => {
   function adSor(s, not = '') {
     const ilk = !D.prof, say = [...s].length, tmm = () => {
       s = s.trim(); if (!ADOK.test(s)) return adSor(s, 'En az 2 harf yaz.');
-      if (ilk) { D.prof = { ad: s, kod: rast(6), c: rast(12) }; save(); home(); goster(); } else { D.prof.ad = s; save(); home(); panel(); }
+      if (ilk) { D.prof = { ad: s, kod: rast(6), c: rast(12) }; save(); home(); goster(); } else { D.prof.ad = s; D.prof.adt = FBnow(); save(); home(); panel(); }
       yedek(true);
     }, ekle = c => { if ([...s].length < 12 && !(c === ' ' && (!s || s.endsWith(' ')))) s += !s || s.endsWith(' ') ? c.toLocaleUpperCase('tr') : c.toLocaleLowerCase('tr'); adSor(s); }, sil = () => adSor([...s].slice(0, -1).join(''));
     over(`<div class="panel profp sik"><div class="hd"><span>${ilk ? (varMi() ? 'Yeni profil sistemi geldi!' : 'Hoş geldin!') : 'Adını değiştir'}</span></div><div class="bd">
@@ -1865,13 +1926,13 @@ const Prof = (() => {
   async function kopya() { try { await navigator.clipboard.writeText(D.prof.kod); toast('Kod kopyalandı.'); } catch (e) { toast('Kopyalanamadı, kodu elle not al.'); } }
   function goster(not) {
     tusla = null;
-    over(`<div class="panel profp"><div class="hd"><span>Hoş geldin, ${D.prof.ad}!</span></div><div class="bd orta">${not ? `<p class="gold">${not}</p>` : ''}<p>Bu senin <b>kurtarma kodun</b>. Telefonun değişirse ya da oyunu silersen profilin bu kodla geri gelir.</p>${kodYaz(D.prof.kod)}
+    over(`<div class="panel profp"><div class="hd"><span>Hoş geldin, ${D.prof.ad}!</span></div><div class="bd orta">${not ? `<p class="gold">${not}</p>` : ''}<p>Bu senin <b>kurtarma kodun</b>. Başka telefonda ya da bilgisayarda bu kodu girince profilin orada da açılır.</p>${kodYaz(D.prof.kod)}
     <p><b class="gold">Kodunu mutlaka not al</b> ve kimseyle paylaşma. Kodu bilen profilini açabilir.</p></div>
     <div class="ft"><button class="btn" data-a="k">Kopyala</button><button class="btn pri" data-a="t">Not aldım, tamam</button></div></div>`, { k: kopya, t: closeOver });
   }
   function panel() {
     tusla = null; const p = D.prof; if (!p) return adSor('');
-    over(`<div class="panel profp"><div class="hd"><span>${p.ad}</span></div><div class="bd orta"><p>Kurtarma kodun:</p>${kodYaz(p.kod)}<p id="yedekz">${p.kap ? 'Bu profil başka bir telefonda açık, burada yedeklenmiyor.' : durum()}</p></div>
+    over(`<div class="panel profp"><div class="hd"><span>${p.ad}</span></div><div class="bd orta"><p>Kurtarma kodun:</p>${kodYaz(p.kod)}<p id="yedekz">${durum()}</p></div>
     <div class="ft"><button class="btn sm" data-a="k">Kodu kopyala</button><button class="btn sm" data-a="a">Adını değiştir</button><button class="btn sm" data-a="d">Başka kod gir</button><button class="btn pri sm" data-a="c">Kapat</button></div></div>`,
     { k: kopya, a: () => adSor(p.ad), d: () => kodSor(''), c: closeOver });
     yedek();
@@ -1893,15 +1954,16 @@ const Prof = (() => {
       if (!navigator.onLine) return kodSor('', 'Profili getirmek için internet gerekiyor.');
       kodSor(k, 'Profil aranıyor…'); tusla = null;
       if (!await ON.baglan()) return kodSor('', 'Sunucuya bağlanılamadı, biraz sonra dene.');
-      const r = await FB.get('profiller/' + k); let o = null; try { o = r && JSON.parse(r.s); } catch (e) {}
-      if (!o) return kodSor('', 'Bu kodda bir profil yok.');
-      const ad = ADOK.test(r.ad) ? r.ad : 'Oyuncu', ayni = D.prof && D.prof.kod === k, git = async () => {
-        try { const c = D.prof && D.prof.c || rast(12); await FB.update('profiller/' + k, { c, son: FB.TS }); Object.assign(D, clean(o), { match: null, online: null, prof: { ad, kod: k, c, t: Date.now() } }); }
-        catch (e) { return kodSor('', 'Bağlantı sorunu oldu, tekrar dene.'); }
-        M = null; picks = [null, null, null, null]; achQ = []; syncOwn(); save(); look(); home(); toast(`Hoş geldin ${ad}, ilerlemen geri geldi.`, 3000);
+      if (D.prof && D.prof.kod === k) { panel(); return await yedek(true, true); }
+      const r = await FB.get('profiller/' + k), o = coz(r); if (!o) return kodSor('', 'Bu kodda bir profil yok.');
+      const git = async () => {
+        const diger = topla(o.st);
+        Object.assign(D, { stats: { ...D.stats, ...diger, seri: o.seri }, match: null, online: null, achInit: 3, prof: { ad: o.ad, kod: k, c: rast(12), t: Date.now(), e: o.e, diger, hepsi: o.st, at: o.at, sert: o.sert, adt: o.adt } });
+        for (const q of ['ach', 'pas', 'meslek', 'own', 'used', 'kodla', ...AYAR]) D[q] = o[q];
+        M = null; picks = [null, null, null, null]; achQ = []; syncOwn(); save(); look(); home(); toast(`Hoş geldin ${o.ad}, profilin burada da açık.`, 3000);
       };
       if (!varMi() && !D.match) return await git();
-      over(`<div class="panel profp"><div class="hd"><span>${ad} bulundu</span></div><div class="bd" style="max-width:430px">${ayni ? 'Profil bu telefona geçecek ve son yedekteki haline dönecek.' : `Bu telefondaki ilerlemenin yerine <b>${ad}</b> profili gelecek.${D.prof && D.prof.t ? ` Şimdiki profiline sonra <b>${D.prof.kod}</b> koduyla dönebilirsin.` : ' Şimdiki ilerlemen <b>silinecek</b>.'}`}${D.match ? ' Yarım kalan maç kapanır.' : ''}</div>
+      over(`<div class="panel profp"><div class="hd"><span>${o.ad} bulundu</span></div><div class="bd" style="max-width:430px">Bu cihazdaki ilerlemenin yerine <b>${o.ad}</b> profili gelecek.${D.prof && D.prof.t ? ` Şimdiki profiline sonra <b>${D.prof.kod}</b> koduyla dönebilirsin.` : ' Şimdiki ilerlemen <b>silinecek</b>.'}${D.match ? ' Yarım kalan maç kapanır.' : ''}</div>
       <div class="ft"><button class="btn" data-a="c">Vazgeç</button><button class="btn pri" data-a="t">Profili aç</button></div></div>`, { c: () => D.prof ? panel() : adSor(''), t: git });
     } catch (e) { kodSor('', 'Bağlantı sorunu oldu, tekrar dene.'); } finally { alan = false; }
   }
@@ -1909,11 +1971,6 @@ const Prof = (() => {
   function kapi() {
     if (test() || view !== 'home') return;
     if (!D.prof) return adSor('');
-    if (D.prof.kap && !sorma) {
-      sorma = true; tusla = null;
-      return over(`<div class="panel profp"><div class="hd"><span>Profilin başka telefonda açıldı</span></div><div class="bd" style="max-width:430px"><b>${D.prof.ad}</b> profili en son başka bir telefonda açıldı. Bu telefonda oynadıkların yedeklenmez.</div>
-      <div class="ft"><button class="btn" data-a="c">Tamam</button><button class="btn pri" data-a="t">Bu telefonda aç</button></div></div>`, { c: closeOver, t: () => al(D.prof.kod) });
-    }
     yedek();
   }
   setInterval(() => { if (!document.hidden) yedek(); }, 30000);
@@ -1923,7 +1980,7 @@ const Prof = (() => {
   return { kapi, panel, rozet, yedek };
 })();
 
-const VERSION = '1.20.0';
+const VERSION = '1.21.0';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -1969,7 +2026,7 @@ const Store = (() => {
   // her şeyi ilk açılıştaki haline döndürür, iki kayıt yuvasını da yeniler
   function reset() {
     const q = D.seq, pr = D.prof; for (const k in D) delete D[k];
-    Object.assign(D, def(), { seq: q, prof: pr || null, // ad ve kod kalır
+    Object.assign(D, def(), { seq: q, prof: pr ? { ...pr, e: (pr.e || 0) + 1, diger: {}, hepsi: {} } : null, // ad ve kod kalır, e: öteki cihazlar da sıfırlansın
       achInit: 3 }); save(); save();
   }
   return { D, save, reset };
@@ -2239,7 +2296,7 @@ function stats() {
 
 // iki kez onay; sonuncusunda düğme 10 saniye sonra açılır
 function askReset() {
-  over(`<div class="panel"><div class="hd"><span>Profil sıfırlansın mı?</span></div><div class="bd" style="max-width:430px">İstatistiklerin, başarımların ve açtığın koleksiyonlar <b>silinir</b>. Oyun ilk açıldığı haline döner, yedeğin de sıfırlanır. Kullanıcı adın ve kodun kalır.</div>
+  over(`<div class="panel"><div class="hd"><span>Profil sıfırlansın mı?</span></div><div class="bd" style="max-width:430px">İstatistiklerin, başarımların ve açtığın koleksiyonlar <b>silinir</b>. Oyun ilk açıldığı haline döner. Profilini açtığın <b>bütün cihazlarda</b> sıfırlanır. Kullanıcı adın ve kodun kalır.</div>
   <div class="ft"><button class="btn" data-a="c">Vazgeç</button><button class="btn red" data-a="n">Devam et</button></div></div>`, { c: closeOver, n: askReset2 });
 }
 function askReset2() {
