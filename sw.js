@@ -1,5 +1,5 @@
 // Oyunun tamamını telefona indirir, internetsiz açar
-const C = 'okey101-1.23.0-03d26072cd';
+const C = 'okey101-1.24.0-088b5f734a';
 const F = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F.map(u => new Request(u, { cache: 'reload' }))).then(() => c.add(new Request('net.js', { cache: 'reload' })).catch(() => {}))))); // online dosyası eksikse botlu oyun yine kurulur
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('okey101-') && x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
