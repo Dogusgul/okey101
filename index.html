@@ -251,6 +251,9 @@ th .av{width:22px;height:22px;vertical-align:middle;margin-right:5px}.btn.red:di
 @media (prefers-reduced-motion:reduce){.goldk.art .para{animation:none}}
 @media (max-width:700px){.home .logo{height:70px!important}.goldk{font-size:16px;height:46px;gap:6px;padding:3px 13px 3px 6px}.goldk .para{width:28px;height:28px}}
 @media (max-width:600px){.home .logo{height:54px!important}.home .profil{font-size:13px}}
+/* çerçeve: simgenin dış boşlukları kutusunu ezmesin; oyundaki bilgi satırında simge biraz büyür */
+#strip .me .cer>.av,.cer>.av{margin:0}#strip .me .cer>.av{width:27px;height:27px}#strip .info.me:has(.cer){position:relative;z-index:2;padding-left:14px}#strip .info.me .cer{margin:-8px 14px -8px 0}
+.seat.ust:not(.h)>.cer{margin-top:11px}.seat.ust:not(.h)>.cer>.av{width:35px;height:35px}
 .cer{position:relative;isolation:isolate;display:inline-grid;place-items:center;--ch:1}.cer>*{grid-area:1/1}.cer>svg:not(.av){position:absolute;width:172.400%;height:172.400%;left:-36.200%;top:-36.200%;pointer-events:none;overflow:visible}
 .cer>.av{position:relative;z-index:1}.cer>.av~svg{z-index:2}
 .cer .kr5>g,.cer .kr6>g{opacity:0;animation:cK5 .6s step-end infinite}.cer .kr6>g{animation:cK6 .72s step-end infinite}@keyframes cK5{0%{opacity:1}20%,100%{opacity:0}}@keyframes cK6{0%{opacity:1}16.670%,100%{opacity:0}}
@@ -3054,7 +3057,7 @@ const Yon = (() => {
   return { gizli, liste };
 })();
 
-const VERSION = '1.26.0';
+const VERSION = '1.26.1';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -3636,7 +3639,7 @@ function hud() {
   for (let p = 1; p < 4; p++) {
     const o = h.openings.find(x => x.p === p), [x, y] = G.seat[p];
     const op = o ? `<u>${o.type === 'cift' ? o.val + ' çift' : o.val} açtı</u>` : '';
-    q.push(`<div class="seat ${h.turn === p && h.phase !== 'over' ? 'turn' : ''}" style="left:${x - 52}px;width:104px;top:${y}px">${cerli(p)}<div class="nm${M.names[p].length > 13 ? ' uz' : ''}">${M.names[p]}${!M.izle && E.partner(M, 0) === p ? ' (eş)' : ''}${ON.offline(p) ? ' · koptu' : ON.isBot(p) ? ' · bot' : ''}<br>Ceza <em>${E.total(M, p)}</em>${op ? '<br>' + op : ''}</div></div>`);
+    q.push(`<div class="seat ${p === 2 ? 'ust ' : ''}${h.turn === p && h.phase !== 'over' ? 'turn' : ''}" style="left:${x - 52}px;width:104px;top:${y}px">${cerli(p)}<div class="nm${M.names[p].length > 13 ? ' uz' : ''}">${M.names[p]}${!M.izle && E.partner(M, 0) === p ? ' (eş)' : ''}${ON.offline(p) ? ' · koptu' : ON.isBot(p) ? ' · bot' : ''}<br>Ceza <em>${E.total(M, p)}</em>${op ? '<br>' + op : ''}</div></div>`);
   }
   $('#under').innerHTML = q.join('');
   $('#menuBtn').style.cssText = `right:${W - G.r}px;top:${G.t}px`;
