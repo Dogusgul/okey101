@@ -353,6 +353,11 @@ th .av{width:22px;height:22px;vertical-align:middle;margin-right:5px}.btn.red:di
 .w9 .home .logo{transform:translateX(-26px)}.w7 .home .logo{height:58px!important;transform:translateX(-34px)}.w6 .home .logo{height:48px!important;transform:translateX(-46px)}.w6 .gdug{font-size:12.500px;padding:0 9px 0 5px}.w6 .gdug svg{width:20px;height:20px}.w6 .ustsag .goldk{height:40px;font-size:14.500px;padding-right:10px}.w6 .ustsag .goldk .para{width:24px;height:24px}
 .sesk{display:flex;align-items:center;gap:14px;background:var(--wood);border:3px solid var(--k);border-radius:18px;padding:8px 16px 8px 12px;margin-top:6px}.sesk>svg{flex:none;width:36px;height:36px}.sesk .car,.sesk.yok .dal{display:none}.sesk.yok .car{display:block}.sesy{position:relative;flex:1;height:44px;touch-action:none;cursor:pointer}.sesy::before,.sesy>i{content:"";position:absolute;left:0;top:14px;height:16px;border-radius:9px}.sesy::before{right:0;background:var(--k)}.sesy>i{top:17px;height:10px;margin-left:3px;max-width:calc(100% - 6px);background:linear-gradient(#ffd97a,#f0a52e)}.sesy>b{position:absolute;top:6px;width:32px;height:32px;margin-left:-16px;border-radius:50%;background:#fff3d9;border:3px solid var(--k);box-shadow:0 3px 0 var(--k)}.sesk em{flex:none;width:46px;text-align:right;font-style:normal;font-size:24px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
 .menu .opt:has(.sesk){font-size:0;margin:0}.menu .sesk{margin:0;padding:2px 14px 2px 10px}.menu .sesy{height:40px}.menu .sesy::before{top:12px}.menu .sesy>i{top:15px}.menu .sesy>b{top:4px}
+#tam{position:absolute;left:50%;bottom:calc(12px + var(--sb));transform:translateX(-50%);z-index:990;width:max-content;max-width:min(430px,calc(100% - 24px));background:#fff3d9;color:var(--k);border:3.500px solid var(--k);border-radius:20px;box-shadow:0 6px 0 rgba(0,0,0,.45);padding:9px 12px 12px 16px;animation:tamg .4s cubic-bezier(.2,1.300,.4,1)}@keyframes tamg{from{transform:translate(-50%,130%)}}
+.tmb{display:flex;align-items:center;gap:14px;justify-content:space-between;font-size:18px}.tmb .kpx{width:34px;height:34px;border-radius:11px}#tam p{font-size:13.500px;font-weight:600;margin:3px 0 9px}#tam .tmg{width:100%;font-size:17px;padding:8px 14px}
+#tam ol{list-style:none;margin:7px 0 2px;padding:0;display:flex;gap:9px}#tam li{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:12.500px;line-height:1.15;font-weight:600;background:#fff;border:2.500px solid var(--k);border-radius:13px;padding:7px 8px;min-width:104px}#tam li svg{width:30px;height:30px}#tam ol~p{margin:8px 0 0;text-align:center}.tmk{letter-spacing:.12em;font-size:16px}
+@media (prefers-reduced-motion:reduce){#tam{animation:none}}
+#tam.ust{bottom:auto;top:calc(12px + var(--st));animation-name:tamu}@keyframes tamu{from{transform:translate(-50%,-140%)}}
 .cer{position:relative;isolation:isolate;display:inline-grid;place-items:center;--ch:1}.cer>*{grid-area:1/1}.cer>svg:not(.av){position:absolute;width:172.400%;height:172.400%;left:-36.200%;top:-36.200%;pointer-events:none;overflow:visible}
 .cer>.av{position:relative;z-index:1}.cer>.av~svg{z-index:2}
 .cer .kr5>g,.cer .kr6>g{opacity:0;animation:cK5 .6s step-end infinite}.cer .kr6>g{animation:cK6 .72s step-end infinite}@keyframes cK5{0%{opacity:1}20%,100%{opacity:0}}@keyframes cK6{0%{opacity:1}16.670%,100%{opacity:0}}
@@ -5180,7 +5185,7 @@ const Kol = (() => {
 })();
 const collection = () => Kol.ac();
 
-const VERSION = '1.31.1';
+const VERSION = '1.31.2';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -5380,7 +5385,6 @@ function goldSay() { // kazanılan gold ana menüde sayarak eklenir
 function home() {
   screen('home', `<div class="screen home">${Prof.rozet()}<div class="ustsag">${Gor.dugme()}<div class="goldk" aria-label="Gold">${PARA}<b>${sayi(bakiye())}</b></div></div>${ART.logo()}
   <div class="col"><div class="row iki"><button class="btn pri" data-a="play">Oyna</button><button class="btn onlb" data-a="onl">Online</button></div><div class="row"><button class="btn" data-a="coll">Koleksiyon${dot(fresh('tile') + fresh('rack') + fresh('ort') + fresh('men') + fresh('cez') + fresh('char') + fresh('cer'))}</button><button class="btn" data-a="ach">Başarımlar</button><button class="btn" data-a="stats">İstatistikler</button><button class="btn" data-a="pref">Ayarlar</button></div>${window.OKEY_DENEME ? '<div class="row"><button class="btn dmo" data-a="dmo">Ceza Demosu</button></div>' : ''}${D.yon ? '<div class="row"><button class="btn yonb" data-a="yon">Yönetici</button></div>' : ''}<div class="row"><button class="btn mrk" data-a="mrk">Market</button></div></div>
-  ${isIOS && !standalone() ? '<div class="tip">Safari\'de <b>Paylaş</b> → <b>Ana Ekrana Ekle</b> de ve oyunu hep oradan aç.</div>' : ''}
   <div class="low"><span data-a="gz">Sürüm ${VERSION}</span> <button class="btn sm ${Upd.ready() ? 'yeni' : ''}" data-a="upd">${Upd.ready() ? 'Yeni sürümü yükle' : 'Güncellemeleri kontrol et'}</button>${Upd.ready() ? '<span class="etiket">Güncelleme var!</span>' : ''}</div></div>`,
   { play: Hik.mod, onl: ON.door, coll: collection, ach: achievements, pref: prefs, stats, upd: Upd.check, prof: Prof.panel, yon: Yon.liste, gz: Yon.gizli, dmo: () => Cez.demo(), mrk: () => Mar.ac(), gor: Gor.ac });
   goldSay();
@@ -6272,6 +6276,32 @@ const oda = (new URLSearchParams(location.search).get('oda') || '').toUpperCase(
 if (D.match) openGame(false); else if (D.hik.oyn && !oda) openGame(false, D.hik.m[D.hik.oyn]); else if (D.online) ON.resume(); else home();
 if (oda) { history.replaceState(null, '', location.pathname); if (!D.match && !D.online && oda.length === 4 && [...oda].every(c => ON.HARF.includes(c))) ON.join(oda); else if (D.match) toast('Odaya girmek için önce bu maçı bitir ya da çık.', 4000); }
 fit();
+
+// ==== tarayıcıdan girene uyarı: Android, iPad, bilgisayarda tam ekrana geçirir; iPhone buna izin vermez, orada Ana Ekrana Ekle önerilir
+const Tam = (() => {
+  const el = document.documentElement, ist = el.requestFullscreen || el.webkitRequestFullscreen, izin = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+  const tam = () => !!(document.fullscreenElement || document.webkitFullscreenElement) || matchMedia('(display-mode: fullscreen)').matches || standalone();
+  const iphone = /iPhone|iPod/.test(navigator.userAgent), GUN = 'okey101.anaekran'; let kapandi = false, kutu = null;
+  const kapat = () => { if (kutu) kutu.remove(); kutu = null; };
+  const PAY = '<svg viewBox="0 0 32 32" fill="none" stroke="#1f6ac0" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13H7v15h18V13h-3M16 20V4M11 8.500L16 3.500l5 5"/></svg>', ART1 = '<svg viewBox="0 0 32 32" fill="none" stroke="#17100c" stroke-width="2.800" stroke-linecap="round"><rect x="5" y="5" width="22" height="22" rx="6"/><path d="M16 11v10M11 16h10"/></svg>', OK2 = '<svg viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="6" fill="#2f8059" stroke="#17100c" stroke-width="2.500"/><text x="16" y="21" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">101</text></svg>';
+  function goster() {
+    if (kutu || kapandi || tam() || navigator.webdriver && !window.OKEY_TAM) return;
+    let ic, ad;
+    if (ist && izin && !iphone) { ad = 'Tam ekranda oyna'; ic = '<p>Tarayıcı çubukları kaybolur, masa büyür.</p><button class="btn pri tmg">Tam ekrana geç</button>'; }
+    else if (isIOS) {
+      try { if (+localStorage.getItem(GUN) > Date.now() - 864e5) return; } catch (e) {} // iPhone'da öneri günde bir kez
+      const p = D.prof && D.prof.t && D.prof.kod; ad = 'Tam ekran oynamak için';
+      ic = `<ol><li>${PAY}<span><b>Paylaş</b>'a bas</span></li><li>${ART1}<span><b>Ana Ekrana Ekle</b>'yi seç</span></li><li>${OK2}<span>Oyunu oradan aç</span></li></ol>${/Safari/.test(navigator.userAgent) ? '' : '<p>Paylaş düğmesini bulamazsan sayfayı önce Safari\'de aç.</p>'}${p ? `<p>Orada profilini bu kodla aç: <b class="tmk">${p}</b></p>` : ''}`;
+    } else return;
+    kutu = document.createElement('div'); kutu.id = 'tam'; kutu.className = view === 'game' ? 'ust' : ''; kutu.innerHTML = `<div class="tmb"><b>${ad}</b><button class="kpx" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/></svg></button></div>${ic}`; app.appendChild(kutu);
+    kutu.querySelector('.kpx').onclick = () => { kapandi = true; try { localStorage.setItem(GUN, Date.now()); } catch (e) {} kapat(); }; // bu girişte bir daha çıkmaz
+    const g = kutu.querySelector('.tmg'); if (g) g.onclick = async () => { try { await ist.call(el, { navigationUI: 'hide' }); kapat(); try { await screen_.orientation.lock('landscape'); } catch (e) {} } catch (e) { kapandi = true; kapat(); toast('Bu tarayıcı tam ekrana izin vermedi.'); } };
+  }
+  const screen_ = window.screen, degisti = () => { if (tam()) kapat(); else setTimeout(goster, 600); };
+  document.addEventListener('fullscreenchange', degisti); document.addEventListener('webkitfullscreenchange', degisti);
+  setTimeout(goster, 900);
+  return { goster, tam };
+})();
 </script>
 </body>
 </html>
