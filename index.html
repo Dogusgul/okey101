@@ -351,6 +351,8 @@ th .av{width:22px;height:22px;vertical-align:middle;margin-right:5px}.btn.red:di
 .w9 .ustsag{gap:8px}.w9 .ustsag .goldk{height:46px;font-size:17px;padding-right:13px;gap:6px}.w9 .ustsag .goldk .para{width:29px;height:29px}.w9 .gdug{height:42px;font-size:14px;gap:5px;padding:0 11px 0 7px}.w9 .gdug svg{width:25px;height:25px}
 .kck .gic section:first-child .gik,.kck .gic section:first-child .gik svg{width:42px;height:42px}.kck .gic section:first-child .gy>b{font-size:13.500px}.kck .gic section:first-child .gk{gap:8px;padding:6px 7px}
 .w9 .home .logo{transform:translateX(-26px)}.w7 .home .logo{height:58px!important;transform:translateX(-34px)}.w6 .home .logo{height:48px!important;transform:translateX(-46px)}.w6 .gdug{font-size:12.500px;padding:0 9px 0 5px}.w6 .gdug svg{width:20px;height:20px}.w6 .ustsag .goldk{height:40px;font-size:14.500px;padding-right:10px}.w6 .ustsag .goldk .para{width:24px;height:24px}
+.sesk{display:flex;align-items:center;gap:14px;background:var(--wood);border:3px solid var(--k);border-radius:18px;padding:8px 16px 8px 12px;margin-top:6px}.sesk>svg{flex:none;width:36px;height:36px}.sesk .car,.sesk.yok .dal{display:none}.sesk.yok .car{display:block}.sesy{position:relative;flex:1;height:44px;touch-action:none;cursor:pointer}.sesy::before,.sesy>i{content:"";position:absolute;left:0;top:14px;height:16px;border-radius:9px}.sesy::before{right:0;background:var(--k)}.sesy>i{top:17px;height:10px;margin-left:3px;max-width:calc(100% - 6px);background:linear-gradient(#ffd97a,#f0a52e)}.sesy>b{position:absolute;top:6px;width:32px;height:32px;margin-left:-16px;border-radius:50%;background:#fff3d9;border:3px solid var(--k);box-shadow:0 3px 0 var(--k)}.sesk em{flex:none;width:46px;text-align:right;font-style:normal;font-size:24px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums}
+.menu .opt:has(.sesk){font-size:0;margin:0}.menu .sesk{margin:0;padding:2px 14px 2px 10px}.menu .sesy{height:40px}.menu .sesy::before{top:12px}.menu .sesy>i{top:15px}.menu .sesy>b{top:4px}
 .cer{position:relative;isolation:isolate;display:inline-grid;place-items:center;--ch:1}.cer>*{grid-area:1/1}.cer>svg:not(.av){position:absolute;width:172.400%;height:172.400%;left:-36.200%;top:-36.200%;pointer-events:none;overflow:visible}
 .cer>.av{position:relative;z-index:1}.cer>.av~svg{z-index:2}
 .cer .kr5>g,.cer .kr6>g{opacity:0;animation:cK5 .6s step-end infinite}.cer .kr6>g{animation:cK6 .72s step-end infinite}@keyframes cK5{0%{opacity:1}20%,100%{opacity:0}}@keyframes cK6{0%{opacity:1}16.670%,100%{opacity:0}}
@@ -3796,7 +3798,7 @@ const Cez = (() => {
   let o0 = null;
   const azHareket = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
   // av: hedefin resmi. Dönen değer false ise gösteri yok, sade yazı çıkar
-  const olur = (id, o) => !!bul(id).f && (o.demo || !D.czk) && !!document.body.animate && !azHareket();
+  const olur = (id, o) => !!bul(id).f && !!document.body.animate && !azHareket();
   // av: hedefin resmini bulan işlev (masa her hamlede yeniden çizilir). Dönen değer false ise gösteri yok, sade yazı çıkar
   function oyna(id, o) {
     const e = olur(id, o) && o.av(); sil(); if (!e) return false; o0 = o = { ...o, av: e, bul: o.av }; const yv = bul(id).yavas; if (yv) o.hiz = Math.max(yv * Math.min(o.hiz || 1, 1), 1); const s = kur(o); bul(id).f(s); // kurye hep ağır çekim (kullanıcı kararı)
@@ -5178,7 +5180,7 @@ const Kol = (() => {
 })();
 const collection = () => Kol.ac();
 
-const VERSION = '1.31.0';
+const VERSION = '1.31.1';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -5240,7 +5242,6 @@ try { navigator.storage && navigator.storage.persist && navigator.storage.persis
 // ==== ses: dosyasız, anında üretilir
 const Snd = (() => {
   let ac, out, noise;
-  const vol = [0, 0.25, 0.6, 1];
   function wake() {
     if (!ac) {
       const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
@@ -5249,7 +5250,7 @@ const Snd = (() => {
       const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     }
     if (ac.state !== 'running') ac.resume().catch(() => {});
-    out.gain.value = vol[D.sound] * 0.5;
+    out.gain.value = (sesDuz() / 100) ** 1.3 * 0.5;
   }
   function tone(f, t, len, v, type = 'sine', to) {
     const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t;
@@ -5296,7 +5297,7 @@ const Snd = (() => {
     win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => { tone(f, i * 0.12, 0.35, 0.24, 'triangle'); tone(f / 2, i * 0.12, 0.35, 0.12); }),
     lose: () => [392, 349, 311, 262].forEach((f, i) => tone(f, i * 0.17, 0.4, 0.22, 'triangle')),
   };
-  return { wake, play: n => { if (!D.sound || !ac || ac.state !== 'running' || document.hidden) return; try { S[n](); } catch (e) {} } };
+  return { wake, play: n => { if (!sesDuz() || !ac || ac.state !== 'running' || document.hidden) return; try { S[n](); } catch (e) {} } };
 })();
 addEventListener('pointerdown', Snd.wake, true); addEventListener('pointerup', Snd.wake, true);
 document.addEventListener('click', e => { if (e.target.closest('button')) Snd.play('btn'); });
@@ -5386,21 +5387,24 @@ function home() {
   Prof.kapi();
 }
 // genel ayarlar: ses ve ana karakter
-const SES = ['Kapalı', 'Kısık', 'Orta', 'Yüksek'];
+// ses düzeyi 0-100, bu cihaza özel (D.ses). Eski kayıtta yalnız dört kademe (D.sound) vardı, ondan başlar
+const sesDuz = () => D.ses === undefined ? [0, 30, 60, 100][D.sound] ?? 60 : D.ses;
+const sesAyar = () => `<div class="opt">Ses<div class="sesk ${sesDuz() ? '' : 'yok'}" role="slider" aria-label="Ses" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${sesDuz()}"><svg viewBox="0 0 32 32"><path d="M4 12h5l8-7v22l-8-7H4z" fill="#fff3d9" stroke="#17100c" stroke-width="2.500" stroke-linejoin="round"/><path class="dal" d="M21 11q4 5 0 10M25 7q7 9 0 18" fill="none" stroke="#f0b23a" stroke-width="3" stroke-linecap="round"/><path class="car" d="M22 12l7 8M29 12l-7 8" fill="none" stroke="#e2574a" stroke-width="3.500" stroke-linecap="round"/></svg><div class="sesy"><i style="width:${sesDuz()}%"></i><b style="left:${sesDuz()}%"></b></div><em>${sesDuz()}</em></div></div>`;
+function sesKur(kok) { // ekran çevrilmiş olsa da parmağı doğru izler
+  const e = kok.querySelector('.sesk'), y = e && e.querySelector('.sesy'); if (!e) return; let tut = false;
+  const git = q => { const a = y.getBoundingClientRect(), bas = rot ? a.top : a.left, boy = rot ? a.height : a.width, v = Math.max(0, Math.min(100, Math.round((toApp(q)[0] - bas) / boy * 100))); if (v === sesDuz() && D.ses !== undefined) return; D.ses = v; y.children[0].style.width = y.children[1].style.left = v + '%'; e.querySelector('em').textContent = v; e.setAttribute('aria-valuenow', v); e.classList.toggle('yok', !v); Snd.wake(); };
+  y.onpointerdown = q => { tut = true; try { y.setPointerCapture(q.pointerId); } catch (x) {} git(q); q.preventDefault(); };
+  y.onpointermove = q => { if (tut) git(q); };
+  y.onpointerup = y.onpointercancel = () => { if (!tut) return; tut = false; save(); Snd.play('place'); };
+}
 function prefs() {
-  screen('prefs', `<div class="screen"><div class="panel">${head('Ayarlar')}<div class="bd">
-  <div class="opt">Ses<div class="seg" style="max-width:420px">${SES.map((t, i) => `<button data-a="s" data-v="${i}" class="${D.sound === i ? 'on' : ''}">${t}</button>`).join('')}</div></div>
-  ${1 ? `<div class="opt" style="margin-top:14px">Ceza gösterileri<div class="seg" style="max-width:420px">${['Açık', 'Kapalı'].map((t, i) => `<button data-a="cz" data-v="${i}" class="${+!!D.czk === i ? 'on' : ''}">${t}</button>`).join('')}</div></div>` : ''}
-  <div class="opt" style="margin-top:14px"><div>Ana karakter: <b class="gold">${D.main || 'Seçilmedi'}</b></div><div class="chars" style="margin-top:9px">${kisiler().map(n => `<div class="kut"><button class="char ${D.main === n ? 'on' : ''}" data-a="m" data-v="${n}">${ART.avatar(giyili(n) || n)}${n}${D.main === n ? '<b class="sen">Sen</b>' : ''}</button>${kosAlt(n)}</div>`).join('')}</div>
-  <div class="note">Bütün maçlarda bu karakterle oynarsın.</div></div></div></div></div>`, {
-    back: home, ks: v => { giy(v); prefs(); }, cz: v => { D.czk = +v; save(); prefs(); }, s: v => { D.sound = +v; save(); Snd.wake(); prefs(); Snd.play('place'); },
-    m: v => { D.main = v; save(); prefs(); },
-  });
+  screen('prefs', `<div class="screen"><div class="panel" style="width:480px">${head('Ayarlar')}<div class="bd">${sesAyar()}</div></div></div>`, { back: home });
+  sesKur($('#screen'));
 }
 // ana karakter: maçta da online'da da hep onunla oynanır. Yalnız hiç seçilmemişse bir kez sorulur
 function anaSor(sonra) {
   if (D.main) return sonra();
-  over(`<div class="panel"><div class="hd"><span>Sen kimsin?</span></div><div class="bd"><div class="chars">${MESLEK.map(n => `<button class="char" data-a="n" data-v="${n}">${ART.avatar(giyili(n) || n)}${n}</button>`).join('')}</div><div class="note">Bir kez soruyoruz. Sonra Koleksiyon'dan ya da Ayarlar'dan değiştirebilirsin.</div></div></div>`, { n: v => { D.main = v; save(); closeOver(); sonra(); } });
+  over(`<div class="panel"><div class="hd"><span>Sen kimsin?</span></div><div class="bd"><div class="chars">${MESLEK.map(n => `<button class="char" data-a="n" data-v="${n}">${ART.avatar(giyili(n) || n)}${n}</button>`).join('')}</div><div class="note">Bir kez soruyoruz. Sonra Koleksiyon'dan değiştirebilirsin.</div></div></div>`, { n: v => { D.main = v; save(); closeOver(); sonra(); } });
 }
 // karşına ekipten ve satın aldığın karakterlerden rastgele üç kişi oturur, eşli oyunda eşin de rastgele
 function rastgele(k = 3, dolu = [D.main]) { const l = kisiler().filter(n => !dolu.includes(n)); for (let i = l.length - 1; i > 0; i--) { const q = Math.floor(Math.random() * (i + 1)); [l[i], l[q]] = [l[q], l[i]]; } return l.slice(0, k); }
@@ -5475,8 +5479,6 @@ const kostumu = n => ITEMS.char.filter(it => it.kim === n && !it.kar), sahip = n
 const giyili = n => { const k = D.kos[n]; return k && sahip(n).some(it => it.id === k) ? k : null; };
 const kosGecerli = (k, n) => typeof k === 'string' && Object.hasOwn(ART.KOST, k) && ART.KOST[k].k === n ? k : null; // odadan gelen
 function giy(id) { const it = ITEMS.char.find(x => x.id === id); if (!it || !unlocked(it)) return; if (it.kar) { D.main = it.kim; D.used[keyOf('char', it)] = 1; return save(); } if (D.kos[it.kim] === id) delete D.kos[it.kim]; else D.kos[it.kim] = id; D.used[keyOf('char', it)] = 1; save(); }
-// seçme ekranlarında karakterin altı: açılan kostümler birikir, hiç yoksa yalnız sayısı
-const kosAlt = n => { const s = sahip(n), t = kostumu(n).length; return `<div class="kosl">${s.map(it => `<button class="kosb ${D.kos[n] === it.id ? 'on' : ''}" data-a="ks" data-v="${it.id}" aria-label="${it.name}">${ART.avatar(it.id)}${D.used[keyOf('char', it)] ? '' : '<b></b>'}</button>`).join('')}${s.length || !t ? '' : `<small>${t} kostüm</small>`}</div>`; };
 const keyOf = (k, it) => k + ':' + it.id;
 function syncOwn() { for (const k of TUR) for (const it of ITEMS[k]) if (ozel(it) && unlocked(it) && !D.own.includes(keyOf(k, it))) D.own.push(keyOf(k, it)); }
 const fresh = k => D.own.filter(o => o.startsWith(k + ':') && !D.used[o]).length; // kazanılıp hiç kullanılmayan
@@ -6206,10 +6208,11 @@ function matchOver() {
 }
 function menu() {
   over(`<div class="panel"><div class="hd"><span>Menü</span></div><div class="bd"><div class="menu"><button class="btn pri" data-a="c">Devam et</button>
-  <div class="opt">Ses<div class="seg">${SES.map((t, i) => `<button data-a="s" data-v="${i}" class="${D.sound === i ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+  ${sesAyar()}
   ${M.hik ? '<button class="btn" data-a="hd">Bölümün hedefi</button>' : ''}<button class="btn" data-a="p">Puan tablosu</button><button class="btn" data-a="k">Kurallar</button><button class="btn red" data-a="x">Çık</button></div></div></div>`, {
-    c: closeOver, s: v => { D.sound = +v; save(); Snd.wake(); menu(); Snd.play('place'); }, p: scores, k: rules, x: quit, hd: Hik.hedef,
+    c: closeOver, p: scores, k: rules, x: quit, hd: Hik.hedef,
   });
+  sesKur($('#over'));
 }
 function quit() {
   if (M.hik) return Hik.cik();
