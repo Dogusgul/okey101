@@ -430,6 +430,13 @@ th .av{width:22px;height:22px;vertical-align:middle;margin-right:5px}.btn.red:di
 .kck .khl{width:84px;height:84px}.kck .khl b{font-size:21px}.kck .kst2 .khl{width:74px;height:74px}.kck .kim2{width:56px;height:56px}.kck .kad{font-size:15px}.kck .kst2{padding:6px 9px;gap:9px}
 .kck .kpl{width:36px;height:36px}.kck .krod{width:38px;height:38px}.kck .krod .rackbox{width:38px;height:26px}.kck .krod .tile{--tw:23px}.kck .krod .ortk{width:38px;height:31px}.kck .kab{gap:7px;padding:6px 7px}.kck .kay2 b{font-size:13px}.kck .kst2 p{font-size:13px}.kck .kst2 p b{font-size:16px}
 .kck .kgr .kpl{width:21px;height:21px}.kck .kgr button{font-size:11.500px;padding:3px 8px 3px 5px;min-height:31px;gap:4px}.kck .kgr{gap:5px}
+/* ---- 4. sezon fragmanı */
+.sz .frg{display:block;margin:6px 9px 1px;padding:4px 0 5px;border-radius:9px;background:#c8102e;color:#fff;font-size:12.5px;font-weight:900;font-style:normal;line-height:1.15;border:2px solid var(--k)}
+.frgk{position:fixed;inset:0;z-index:9999;background:#000;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none}.frgk video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.frgx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));width:46px;height:46px;border-radius:50%;border:0;background:rgba(30,30,32,.72);color:#fff;font-size:20px;font-weight:700;padding:0}
+.frgb{position:absolute;left:0;right:0;top:50%;text-align:center;font-size:16px;display:none}.frgk.bek:not(.dur) .frgb{display:block}
+.frgd{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px;border-radius:50%;background:#c8102e;display:none}.frgd:after{content:"";position:absolute;left:29px;top:21px;border:17px solid transparent;border-left:26px solid #fff;border-right:0}.frgk.dur .frgd{display:block}
+.frgy{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.16)}.frgy u{display:block;height:100%;width:0;background:#c8102e}
 .cer{position:relative;isolation:isolate;display:inline-grid;place-items:center;--ch:1}.cer>*{grid-area:1/1}.cer>svg:not(.av){position:absolute;width:172.400%;height:172.400%;left:-36.200%;top:-36.200%;pointer-events:none;overflow:visible}
 .cer>.av{position:relative;z-index:1}.cer>.av~svg{z-index:2}
 .cer .kr5>g,.cer .kr6>g{opacity:0;animation:cK5 .6s step-end infinite}.cer .kr6>g{animation:cK6 .72s step-end infinite}@keyframes cK5{0%{opacity:1}20%,100%{opacity:0}}@keyframes cK6{0%{opacity:1}16.670%,100%{opacity:0}}
@@ -502,6 +509,7 @@ th .av{width:22px;height:22px;vertical-align:middle;margin-right:5px}.btn.red:di
 <div id="game" hidden><div id="under"></div><div id="tiles"></div><div id="strip"></div><div id="laf"></div><div id="soz"></div><div id="sozler" hidden></div><div id="sure" hidden></div><div id="sira"></div><button class="mbtn" id="menuBtn" aria-label="Menü"><i></i></button></div>
 <div id="screen"></div><div id="over"></div><div id="kopuk" hidden>Bağlantı koptu, yeniden bağlanılıyor…</div><div id="ach"></div><div id="toast" role="status"></div>
 </div>
+<script>window.EKRAN = window.screen; // oyundaki screen() bu adı ezmeden saklanır</script>
 <script>"use strict";
 // Okey 101 kural motoru. Ekrandan bağımsızdır, durum düz JSON'dur.
 const E = (() => {
@@ -5340,6 +5348,34 @@ const Hik2 = (() => {
   return { B, onde, iki, elBasi, serit, dugme, sira, acikta, cek, ciz, kapa, elNotu, zemin, bulanik, SEMBOL };
 })();
 
+// ==== 4. sezon fragmanı: 3. sezonu bitirene sezon kartında açılır. Video repoda ayrı dosya (sezon4.mp4), çevrimdışı kayda girmez, yalnız dokununca iner
+const Frg = (() => {
+  let el = null, dik = false;
+  const DOSYA = 'sezon4.mp4';
+  const tas = (x, y, r, s, k) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-15" y="-20" width="30" height="42" rx="5" fill="#8f8c87" stroke="#0d0c0b" stroke-width="3"/><rect x="-15" y="-22" width="30" height="40" rx="5" fill="${k ? '#fffaf2' : '#d3d0ca'}" stroke="#0d0c0b" stroke-width="3"/><g fill="none" stroke="${k ? '#c8102e' : '#3a3836'}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${s}</g></g>`;
+  const kart = () => `<svg viewBox="0 0 120 104" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="frgz" cx=".5" cy=".1" r=".95"><stop offset="0" stop-color="#77747a"/><stop offset=".55" stop-color="#2f2e31"/><stop offset="1" stop-color="#131214"/></radialGradient></defs><path fill="url(#frgz)" d="M-40 0H160V104H-40Z"/><path d="M60-4 4 104H116Z" fill="#fff" opacity=".09"/>${tas(18, 74, -14, '<path d="M-8-10H8V6H-8Z"/>')}${tas(102, 74, 14, '<path d="M-7-9 7 5M7-9-7 5"/>')}${tas(44, 82, -5, '<circle cy="-2" r="8.5"/>')}${tas(77, 80, 5, '<path d="M0-11 9 5H-9Z"/>', 1)}<g transform="translate(60 33)"><circle r="19" fill="#c8102e" stroke="#0d0c0b" stroke-width="3"/><path d="M-5.5-9V9L10 0Z" fill="#fff"/></g></svg>`;
+  const acik = () => Hik.tamam(3) >= Hik.ADET[3];
+  function kapat(uyari) {
+    if (!el) return; const e = el; el = null; const v = e.querySelector('video'); v.onerror = v.onended = null; v.pause(); v.removeAttribute('src'); v.load(); e.remove(); removeEventListener('keydown', tus); document.removeEventListener('visibilitychange', gizli);
+    if (dik) { dik = false; try { EKRAN.orientation.unlock(); } catch (x) {} }
+    if (uyari) toast(uyari, 3200);
+  }
+  const tus = e => { if (e.key === 'Escape') kapat(); }, gizli = () => { if (document.hidden && el) el.querySelector('video').pause(); };
+  function ac() {
+    if (el) return; if (navigator.onLine === false) return Snd.play('no'), toast('Fragmanı izlemek için internet gerekiyor.', 3200);
+    el = document.createElement('div'); el.className = 'frgk bek'; el.innerHTML = '<video playsinline webkit-playsinline preload="auto" disablepictureinpicture></video><i class="frgy"><u></u></i><b class="frgb">Yükleniyor...</b><b class="frgd"></b><button class="frgx" aria-label="Kapat">✕</button>';
+    document.body.appendChild(el); const k = el, v = k.querySelector('video'), c = k.querySelector('u'); // dönen oyun alanının dışında, telefon dikse dik durur
+    const oyna = () => { const p = v.play(); if (p) p.catch(() => { if (el === k) k.classList.add('dur'); }); };
+    v.onplaying = () => k.classList.remove('bek', 'dur'); v.onwaiting = () => k.classList.add('bek'); v.onpause = () => { if (!v.ended) k.classList.add('dur'); }; v.oncanplay = () => k.classList.remove('bek');
+    v.ontimeupdate = () => { c.style.width = v.currentTime / (v.duration || 1) * 100 + '%'; }; v.onended = () => kapat(); v.onerror = () => kapat('Fragman yüklenemedi. İnternetini kontrol edip tekrar dene.');
+    k.onclick = e => { if (e.target.closest('.frgx')) return kapat(); v.paused ? oyna() : v.pause(); };
+    addEventListener('keydown', tus); document.addEventListener('visibilitychange', gizli);
+    v.src = DOSYA; oyna();
+    try { EKRAN.orientation.lock('portrait').then(() => { if (el === k) dik = true; else EKRAN.orientation.unlock(); }).catch(() => {}); } catch (x) {} // yüklü Android uygulamasında video dik açılır
+  }
+  return { kart, acik, ac, kapat };
+})();
+
 // ==== Hikâye Modu 3. sezon: Karşı Kahve. Bölümler 61-67, özet 60. Kuralların motoru engine.js'te (ag, ikr, rit, ver, fal, kal)
 const Hik3 = (() => {
   const ACIK = true; // sezon yayında
@@ -5498,8 +5534,8 @@ const Hik = (() => {
   const modCiz = () => `<svg viewBox="0 0 240 120" preserveAspectRatio="xMidYMid slice"><rect width="120" height="120" fill="#d9925a"/><rect x="120" width="120" height="120" fill="#5f8d97"/><path d="M0 84H120V120H0Z" fill="#8f5530"/><path d="M120 84H240V120H120Z" fill="#34515f"/>${CR.catlak([[120, -4], [128, 40], [112, 76], [122, 124]], 3.4, { sd: 7, j: 5, ad: 18 })}${CR.isimsiz(120, 62, .82, { kenar: '#fff' })}</svg>`;
   // ---- sezonlar
   function sezonlar() {
-    screen('sezon', `<div class="screen"><div class="panel" style="width:720px">${head('Hikâye Modu')}<div class="bd"><div class="szl">${[1, 2, 3, 4, 5].map(i => { const a = i === 1 || i === 2 && ac2() || i === 3 && ac3(); return `<button class="sz ${a ? '' : 'kl'}" data-a="s" data-v="${i}">${!a ? ART.lock : i === 3 ? Hik3.kart() : i === 2 ? sezCiz2() : modCiz().replace('viewBox="0 0 240 120"', 'viewBox="60 0 120 120"')}<b>Sezon ${i}</b><span>${['Çatlak', 'Yanlış Sandalye', i === 3 && (Hik3.ACIK || a) ? 'Karşı Kahve' : ''][i - 1] || 'Yakında'}</span>${a ? `<i style="--o:${tamam(i) / ADET[i] * 100}%"></i><small>${tamam(i)}/${ADET[i]}</small>` : i === 2 ? '<small>1. sezon bitince açılır</small>' : i === 3 && Hik3.ACIK ? '<small>2. sezon bitince açılır</small>' : ''}</button>`; }).join('')}</div></div></div></div>`,
-    { back: mod, s: v => v === '1' || v === '2' && ac2() || v === '3' && ac3() ? harita(+v) : (Snd.play('no'), toast(v === '2' ? 'Önce 1. sezonu bitir.' : v === '3' && Hik3.ACIK ? 'Önce 2. sezonu bitir.' : 'Bu sezon henüz açılmadı.')) });
+    screen('sezon', `<div class="screen"><div class="panel" style="width:720px">${head('Hikâye Modu')}<div class="bd"><div class="szl">${[1, 2, 3, 4, 5].map(i => { const a = i === 1 || i === 2 && ac2() || i === 3 && ac3(), f = i === 4 && Frg.acik(); return `<button class="sz ${a || f ? '' : 'kl'}" data-a="s" data-v="${i}">${f ? Frg.kart() : !a ? ART.lock : i === 3 ? Hik3.kart() : i === 2 ? sezCiz2() : modCiz().replace('viewBox="0 0 240 120"', 'viewBox="60 0 120 120"')}<b>Sezon ${i}</b><span>${['Çatlak', 'Yanlış Sandalye', i === 3 && (Hik3.ACIK || a) ? 'Karşı Kahve' : ''][i - 1] || 'Yakında'}</span>${f ? '<em class="frg">Fragmanı izle</em>' : a ? `<i style="--o:${tamam(i) / ADET[i] * 100}%"></i><small>${tamam(i)}/${ADET[i]}</small>` : i === 2 ? '<small>1. sezon bitince açılır</small>' : i === 3 && Hik3.ACIK ? '<small>2. sezon bitince açılır</small>' : ''}</button>`; }).join('')}</div></div></div></div>`,
+    { back: mod, s: v => v === '4' && Frg.acik() ? Frg.ac() : v === '1' || v === '2' && ac2() || v === '3' && ac3() ? harita(+v) : (Snd.play('no'), toast(v === '2' ? 'Önce 1. sezonu bitir.' : v === '3' && Hik3.ACIK ? 'Önce 2. sezonu bitir.' : 'Bu sezon henüz açılmadı.')) });
   }
   // ---- yol haritası: iki sıra, üstte bizim evren, altta öteki
   const YER = n => n < 7 ? [60 + (n - 1) * 120, 48] : [60 + (12 - n) * 120, 148];
@@ -6530,7 +6566,7 @@ const Kol = (() => {
 })();
 const collection = () => Kol.ac();
 
-const VERSION = '1.35.0';
+const VERSION = '1.36.0';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
