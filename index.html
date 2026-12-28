@@ -826,6 +826,7 @@ const E = (() => {
     if (h.phase !== 'draw' || h.sec || !yanlar(m, p).includes(from)) return { err: 'phase' };
     if (h.ikr) return { err: 'ikr' };
     if (siren(m)) return { err: 'siren' };
+    if (!h.stock.length) return { err: 'empty' };
     if (!pile.length) return { err: 'none' };
     const id = pile.pop();
     h.hands[p].push(id); h.drawn = { id, side: true, used: false, pen: from === sol(p) ? h.lastPen === 'okey' : isWild(h.ok, id) || from === partner(m, p) }; if (from !== sol(p)) h.drawn.from = from; h.phase = 'play'; // eşten alınan ceza yazmaz
@@ -1013,6 +1014,7 @@ const E = (() => {
     if (h.opened.every(o => o === 'cift')) { voidHand(m); return { ok: true, void: true, pens }; }
     if (oz(m) === 'saat' && turNo(h) > saatTur(m)) { voidHand(m); h.result.saat = true; return { ok: true, void: true, saat: true, pens }; }
     const ek = ozlu(m) ? ozTur(m, p) : {}; if (ek.pens) pens.push(...ek.pens);
+    if (!h.stock.length) { h.ikr = false; voidHand(m); return { ok: true, void: true, failed, ...ek, pens }; } // son taşı çeken oynadı: sıra kimseye geçmez, attığı alınamaz (kurşunla desteye taş döndüyse sürer)
     h.turn = (p + 1) % 4; h.phase = 'draw';
     return { ok: true, failed, ...ek, pens };
   }
@@ -1188,6 +1190,7 @@ const E = (() => {
     const h = m.h, p = h.turn, kal = oz(m) === 'kal', seyirci = kal && p % 2 === 1; // Yeni Yazı'da Rıza ile Süreyya seyirci
     if (h.ikr) return { act: 'ikram', p, ...ikram(m) };
     if (h.phase === 'draw') {
+      if (!h.stock.length) { voidHand(m); return { act: 'void', p, ok: true }; } // yalnız eski sürümden kalan yarım el
       if (oz(m) === 'ag' && !h.noSide) for (const q of yanlar(m, p).slice(1)) { const t = h.piles[q][h.piles[q].length - 1]; if (t === undefined) continue; const l = [...h.hands[p], t], x = h.opened[p] ? planOpened(m, p, l, t) : decideOpen(m, p, l, t); if (uses(x, t) || h.opened[p] && swapAt(h, t) >= 0) return { act: 'side', p, ...takeSide(m, q) }; }
       const pile = h.piles[(p + 3) % 4], d = seyirci ? undefined : pile[pile.length - 1];
       const sr = siren(m), kap = d !== undefined && oz(m) !== 'ses' && h.kapali && h.kapali.includes(d);
@@ -1197,7 +1200,6 @@ const E = (() => {
         const pl = h.opened[p] ? planOpened(m, p, ids, d) : decideOpen(m, p, ids, d);
         if (uses(pl, d) || (h.opened[p] && swapAt(h, d) >= 0)) return { act: 'side', p, ...takeSide(m) };
       }
-      if (!h.stock.length) { voidHand(m); return { act: 'void', p, ok: true }; }
       if (ikili(m, p) || h.sec) { const r = h.sec ? { sec: h.sec } : ikiBak(m); return { act: 'draw', p, ...(r.sec ? ikiSec(m, ikiIyi(m, p)) : r) }; }
       if (kal && p === 2 && h.stock.length > 6) { h.sec = h.stock.slice(-12); const t = ikiIyi(m, p); delete h.sec; take(h.stock, t); h.stock.push(t); } // kendi yazdığı desteyi tanır
       return { act: 'draw', p, ...drawStock(m) };
@@ -6255,7 +6257,7 @@ const Kol = (() => {
 })();
 const collection = () => Kol.ac();
 
-const VERSION = '1.34.0';
+const VERSION = '1.34.1';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -6868,7 +6870,6 @@ function hud() {
       if (oyna && pt) s.push('<button class="btn red" data-g="geri">Geri al</button>');
     }
     if (side >= 0) s.push('<button class="btn red" data-g="iade">Geri koy</button>');
-    if (my && h.phase === 'draw' && !h.stock.length) s.push('<button class="btn pri" data-g="kapat">Eli kapat</button>');
   }
   const S = $('#strip'), html = s.join(''), sp = M.on ? 40 : 0; // online'da solda süre durur
   S.style.cssText = `left:${G.l + 76 + sp}px;width:${G.r - G.l - 152 - sp}px;top:${G.strip}px;height:32px`;
@@ -6967,6 +6968,7 @@ document.addEventListener('pointerdown', () => nudge(), true);
 function loop() {
   clearTimeout(botT); nudge();
   if (view !== 'game') return;
+  if (!M.ogr && mine() && M.h.phase === 'draw' && !M.h.stock.length) { E.voidHand(M); return done({ ok: true }, 'place'); } // eski sürümle oynanmış yarım elde deste boşsa el kapanır
   if (M.on) return ON.loop();
   if (M.ogr && (M.ogr !== Ogr.SON || Ogr.duraklat())) return; // derslerde rakipleri Ogr oynatır
   if (M.h.phase === 'over') { botT = setTimeout(handOver, 900); return; }
@@ -7180,7 +7182,6 @@ $('#strip').onclick = e => {
   if (g === 'dene') tryOpen(b.dataset.v);
   if (g === 'geri') done(E.takeBack(M), 'place');
   if (g === 'iade') { done(E.returnSide(M), 'place'); }
-  if (g === 'kapat') { E.voidHand(M); done({ ok: true }, 'place'); }
 };
 
 // ==== dokunma ve sürükleme
@@ -7326,7 +7327,7 @@ function rules() {
   <h4>Yerden okey alma</h4>Elini açtıysan, yerdeki okeyin yerini tuttuğu gerçek taşı perin üstüne bırakıp okeyi alırsın. Çiftte okeyin yanındaki taşın eşi gerekir. Üçlü grupta iki renk eksik olduğu için önce birini işler, sonra diğeriyle okeyi alırsın. Okeyi alınan rakip 100 ceza yer. Yardımlıda okeyi alabilen taşta yıldız çıkar.
   <h4>Bitme</h4>Kalan taşların hepsi per ise son taşı masaya veya yana at. Biten 100, çiftten veya okey atarak biten 200, ikisi birden 400 siler. Kimse açmamışken elini tek seferde açıp bitirmek kafa atmaktır: 200 siler, rakipler 400 yer.
   <h4>Okey</h4>Okey her yerde ters taş olarak durur. Yardımlı modda elindeki işlek taşlar renkli parlar.
-  <h4>Taş biterse</h4>Ortadaki taş biterse herkes elinde kalanı yazar, o elde en az ceza alan eli kazanır.
+  <h4>Taş biterse</h4>Ortadaki son taşı çeken oynar ve taşını atar, el orada biter. Sıra kimseye geçmez, attığı taş alınamaz. Herkes elinde kalanı yazar, o elde en az ceza alan eli kazanır.
   <h4>Cezalar</h4>Okey atmak 100, işlek taş atmak 100, yetersiz elle açmak 100. Attığın taşı yandaki alıp açar veya işlerse ayrıca sayısının 10 katı, o taşla çift açarsa 20 katı. Hiç açmayan 200, okey atılarak bitildiyse 400 yazar.
   <h4>Gösterge</h4>Göstergenin eşi ilk dağıtımda sana gelirse çiftte her taşın yerine geçer. Perde kendi sayısıdır.
   </div></div>`, { b: menu });
