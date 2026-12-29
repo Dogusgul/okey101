@@ -5402,7 +5402,7 @@ const ON = (() => {
   function cerSeat(s) {
     if (!s || !s.c || !CER.AD[s.c] || !/^[A-Z0-9]{12}$/.test(s.ci)) return '';
     if (izin[s.ci] === undefined) { izin[s.ci] = null; FB.get('cerizin/' + s.ci).then(v => { izin[s.ci] = v || ''; if (!room) return; if (M && M.on && !drag) render(); else if (room.status !== 'oyun') lobby(); }).catch(() => { setTimeout(() => delete izin[s.ci], 20000); }); }
-    return izin[s.ci] === s.c ? s.c : '';
+    return izin[s.ci] === s.c || izin[s.ci] === 'hepsi' ? s.c : ''; // 'hepsi': bütün koleksiyon hediyesinin izni
   }
   const cer = p => room && me >= 0 && (M.izle || p >= 0) ? cerSeat(room.seats[sk((me + p) % 4)]) : '';
   let cyaz = '';
@@ -5649,7 +5649,7 @@ const Prof = (() => {
     r.ach = ids(o.ach); r.pas = ids(o.pas); r.meslek = l(o.meslek).filter(n => E.NAMES.includes(n));
     r.own = l(o.own).filter(k => keys.includes(k)); r.kodla = l(o.kodla).filter(k => keys.includes(k)); r.used = Object.fromEntries(keys.filter(k => obj(o.used)[k]).map(k => [k, 1]));
     r.hb = {}; for (const [n, v] of Object.entries(obj(o.hb)).slice(0, 400)) if (v && /^[1-9]\d{0,2}$/.test(n)) r.hb[n] = 1; // hikâyede biten bölümler (hangi sezon olursa olsun) ve 40: öğretici
-    r.hed = {}; for (const [i, k] of Object.entries(obj(o.hed)).slice(0, 300)) if (/^[A-Za-z0-9_-]{6,24}$/.test(i) && (k === 'hepsi' || GOLDH.test(k) || keys.includes(k))) r.hed[i] = k;
+    r.hed = {}; for (const [i, k] of Object.entries(obj(o.hed)).slice(0, 300)) if (/^[A-Za-z0-9_-]{6,24}$/.test(i) && (k === 'hepsi' || HER.test(k) || GOLDH.test(k) || keys.includes(k))) r.hed[i] = k;
     r.alis = {}; for (const k of keys) if (obj(o.alis)[k]) r.alis[k] = 1;
     r.cer = {}; for (const k in CER.AD) if (/^[A-Z0-9]{12}$/.test(obj(o.cer)[k])) r.cer[k] = o.cer[k]; if (o.cs !== undefined) r.cs = r.cer[o.cs] ? o.cs : '';
     r.look = {}; for (const k of ['tile', 'rack']) r.look[k] = (ITEMS[k].find(it => it.id === obj(o.look)[k]) || ITEMS[k][0]).id; if (obj(o.look).ort) r.look.ort = ORT.bul(o.look.ort).id; if (obj(o.look).men) r.look.men = ARK.bul(o.look.men).id; if (obj(o.look).cez) r.look.cez = Cez.bul(o.look.cez).id;
@@ -5739,7 +5739,7 @@ const Prof = (() => {
       if (GOLDH.test(h.ne)) { // aynı profil iki cihazda açıkken iki kez eklenmesin: "aldım"ı ilk yazan cihaz alır, sunucu ikinciyi reddeder
         alg[i] = 1; FB.set(`hediye/${kod}/${i}/al`, FB.TS).then(() => { if (!D.prof || D.prof.kod !== kod || D.hed[i]) return; D.stats.gold += +h.ne.slice(5); D.hed[i] = h.ne; kuyruk(h); bitir(); }).catch(() => { delete alg[i]; }); continue;
       }
-      const [t, id] = String(h.ne).split(':'), it = ITEMS[t] && ITEMS[t].find(x => x.id === id); if (!it && h.ne !== 'hepsi') continue; // bu sürümün tanımadığı ürün güncellemeyi bekler
+      const [t, id] = String(h.ne).split(':'), it = ITEMS[t] && ITEMS[t].find(x => x.id === id); if (!it && h.ne !== 'hepsi' && !HER.test(h.ne)) continue; // bu sürümün tanımadığı ürün güncellemeyi bekler
       if (it && it.cer) { if (!/^[A-Z0-9]{12}$/.test(h.iz)) continue; D.cer[id] = h.iz; }
       D.hed[i] = h.ne; kuyruk(h); geldi = 1;
       FB.set(`hediye/${kod}/${i}/al`, FB.TS).catch(() => {});
@@ -6798,17 +6798,17 @@ const Yon = (() => {
     screen('yond', `<div class="screen"><div class="panel" style="width:760px">${baslik(kac(d.ad), '<button class="btn sm" data-a="al">Gold gönder</button><button class="btn pri sm" data-a="g">Hediye gönder</button>')}<div class="bd"><div class="tabs">${Object.entries(S).map(([k, t]) => `<button class="btn ${sekme === k ? 'pri' : ''}" data-a="s" data-v="${k}">${t}</button>`).join('')}</div>${ic}</div></div></div>`,
       { back: () => { ciz(); }, s: v => { sekme = v; $('#screen').dataset.n = ''; ayrinti(); }, g: () => sec(x), al: () => altin(x, 0, ''), kd: () => { const e = document.querySelector('[data-a=kd]'); e.outerHTML = `<b class="kd">${x.kod}</b>`; } });
   }
-  const adi = ne => { if (ne === 'hepsi') return 'Bütün koleksiyon'; if (/^gold:\d+$/.test(ne)) return sayi(+ne.slice(5)) + ' gold'; const [t, id] = String(ne).split(':'), it = ITEMS[t] && ITEMS[t].find(q => q.id === id); return it ? it.name + (it.cer ? ' çerçevesi' : EK(it)) : 'Bilinmeyen ürün'; };
+  const adi = ne => { if (ne === 'hepsi') return 'Bütün koleksiyon (eski)'; if (ne === 'her' || HER.test(ne)) return 'Bütün koleksiyon'; if (/^gold:\d+$/.test(ne)) return sayi(+ne.slice(5)) + ' gold'; const [t, id] = String(ne).split(':'), it = ITEMS[t] && ITEMS[t].find(q => q.id === id); return it ? it.name + (it.cer ? ' çerçevesi' : EK(it)) : 'Bilinmeyen ürün'; };
   // ---- hediye seç, not yaz, gönder
   function sec(x) {
-    const T = { tile: 'Taşlar', rack: 'Istakalar', ort: 'Masa örtüleri', men: 'Arka planlar', cez: 'Ceza gösterileri', char: 'Kostümler', cer: 'Çerçeveler' }, bek = h => x.h.some(q => !q.al && q.ne === h);
-    screen('yonh', `<div class="screen"><div class="panel" style="width:760px">${baslik(`${kac(x.d.ad)} için hediye`, '<button class="btn sm" data-a="h">Bütün koleksiyon</button>')}<div class="bd"><div class="tabs">${Object.entries(T).map(([k, t]) => `<button class="btn ${hedTur === k ? 'pri' : ''}" data-a="t" data-v="${k}">${t}</button>`).join('')}</div>
+    const T = { tile: 'Taşlar', rack: 'Istakalar', ort: 'Masa örtüleri', men: 'Arka planlar', cez: 'Ceza gösterileri', char: 'Kostümler', cer: 'Çerçeveler' }, bek = h => x.h.some(q => !q.al && q.ne === h), hv = herIz(x.d), hy = x.h.some(q => !q.al && HER.test(q.ne));
+    screen('yonh', `<div class="screen"><div class="panel" style="width:760px">${baslik(`${kac(x.d.ad)} için hediye`, `<button class="btn sm" data-a="h" ${hv || hy ? 'disabled' : ''}>Bütün koleksiyon${hv ? ': onda var' : hy ? ': yolda' : ''}</button>`)}<div class="bd"><div class="tabs">${Object.entries(T).map(([k, t]) => `<button class="btn ${hedTur === k ? 'pri' : ''}" data-a="t" data-v="${k}">${t}</button>`).join('')}</div>
     <div class="items">${ITEMS[hedTur].filter(it => ozel(it)).map(it => { const v = acikMi(it, x.d), b = bek(hedTur + ':' + it.id); return `<div class="item"><button class="pick ${v || b ? 'lock' : ''}" data-a="s" data-v="${it.id}" ${v || b ? 'disabled' : ''}><div class="show ${hedTur === 'tile' ? it.cls : ''}">${it.show()}</div>${it.name}${v ? '<small>Onda var</small>' : b ? '<small>Yolda</small>' : ''}</button></div>`; }).join('')}</div></div></div></div>`,
-      { back: ayrinti, t: v => { hedTur = v; $('#screen').dataset.n = ''; sec(x); }, s: v => onay(x, hedTur + ':' + v, ''), h: () => onay(x, 'hepsi', '') });
+      { back: ayrinti, t: v => { hedTur = v; $('#screen').dataset.n = ''; sec(x); }, s: v => onay(x, hedTur + ':' + v, ''), h: () => hv || hy || onay(x, 'her', '') });
   }
   function onay(x, ne, not) {
     const [t, id] = ne.split(':'), it = ITEMS[t] && ITEMS[t].find(q => q.id === id);
-    over(`<div class="panel hdp"><div class="hd"><span>${kac(x.d.ad)} adlı oyuncuya gönder</span></div><div class="bd orta">${it ? `<div class="show ${t === 'tile' ? it.cls : ''}">${it.show()}</div>` : ''}<b class="gold">${adi(ne)}</b>${ne === 'hepsi' ? '<p>Çerçeveler ve Market ürünleri dışındaki her şey açılır.</p>' : ''}<p class="hnot">${not ? `“${kac(not)}”` : 'Not yok'}</p></div>
+    over(`<div class="panel hdp"><div class="hd"><span>${kac(x.d.ad)} adlı oyuncuya gönder</span></div><div class="bd orta">${it ? `<div class="show ${t === 'tile' ? it.cls : ''}">${it.show()}</div>` : ''}<b class="gold">${adi(ne)}</b>${ne === 'her' ? '<p>Market, çerçeveler, gizli ürünler ve sezon ödülleri dahil her şey açılır. İleride eklenecek ürünler de kendiliğinden açılır.</p>' : ''}<p class="hnot">${not ? `“${kac(not)}”` : 'Not yok'}</p></div>
     <div class="ft"><button class="btn" data-a="c">Vazgeç</button><button class="btn" data-a="n">${not ? 'Notu değiştir' : 'Not ekle'}</button><button class="btn pri" data-a="g">Gönder</button></div></div>`,
       { c: closeOver, n: () => Prof.yazi('Hediye notu', not, 60, s => onay(x, ne, s), () => onay(x, ne, not), { bos: 'Kısa bir not yaz' }), g: () => gonder(x, ne, not) });
   }
@@ -6824,6 +6824,7 @@ const Yon = (() => {
     try {
       const i = Prof.rast(12), h = { ne, kim: (D.prof && D.prof.ad) || 'Yönetici', t: FB.TS }; if (not) h.not = not;
       if (ne.startsWith('cer:')) { h.iz = Prof.rast(12); await FB.set('cerizin/' + h.iz, ne.slice(4)); }
+      if (ne === 'her') { const z = Prof.rast(12); await FB.set('cerizin/' + z, 'hepsi'); h.ne = 'her:' + z; }
       await FB.set(`hediye/${x.kod}/${i}`, h); x.h.unshift({ i, ...h, t: FB.now() }); closeOver(); Snd.play('ach'); toast(ne.startsWith('gold:') ? adi(ne) + ' gönderildi.' : 'Hediye gönderildi.'); sekme = 'hed'; ayrinti();
     } catch (e) { toast('Gönderilemedi. İnternetini ve yetkini kontrol et.', 3500); } finally { gid = false; }
   }
@@ -7288,7 +7289,7 @@ const Kol = (() => {
 })();
 const collection = () => Kol.ac();
 
-const VERSION = '1.38.0';
+const VERSION = '1.38.1';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -7596,8 +7597,10 @@ document.head.appendChild(document.createElement('style')).textContent =
   DESIGNS.css(DESIGNS.TILES.filter(t => ITEMS.tile.some(i => i.id === t.id)), DESIGNS.RACKS.filter(t => ITEMS.rack.some(i => i.id === t.id)));
 const LOOKS = [...ITEMS.tile, ...ITEMS.rack].map(i => i.cls).filter(c => c && c !== 'ahsap');
 const ozel = it => it.cer || it.pazar || it.bek || it.need.length > 0; // baştan açık olmayan
-const hediyeli = (it, d) => Object.values(d.hed || {}).some(k => k === it.tur + ':' + it.id || (k === 'hepsi' && !it.cer && !it.pazar && it.sezon !== 3)); // 3. sezonun ödülleri yalnız sezon bitince
-const acikMi = (it, d) => window.OKEY_DENEME && !D.dnk && !it.cer && !(it.gizli && window.OKEY_HIKTEST) ? true : it.cer ? !!(d.cer && d.cer[it.id]) : hediyeli(it, d) || (it.pazar ? !!(d.alis && d.alis[it.tur + ':' + it.id]) : it.bek ? !!(it.hik && d.hb[it.hik]) || d.kodla.some(k => k.split(':')[1] === it.id) : it.need.every(a => d.ach[a] || d.pas[a])); // pas ve kodla: 1.25.0'da kaldırılan hediye kodlarından
+// "Bütün koleksiyon" hediyesi: her:{izin}. Oyundaki her ürünü açar, ürün listesi tutmaz: sonradan eklenen ürünler, sezon ödülleri ve çerçeveler de kendiliğinden açılır. İzin sunucuda 'hepsi' yazar, her çerçeveye geçer
+const HER = /^her:[A-Z0-9]{12}$/, herIz = d => (Object.values(d.hed || {}).find(k => HER.test(k)) || '').slice(4);
+const hediyeli = (it, d) => Object.values(d.hed || {}).some(k => k === it.tur + ':' + it.id || (k === 'hepsi' && !it.cer && !it.pazar && it.sezon !== 3)) || !!herIz(d); // 'hepsi': 1.38 ve öncesinin dar hediyesi, almış olanlarda aynı kalır
+const acikMi = (it, d) => window.OKEY_DENEME && !D.dnk && !it.cer && !(it.gizli && window.OKEY_HIKTEST) ? true : it.cer ? !!(d.cer && d.cer[it.id] || herIz(d)) : hediyeli(it, d) || (it.pazar ? !!(d.alis && d.alis[it.tur + ':' + it.id]) : it.bek ? !!(it.hik && d.hb[it.hik]) || d.kodla.some(k => k.split(':')[1] === it.id) : it.need.every(a => d.ach[a] || d.pas[a])); // pas ve kodla: 1.25.0'da kaldırılan hediye kodlarından
 const unlocked = it => acikMi(it, D);
 const TUR = ['tile', 'rack', 'ort', 'men', 'cez', 'char', 'cer'], cerim = () => D.cs && D.cer[D.cs] && CER.AD[D.cs] ? D.cs : '';
 const kisiler = (ek = []) => E.NAMES.filter(n => { const k = ITEMS.char.find(i => i.kar && i.kim === n); return !k || ek.includes(n) || unlocked(k); }); // seçme ekranlarında: ekip + satın alınanlar
@@ -7606,7 +7609,7 @@ const giyili = n => { const k = D.kos[n]; return k && sahip(n).some(it => it.id 
 const kosGecerli = (k, n) => typeof k === 'string' && Object.hasOwn(ART.KOST, k) && ART.KOST[k].k === n ? k : null; // odadan gelen
 function giy(id) { const it = ITEMS.char.find(x => x.id === id); if (!it || !unlocked(it)) return; if (it.kar) { D.main = it.kim; D.used[keyOf('char', it)] = 1; return save(); } if (D.kos[it.kim] === id) delete D.kos[it.kim]; else D.kos[it.kim] = id; D.used[keyOf('char', it)] = 1; save(); }
 const keyOf = (k, it) => k + ':' + it.id;
-function syncOwn() { for (const k of TUR) for (const it of ITEMS[k]) if (ozel(it) && unlocked(it) && !D.own.includes(keyOf(k, it))) D.own.push(keyOf(k, it)); }
+function syncOwn() { const z = herIz(D); if (z) for (const id in CER.AD) if (!D.cer[id]) D.cer[id] = z; for (const k of TUR) for (const it of ITEMS[k]) if (ozel(it) && unlocked(it) && !D.own.includes(keyOf(k, it))) D.own.push(keyOf(k, it)); }
 const fresh = k => D.own.filter(o => o.startsWith(k + ':') && !D.used[o]).length; // kazanılıp hiç kullanılmayan
 const dot = n => n ? `<span class="bild">${n}</span>` : '';
 // standart ürün hep 1., sonra en yeni kazanılan, en sonda kilitliler
