@@ -36,6 +36,7 @@ body{font:600 15px/1.3 ui-rounded,"SF Pro Rounded","Nunito","Varela Round",syste
 button{font:inherit;color:inherit;border:0;background:none;touch-action:manipulation;cursor:pointer}
 #app{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden;
 --sl:var(--il);--sr:var(--ir);--st:var(--it);--sb:var(--ib)}
+#app.ters{--sl:var(--ir);--sr:var(--il);--st:var(--ib);--sb:var(--it)}
 #app.rot{--sl:var(--it);--sr:var(--ib);--st:var(--ir);--sb:var(--il)}
 #probe{position:absolute;visibility:hidden;padding:var(--st) var(--sr) var(--sb) var(--sl)}
 #bg{position:absolute;inset:0}#bg svg{width:100%;height:100%;display:block}
@@ -476,7 +477,7 @@ th .av{width:22px;height:22px;vertical-align:middle;margin-right:5px}.btn.red:di
 .vit .etk{position:absolute;right:2px;top:0;z-index:3;font-size:13px;font-weight:800;background:rgba(14,9,28,.8);border-radius:10px;padding:3px 10px;color:var(--a)}
 .muh{position:absolute;right:5%;top:20%;z-index:6;font-size:30px;font-weight:900;color:#fff;background:#d3322b;border:4px solid #fff;outline:3px solid var(--k);border-radius:14px;padding:3px 18px;transform:rotate(-13deg);box-shadow:0 6px 0 rgba(0,0,0,.45)}.muh.yeni{animation:mk_dam .5s cubic-bezier(.2,1.5,.4,1) both}@keyframes mk_dam{from{transform:rotate(-30deg) scale(3.4);opacity:0}}
 .mka{position:absolute;left:calc(14px + var(--sl));right:calc(14px + var(--sr));bottom:calc(10px + var(--sb));display:flex;gap:9px;justify-content:center;align-items:center;z-index:5}
-.mkw{position:relative;display:flex;gap:9px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;padding:11px 5px 4px;margin-top:-6px}.mkw::-webkit-scrollbar{display:none}#app.rot .mkw{touch-action:pan-y}
+.mkw{position:relative;display:flex;gap:9px;flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;touch-action:pan-x pan-y;padding:11px 5px 4px;margin-top:-6px}.mkw::-webkit-scrollbar{display:none}
 .mkk{position:relative;flex:none;width:clamp(96px,calc(var(--vw)*15.5),146px);border-radius:13px;padding:3px;background:rgba(14,9,28,.7);transition:transform .2s;opacity:.72}.mkk .rackbox{position:relative;width:100%;height:30px;border-width:2px;border-radius:9px;box-shadow:none;background-size:cover!important}.mkk span{display:block;font-size:13px;font-weight:800;color:#fff;line-height:1.15;padding:2px 2px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mkk.on{opacity:1;transform:translateY(-5px);background:var(--a)}.mkk.on span{color:#120a20}.mkk em{position:absolute;right:-4px;top:-7px;width:21px;height:21px;border-radius:50%;background:#5da045;border:2px solid var(--k);font-style:normal;font-size:12px;line-height:17px;text-align:center;color:#fff;z-index:2}
 .okk{width:44px;height:44px;flex:none;border-radius:50%;background:rgba(14,9,28,.8);border:2.500px solid rgba(255,255,255,.35);font-size:0;display:grid;place-items:center}.okk svg{width:18px;height:18px}
 #mkp{position:absolute;inset:0;background:rgba(4,2,12,.74);z-index:20;display:grid;place-items:center;padding:16px}#mkp[hidden]{display:none}.kut2{background:#1b1230;border:3px solid var(--a);border-radius:22px;padding:16px 20px;text-align:center;max-width:390px;box-shadow:0 0 40px var(--g);animation:mk_cik .25s}.kut2 h2{font-size:20px;margin-bottom:5px}.kut2 p{font-size:15px;line-height:1.4;color:#ded6f0;margin-bottom:12px}.kut2 .btn{margin:0 5px}
@@ -6041,7 +6042,7 @@ const Frg = (() => {
   const acik = () => Hik.tamam(3) >= Hik.ADET[3];
   function kapat(uyari) {
     if (!el) return; const e = el; el = null; const v = e.querySelector('video'); v.onerror = v.onended = null; v.pause(); v.removeAttribute('src'); v.load(); e.remove(); removeEventListener('keydown', tus); document.removeEventListener('visibilitychange', gizli);
-    if (dik) { dik = false; try { EKRAN.orientation.unlock(); } catch (x) {} }
+    if (dik) { dik = false; try { EKRAN.orientation.unlock(); } catch (x) {} Tam.kilit(); }
     if (uyari) toast(uyari, 3200);
   }
   const tus = e => { if (e.key === 'Escape') kapat(); }, gizli = () => { if (document.hidden && el) el.querySelector('video').pause(); };
@@ -6482,7 +6483,7 @@ const Ogr = (() => {
   const yuva = i => ({ x: G.tx + (i % 16) * G.tw, y: G.rowY[i >> 4], w: G.tw, h: G.th }), tas = t => { const i = typeof t === 'string' ? id(t) : t, k = M.rack.indexOf(i); if (k >= 0) return yuva(k); const q = LM.list.find(m => m.t.includes(i)); return q ? { x: q.x + q.t.indexOf(i) * q.s, y: q.y, w: q.s, h: q.h } : null; };
   const birlik = l => { const r = l.filter(Boolean); if (!r.length) return null; const x = Math.min(...r.map(q => q.x)), y = Math.min(...r.map(q => q.y)); return { x, y, w: Math.max(...r.map(q => q.x + q.w)) - x, h: Math.max(...r.map(q => q.y + q.h)) - y }; };
   const taslar = t => birlik(ids(t).map(tas)), kutu = (a, w = G.pw, h = G.ph) => ({ x: a[0], y: a[1], w, h }), deste = () => kutu(G.stock), gosterge = () => kutu(G.ind), atis = () => kutu(G.pile[0]), solu = () => kutu(G.pile[3]), istaka = () => ({ x: G.rx, y: G.ry, w: G.rw, h: G.rh }), koltuk = p => ({ x: G.seat[p][0] - 50, y: G.seat[p][1] - 2, w: 100, h: 78 });
-  const el = e => { if (!e) return null; const r = e.getBoundingClientRect(); return rot ? { x: r.top, y: innerWidth - r.right, w: r.height, h: r.width } : { x: r.left, y: r.top, w: r.width, h: r.height }; }, dugme = g => el($(`#strip [data-g="${g}"]`)), serit = () => el([...document.querySelectorAll('#strip .info')].find(x => /Per/.test(x.textContent)));
+  const el = e => { if (!e) return null; const r = e.getBoundingClientRect(); return rot ? { x: r.top, y: innerWidth - r.right, w: r.height, h: r.width } : ters ? { x: innerWidth - r.right, y: innerHeight - r.bottom, w: r.width, h: r.height } : { x: r.left, y: r.top, w: r.width, h: r.height }; }, dugme = g => el($(`#strip [data-g="${g}"]`)), serit = () => el([...document.querySelectorAll('#strip .info')].find(x => /Per/.test(x.textContent)));
   const perEl = t => { const i = id(t); const q = LM.list.find(m => m.t.includes(i)); return q && { x: q.x, y: q.y, w: q.w, h: q.h }; }, perUc = t => { const q = perEl(t); return q && { x: q.x + q.w - 8, y: q.y, w: 22, h: q.h }; };
   // ıstakada yan yana mı (sıra serbest değil)
   const yan = t => { const l = ids(t), a = M.rack.indexOf(l[0]); return a >= 0 && (a % 16) + l.length <= 16 && l.every((x, i) => M.rack[a + i] === x); }, yanS = t => { const l = ids(t).map(x => M.rack.indexOf(x)).sort((a, b) => a - b); return l[0] >= 0 && l[0] >> 4 === l[l.length - 1] >> 4 && l[l.length - 1] - l[0] === l.length - 1; };
@@ -7272,7 +7273,7 @@ const Kol = (() => {
 })();
 const collection = () => Kol.ac();
 
-const VERSION = '1.37.0';
+const VERSION = '1.37.1';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -7399,20 +7400,20 @@ const Snd = (() => {
 addEventListener('pointerdown', Snd.wake, true); addEventListener('pointerup', Snd.wake, true);
 document.addEventListener('click', e => { if (e.target.closest('button')) Snd.play('btn'); });
 
-// ==== ekran boyutu. Dik tutulursa (veya dönüş kilitliyse) oyun yan çevrilir
-let W = 0, H = 0, rot = false, ins = [0, 0, 0, 0];
+// ==== ekran boyutu. Oyun telefonda hep aynı yöne yatay durur: dik tutulursa 90, öbür yana yatırılırsa 180 derece çevrilir
+let W = 0, H = 0, rot = false, ters = false, ins = [0, 0, 0, 0];
 function fit() {
   const w = innerWidth, h = innerHeight;
-  rot = h > w; W = rot ? h : w; H = rot ? w : h;
-  app.classList.toggle('rot', rot); app.classList.toggle('kck', H < 384); for (const [c, n] of [['w9', 950], ['w7', 700], ['w6', 600]]) app.classList.toggle(c, W <= n);
+  rot = h > w; W = rot ? h : w; H = rot ? w : h; ters = !rot && matchMedia('(pointer:coarse)').matches && ((EKRAN.orientation || {}).type === 'landscape-secondary' || !EKRAN.orientation && window.orientation === -90);
+  app.classList.toggle('rot', rot); app.classList.toggle('ters', ters); app.classList.toggle('kck', H < 384); for (const [c, n] of [['w9', 950], ['w7', 700], ['w6', 600]]) app.classList.toggle(c, W <= n);
   app.style.width = W + 'px'; app.style.height = H + 'px';
-  app.style.transform = rot ? `translateX(${w}px) rotate(90deg)` : '';
+  app.style.transform = rot ? `translateX(${w}px) rotate(90deg)` : ters ? `translate(${w}px,${h}px) rotate(180deg)` : '';
   const c = getComputedStyle($('#probe')); ins = [c.paddingTop, c.paddingRight, c.paddingBottom, c.paddingLeft].map(parseFloat);
   if (view === 'game') { geometry(); render(); }
   slider($('#screen')); slider($('#over'));
 }
-const toApp = e => rot ? [e.clientY, innerWidth - e.clientX] : [e.clientX, e.clientY];
-addEventListener('resize', () => { fit(); setTimeout(fit, 250); }); addEventListener('orientationchange', () => setTimeout(fit, 300));
+const toApp = e => rot ? [e.clientY, innerWidth - e.clientX] : ters ? [innerWidth - e.clientX, innerHeight - e.clientY] : [e.clientX, e.clientY];
+addEventListener('resize', () => { fit(); setTimeout(fit, 250); }); addEventListener('orientationchange', () => setTimeout(fit, 300)); if (EKRAN.orientation && EKRAN.orientation.addEventListener) EKRAN.orientation.addEventListener('change', () => fit()); // 180 derecelik dönüşte boyut değişmez
 ['gesturestart', 'dblclick', 'contextmenu'].forEach(n => document.addEventListener(n, e => e.preventDefault(), { passive: false }));
 document.addEventListener('touchmove', e => { if (!e.target.closest('.bd,.usr2')) e.preventDefault(); }, { passive: false });
 
@@ -7434,7 +7435,7 @@ function slider(root, keep = 0) {
   let d = null;
   K.onpointerdown = e => {
     e.preventDefault(); e.stopPropagation();
-    const y = toApp(e)[1], r = K.getBoundingClientRect(), t0 = rot ? innerWidth - r.right : r.top, pos = max() ? bd.scrollTop / max() * room : 0;
+    const y = toApp(e)[1], r = K.getBoundingClientRect(), t0 = rot ? innerWidth - r.right : ters ? innerHeight - r.bottom : r.top, pos = max() ? bd.scrollTop / max() * room : 0;
     if (y < t0 + 3 + pos || y > t0 + 3 + pos + h) bd.scrollTop = (y - t0 - 3 - h / 2) / room * max(); // boş oluğa dokununca oraya git
     d = { y, s: bd.scrollTop, id: e.pointerId }; K.classList.add('tut'); try { K.setPointerCapture(e.pointerId); } catch (_) {}
   };
@@ -7459,7 +7460,7 @@ function screen(name, html, on = {}) {
   slider($('#screen'), top);
   $('#screen').onclick = e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) { const f = on[b.dataset.a]; f && f(b.dataset.v, b); } };
 }
-const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const standalone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const head = t => `<div class="hd"><button class="btn sm" data-a="back">Geri</button><span>${t}</span></div>`;
 
@@ -7489,7 +7490,7 @@ const sesDuz = () => D.ses === undefined ? [0, 30, 60, 100][D.sound] ?? 60 : D.s
 const sesAyar = () => `<div class="opt">Ses<div class="sesk ${sesDuz() ? '' : 'yok'}" role="slider" aria-label="Ses" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${sesDuz()}"><svg viewBox="0 0 32 32"><path d="M4 12h5l8-7v22l-8-7H4z" fill="#fff3d9" stroke="#17100c" stroke-width="2.500" stroke-linejoin="round"/><path class="dal" d="M21 11q4 5 0 10M25 7q7 9 0 18" fill="none" stroke="#f0b23a" stroke-width="3" stroke-linecap="round"/><path class="car" d="M22 12l7 8M29 12l-7 8" fill="none" stroke="#e2574a" stroke-width="3.500" stroke-linecap="round"/></svg><div class="sesy"><i style="width:${sesDuz()}%"></i><b style="left:${sesDuz()}%"></b></div><em>${sesDuz()}</em></div></div>`;
 function sesKur(kok) { // ekran çevrilmiş olsa da parmağı doğru izler
   const e = kok.querySelector('.sesk'), y = e && e.querySelector('.sesy'); if (!e) return; let tut = false;
-  const git = q => { const a = y.getBoundingClientRect(), bas = rot ? a.top : a.left, boy = rot ? a.height : a.width, v = Math.max(0, Math.min(100, Math.round((toApp(q)[0] - bas) / boy * 100))); if (v === sesDuz() && D.ses !== undefined) return; D.ses = v; y.children[0].style.width = y.children[1].style.left = v + '%'; e.querySelector('em').textContent = v; e.setAttribute('aria-valuenow', v); e.classList.toggle('yok', !v); Snd.wake(); };
+  const git = q => { const a = y.getBoundingClientRect(), bas = rot ? a.top : ters ? innerWidth - a.right : a.left, boy = rot ? a.height : a.width, v = Math.max(0, Math.min(100, Math.round((toApp(q)[0] - bas) / boy * 100))); if (v === sesDuz() && D.ses !== undefined) return; D.ses = v; y.children[0].style.width = y.children[1].style.left = v + '%'; e.querySelector('em').textContent = v; e.setAttribute('aria-valuenow', v); e.classList.toggle('yok', !v); Snd.wake(); };
   y.onpointerdown = q => { tut = true; try { y.setPointerCapture(q.pointerId); } catch (x) {} git(q); q.preventDefault(); };
   y.onpointermove = q => { if (tut) git(q); };
   y.onpointerup = y.onpointercancel = () => { if (!tut) return; tut = false; save(); Snd.play('place'); };
@@ -7780,19 +7781,19 @@ function buildTiles() {
 }
 function geometry() {
   const l = ins[3] + 8, r = W - ins[1] - 8, b = H - Math.max(ins[2] * 0.55, 6), t = ins[0] + 6;
-  const tw = Math.floor(Math.min((r - l - 14) / 16, H * 0.158, 58) * 10) / 10, th = tw * DIM, rh = 2 * th + 17, rw = tw * 16 + 14;
+  const tw = Math.floor(Math.min((r - l - 14) / 16, H * (H < 350 ? 0.158 - Math.min(50, 350 - H) * 0.00028 : 0.158), 58) * 10) / 10, th = tw * DIM, rh = 2 * th + 17, rw = tw * 16 + 14;
   const rx = (l + r - rw) / 2, ry = b - rh - 4;
   const col = Math.min(98, Math.max(82, W * 0.112)), pw = Math.min(34, H * 0.085), ph = pw * DIM;
   G = { l, r, t, b, tw, th, rx, ry, rw, rh, rowY: [ry + 5, ry + 12 + th], tx: rx + 7, col, pw, ph,
     strip: ry - 37, mx: l + col, mw: r - l - 2 * col, my: t + 2, pile: [], seat: [] };
   G.mh = G.strip - 4 - G.my;
-  const lo = G.strip - ph + 26, hi = t + 2;
+  const alcak = G.strip - 5 < t + 92 + ph, lo = G.strip - ph + (alcak ? 31 : 26), hi = t + 2; // alçak: Android çubuğu ya da tarayıcı adres satırı masayı kısaltmış
   G.pile = [[r - pw - 26, lo], [r - pw - 48, hi], [l + 48, hi], [l + 26, lo]];
-  const mid = (hi + ph + lo - 12) / 2 - 34;
+  const mid = alcak ? Math.max(t + 20, lo - 84) : (hi + ph + lo - 12) / 2 - 34;
   G.seat = [null, [r - col / 2 - 4, mid + 2], [W / 2, t], [l + col / 2 + 4, mid + 2]];
   // ortada gösterge ve deste, çevresinde dört oyuncunun açma alanı
-  const cw = 2 * pw + 34, zw = (G.mw - cw) / 2 - 4, zh = (G.mh - 5) / 2, cy = Math.max(t + 92, G.my + G.mh * 0.66 - ph / 2);
-  G.ind = [W / 2 - pw - 6, cy]; G.stock = [W / 2 + 6, cy];
+  const cw = 2 * pw + (alcak ? 96 : 34), zw = (G.mw - cw) / 2 - 4, zh = (G.mh - 5) / 2, ax = alcak ? 41 : 6, cy = alcak ? t + 4 : Math.max(t + 92, G.my + G.mh * 0.66 - ph / 2); // alçakta gösterge ve deste karşıdakinin iki yanına çıkar, düğmelere binmez
+  G.ind = [W / 2 - pw - ax, cy]; G.stock = [W / 2 + ax, cy];
   const x1 = G.mx + 2, x2 = G.mx + G.mw - 2 - zw, y1 = G.my, y2 = G.my + zh + 5;
   G.zone = [[x1, y2], [x2, y2], [x2, y1], [x1, y1]].map(([x, y]) => ({ x, y, w: zw, h: zh }));
 }
@@ -8362,6 +8363,7 @@ const Tam = (() => {
   const el = document.documentElement, ist = el.requestFullscreen || el.webkitRequestFullscreen, izin = document.fullscreenEnabled || document.webkitFullscreenEnabled;
   const tam = () => !!(document.fullscreenElement || document.webkitFullscreenElement) || matchMedia('(display-mode: fullscreen)').matches || standalone();
   const iphone = /iPhone|iPod/.test(navigator.userAgent), GUN = 'okey101.anaekran'; let kapandi = false, kutu = null;
+  const kilit = async () => { try { await EKRAN.orientation.lock('landscape-primary'); } catch (e) {} }; // hep aynı yatay yön; tarayıcı izin vermezse fit() çevirir
   const kapat = () => { if (kutu) kutu.remove(); kutu = null; };
   const PAY = '<svg viewBox="0 0 32 32" fill="none" stroke="#1f6ac0" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13H7v15h18V13h-3M16 20V4M11 8.500L16 3.500l5 5"/></svg>', ART1 = '<svg viewBox="0 0 32 32" fill="none" stroke="#17100c" stroke-width="2.800" stroke-linecap="round"><rect x="5" y="5" width="22" height="22" rx="6"/><path d="M16 11v10M11 16h10"/></svg>', OK2 = '<svg viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="6" fill="#2f8059" stroke="#17100c" stroke-width="2.500"/><text x="16" y="21" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">101</text></svg>';
   function goster() {
@@ -8375,12 +8377,15 @@ const Tam = (() => {
     } else return;
     kutu = document.createElement('div'); kutu.id = 'tam'; kutu.className = view === 'game' ? 'ust' : ''; kutu.innerHTML = `<div class="tmb"><b>${ad}</b><button class="kpx" aria-label="Kapat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round"/></svg></button></div>${ic}`; app.appendChild(kutu);
     kutu.querySelector('.kpx').onclick = () => { kapandi = true; try { localStorage.setItem(GUN, Date.now()); } catch (e) {} kapat(); }; // bu girişte bir daha çıkmaz
-    const g = kutu.querySelector('.tmg'); if (g) g.onclick = async () => { try { await ist.call(el, { navigationUI: 'hide' }); kapat(); try { await screen_.orientation.lock('landscape'); } catch (e) {} } catch (e) { kapandi = true; kapat(); toast('Bu tarayıcı tam ekrana izin vermedi.'); } };
+    const g = kutu.querySelector('.tmg'); if (g) g.onclick = async () => { try { await ist.call(el, { navigationUI: 'hide' }); kapat(); await kilit(); } catch (e) { kapandi = true; kapat(); toast('Bu tarayıcı tam ekrana izin vermedi.'); } };
   }
-  const screen_ = window.screen, degisti = () => { if (tam()) kapat(); else setTimeout(goster, 600); };
+  // ana ekrandan açılan Android uygulaması: üstteki saat çubuğu ilk dokunuşta kalkar. Yeni kuranlarda manifest zaten tam ekran açar
+  if (ist && izin && !iphone && /Android/.test(navigator.userAgent) && matchMedia('(display-mode: standalone)').matches) document.addEventListener('click', () => { if (!document.fullscreenElement && !document.querySelector('video')) ist.call(el, { navigationUI: 'hide' }).then(kilit).catch(() => {}); });
+  if (standalone()) kilit();
+  const degisti = () => { if (tam()) kapat(); else setTimeout(goster, 600); };
   document.addEventListener('fullscreenchange', degisti); document.addEventListener('webkitfullscreenchange', degisti);
   setTimeout(goster, 900);
-  return { goster, tam };
+  return { goster, tam, kilit };
 })();
 </script>
 </body>
