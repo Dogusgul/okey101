@@ -6906,7 +6906,7 @@ const Hik2 = (() => {
   return { B, onde, iki, elBasi, serit, dugme, sira, acikta, cek, ciz, kapa, elNotu, zemin, bulanik, SEMBOL };
 })();
 
-// ==== 4. sezon fragmanı: haritanın ilk durağı. ac(bitince) verilirse zorunlu izleyiştir: ileri sarılamaz, yarıda kapatılırsa sayılmaz. Video repoda ayrı dosya (sezon4.mp4), çevrimdışı kayda girmez, yalnız dokununca iner
+// ==== 4. sezon fragmanı: haritanın ilk durağı. İzlemek isteğe bağlı; ac(bitince) sonuna gelince çalışır, haritada tik koyar. Video repoda ayrı dosya (sezon4.mp4), çevrimdışı kayda girmez, yalnız dokununca iner
 const Frg = (() => {
   let el = null, dik = false;
   const DOSYA = 'sezon4.mp4';
@@ -6926,8 +6926,7 @@ const Frg = (() => {
     const oyna = () => { const p = v.play(); if (p) p.catch(() => { if (el === k) k.classList.add('dur'); }); };
     v.onplaying = () => k.classList.remove('bek', 'dur'); v.onwaiting = () => k.classList.add('bek'); v.onpause = () => { if (!v.ended) k.classList.add('dur'); }; v.oncanplay = () => k.classList.remove('bek');
     v.ontimeupdate = () => { c.style.width = v.currentTime / (v.duration || 1) * 100 + '%'; }; v.onended = () => { kapat(); if (bitince) bitince(); }; v.onerror = () => kapat('Fragman yüklenemedi. İnternetini kontrol edip tekrar dene.');
-    let en = 0; if (bitince) { v.addEventListener('timeupdate', () => { if (!v.seeking) en = Math.max(en, v.currentTime); }); v.onseeking = () => { if (v.currentTime > en + 1.5) v.currentTime = en; }; } // telefonun bildirim çubuğundan da sarılamaz
-    k.onclick = e => { if (e.target.closest('.frgx')) return kapat(bitince && 'Özet, fragmanı sonuna kadar izleyince açılır.'); v.paused ? oyna() : v.pause(); };
+    k.onclick = e => { if (e.target.closest('.frgx')) return kapat(); v.paused ? oyna() : v.pause(); };
     addEventListener('keydown', tus); document.addEventListener('visibilitychange', gizli);
     v.src = DOSYA; oyna();
     try { EKRAN.orientation.lock('portrait').then(() => { if (el === k) dik = true; else EKRAN.orientation.unlock(); }).catch(() => {}); } catch (x) {} // yüklü Android uygulamasında video dik açılır
@@ -7048,7 +7047,7 @@ const Hik3 = (() => {
 
 // ==== Hikâye Modu 4. sezon: Renksiz. Bölümler 81-88, özet 80. Bütün maçlarda tek kural (sem): renk yok, işaret var, hamle 30 saniye
 const Hik4 = (() => {
-  const ACIK = true; // 29.12.2026'da onaylandı. Haritanın ilk durağı fragman (kayıtta 79), sonuna kadar izlenmeden özet (80) açılmaz
+  const ACIK = true; // 29.12.2026'da onaylandı. Haritanın ilk durağı fragman (kayıtta 79), isteğe bağlı: izlenmeden de özete (80) geçilir
   const O = 80, N = 8, SURE = 30, { onde } = Hik2, bir = m => E.handWinners(m).includes(0) ? 'kazan' : m.over && 'kayip';
   // bizim dünyamızdan gelen Doğuş'un ve gözü boş arkadaşların yüzleri
   const C = ART.C, K = '#17100c'; C.d3 = { resim: () => `<svg viewBox="0 0 100 100" class="av d3"><defs><clipPath id="d3c"><circle cx="50" cy="50" r="47"/></clipPath></defs><circle cx="50" cy="50" r="47" fill="#e9c98f"/><g clip-path="url(#d3c)">${CR.d3('duz', 50, 49, .86)}</g><circle cx="50" cy="50" r="47" fill="none" stroke="${K}" stroke-width="5"/></svg>` };
@@ -7099,7 +7098,7 @@ const Hik4 = (() => {
     ${L.map(i => { const n = O + i, [x, y] = YER(i), a = ac(i), b = bt(i); return `<div class="dgm" style="left:${x / 7.2}%;top:${y / 2.24}%"><button class="${b ? 'bt' : a ? 'ac' : 'kl'} ${a && !b ? 'yn' : ''}" data-a="b" data-v="${n}" aria-label="${i < 0 ? 'Fragman' : i ? i + '. bölüm' : 'Özet'}">${!a ? ART.lock : i < 0 ? '<svg viewBox="0 0 32 32" width="25"><path d="M9 5L27 16L9 27Z" fill="#fff" stroke="#17100c" stroke-width="3" stroke-linejoin="round"/></svg>' : i || Hik.KITAP}${b ? '<u>✓</u>' : ''}</button><span>${i < 0 ? 'Fragman' : i ? a ? B[n].ad : '? ? ?' : 'Özet'}</span>${a && i >= 0 && Hik.okur(n) ? `<button class="ok" data-a="o" data-v="${n}">Oku</button>` : ''}</div>`; }).join('')}</div></div></div></div>`, {
       back: Hik.sezonlar, o: v => Hik.oku(Hik.sayfalar(+v), harita, 'Bitir'),
       h: () => { if (D.hik.hepsi4) { for (let i = -1; i <= N; i++) { delete D.hb[O + i]; delete D.hik.m[O + i]; } D.hik.hepsi4 = 0; } else D.hik.hepsi4 = 1; save(); harita(); },
-      b: v => { const n = +v; if (n < O) return bt(-1) ? Frg.ac() : Frg.ac(() => { D.hb[O - 1] = 1; save(); Prof.yedek(true); if (view === 'harita') harita(); }); if (!Hik.acik(n)) { Snd.play('no'); return toast(n === O ? 'Önce fragmanı izle.' : n === O + 1 ? 'Önce özeti oku.' : 'Önce önceki bölümü bitir.'); } if (n === O) return bt(0) && bt(1) ? Hik.oku(Hik.sayfalar(O), harita, 'Bitir') : Hik.ozet(O); if (D.hik.m[n]) return Hik.yarim(n); Hik.basla(n); },
+      b: v => { const n = +v; if (n < O) return bt(-1) ? Frg.ac() : Frg.ac(() => { D.hb[O - 1] = 1; save(); Prof.yedek(true); if (view === 'harita') harita(); }); if (!Hik.acik(n)) { Snd.play('no'); return toast(n === O + 1 ? 'Önce özeti oku.' : 'Önce önceki bölümü bitir.'); } if (n === O) return bt(0) && bt(1) ? Hik.oku(Hik.sayfalar(O), harita, 'Bitir') : Hik.ozet(O); if (D.hik.m[n]) return Hik.yarim(n); Hik.basla(n); },
     });
   }
   return { ACIK, B, SURE, serit, ciz, kapa, gri, zemin, harita };
@@ -7132,7 +7131,7 @@ const Hik = (() => {
     11: { ad: 'Gözlüksüz', m: ['Asker Metin', 'Kurt Yiğit', 'Gerçek Muhammet'], kos: { 1: 'asker', 2: 'kurt', 3: 'gercek' }, cfg: { eller: 3, oz: ['gor', 'gor', 'gor'] }, h: '3 elden birini kazan', k: ['Muhammet elindeki <b>5 taşı görür</b>, üstlerinde göz işareti var.', 'O taşlara yarayacak taşı sana atmaz. Planını diğerlerine kur.', 'Bir el kazandığın an bölüm biter.'], son: m => kazandi(m) ? 'kazan' : m.over && 'kayip' },
     12: { ad: 'Çarpışma', m: ['Köse Doğuş', 'Doğuş', 'Gerçek Muhammet'], kos: { 1: 'kose', 3: 'gercek' }, cfg: { eller: 5, esli: true, oz: ['kar', 'ay', 'kur', 'gor', ''] }, h: '5 el sonunda takımca önde ol', k: ['Her elde başka bir kural geri döner: <b>karartma, dolunay, kurşun, gözlüksüz</b>.', 'Son el normaldir. Bu kez taşını koruyan yok.', 'Doğuş yine renkleri karıştırır, her elde 3 hakkın var.'], son: onde },
   };
-  const deneme = () => window.OKEY_DENEME, bitti1 = n => !!D.hb[n], ac2 = () => bitti1(12) || bitti1(OZET) || !!deneme(), ac3 = () => !!(Hik3.ACIK || window.OKEY_HIKTEST) && (bitti1(32) || bitti1(OZET3) || !!deneme()), ac4 = () => !!(window.OKEY_HIKTEST || Hik4.ACIK && (bitti1(67) || bitti1(OZET4))), acik = n => sz(n) === 4 ? n === OZET4 ? ac4() && (bitti1(OZET4 - 1) || bitti1(n) || !!D.hik.hepsi4) : bitti1(n - 1) || bitti1(n) || !!D.hik.m[n] || !!D.hik.hepsi4 : sz(n) === 3 ? n === OZET3 ? ac3() : bitti1(n - 1) || bitti1(n) || !!D.hik.m[n] || !!D.hik.hepsi : n === 1 || (n === OZET ? ac2() : bitti1(n - 1)) || bitti1(n) || !!D.hik.m[n] || !!deneme();
+  const deneme = () => window.OKEY_DENEME, bitti1 = n => !!D.hb[n], ac2 = () => bitti1(12) || bitti1(OZET) || !!deneme(), ac3 = () => !!(Hik3.ACIK || window.OKEY_HIKTEST) && (bitti1(32) || bitti1(OZET3) || !!deneme()), ac4 = () => !!(window.OKEY_HIKTEST || Hik4.ACIK && (bitti1(67) || bitti1(OZET4))), acik = n => sz(n) === 4 ? n === OZET4 ? ac4() : bitti1(n - 1) || bitti1(n) || !!D.hik.m[n] || !!D.hik.hepsi4 : sz(n) === 3 ? n === OZET3 ? ac3() : bitti1(n - 1) || bitti1(n) || !!D.hik.m[n] || !!D.hik.hepsi : n === 1 || (n === OZET ? ac2() : bitti1(n - 1)) || bitti1(n) || !!D.hik.m[n] || !!deneme();
   Object.assign(B, Hik2.B, Hik3.B, Hik4.B);
   const sayfalar = (n, ne) => SAYFA.filter((s, i) => (i >= SEZON4 ? 4 : i >= SEZON3 ? 3 : i >= SEZON2 ? 2 : 1) === sz(n) && (n === OZET || n === OZET3 || n === OZET4 ? s.b.startsWith('Özet') && !ne : parseInt(s.b) === no(n) && (!ne || s.ad.startsWith(ne)) || n === OZET3 + 7 && s.b.startsWith('Son:') && ne !== 'Önce')); // 3. sezonun son sayfaları 7. bölümün devamıdır
   const tamam = (s = 1, hb = D.hb) => [...Array(ADET[s]).keys()].filter(i => hb[i + 1 + BAS[s]]).length; // sezonda biten bölüm
@@ -8216,7 +8215,7 @@ const Kol = (() => {
 })();
 const collection = () => Kol.ac();
 
-const VERSION = '1.39.0';
+const VERSION = '1.39.1';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
