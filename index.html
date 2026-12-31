@@ -8215,7 +8215,7 @@ const Kol = (() => {
 })();
 const collection = () => Kol.ac();
 
-const VERSION = '1.39.1';
+const VERSION = '1.39.2';
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#app');
 
@@ -8603,7 +8603,7 @@ const ACH = [
   { id: 'ucuz', g: 'Kolay', name: 'Ucuz Kurtuldum', text: 'Elini açtığın bir eli, elinde 10 puandan az taşla kaybet' },
   { id: 'dortlu', g: 'Kolay', name: 'Dörtlü Çete', text: 'Dört renkten aynı sayıyı tek perde aç' },
   { id: 'eyvah', g: 'Kolay', name: 'Eyvah', text: 'Yardımsız modda yetmeyen elle açmaya çalışıp 100 ceza ye' },
-  { id: 'uzunyol', g: 'Kolay', name: 'Uzun Yol', text: 'En az 6 taşlık seri per aç' },
+  { id: 'ayniyol', g: 'Kolay', name: 'Aynı Yolun Yolcusu', text: 'Bir elde aynı renkten 2 seri per aç' },
   { id: 'yanci', g: 'Kolay', name: 'Yancı', text: 'Eşli oyunda eşinin perine taş işle' },
   { id: 'gosterge', g: 'Kolay', name: 'Gösterge Bende', text: 'Göstergenin eşi ilk dağıtımda sana gelsin' },
   { id: 'kurus', g: 'Orta', name: 'Kuruşu Kuruşuna', text: 'Elini tam 101 ile aç' },
@@ -8980,7 +8980,9 @@ function afterMove(mv = {}) {
   if (mv.okey !== undefined) { ver('kapkac'); gv('kap'); }
   if (mv.kime !== undefined) { gv('isle'); if (++b.is >= 3) ver('postaci'); if (M.cfg.esli && mv.kime === 2) ver('yanci'); }
   if (h.okBy && Object.values(h.okBy).includes(0)) b.ok = true;
-  h.melds.slice(b.mn).forEach(x => { if (x.p === 0 && x.type === 'set' && x.tiles.length === 4) ver('dortlu'); if (x.p === 0 && x.type === 'run' && x.tiles.length >= 6) ver('uzunyol'); });
+  h.melds.slice(b.mn).forEach(x => { if (x.p === 0 && x.type === 'set' && x.tiles.length === 4) ver('dortlu'); });
+  const sr = h.melds.filter(x => x.p === 0 && x.type === 'run').map(x => x.c);
+  if (new Set(sr).size < sr.length) ver('ayniyol');
   b.mn = h.melds.length;
   if (h.turn === 0 && h.phase !== 'over') b.yan = h.drawn && h.drawn.side ? h.drawn.id : -1;
   if (o && h.fresh === 0 && b.yan >= 0 && h.melds.some(x => x.p === 0 && x.tiles.includes(b.yan))) ver('komsu');
